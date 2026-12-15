@@ -158,16 +158,44 @@ const pct = (y) => ((y - YEAR_MIN) / (YEAR_MAX - YEAR_MIN)) * 100;
 // Keep tick positions in line with the range thumb (16px wide).
 const trackPos = (y) => `calc(${pct(y)}% + ${8 - (pct(y) * 16) / 100}px)`;
 
+// Small square thumbnails (public/thumbs, 160 px) for the round photo pins.
+const thumbOf = (src) => src.replace(/^\/(archives|photos)\//, '/thumbs/');
+
+// Photo closest to a given year (places show the city as it was that year).
+function nearestImage(images, year) {
+  let best = images[0], d = Infinity;
+  for (const img of images) {
+    const k = img.year == null ? 500 : Math.abs(img.year - year);
+    if (k < d) { d = k; best = img; }
+  }
+  return best;
+}
+
 // MapLibre sets the marker element's own opacity (terrain occlusion), so the
 // year fade goes on an inner button instead.
+// Items with photos become round "story" bubbles showing the photo itself.
 function makeMarker(item, className, label) {
   const wrap = document.createElement('div');
   const el = document.createElement('button');
-  el.className = className + (item.placeVerified === false ? ' unverified' : '')
+  const photo = item.images?.length > 0;
+  el.className = (photo ? `bubble ${item.kind}` : className)
+    + (item.placeVerified === false ? ' unverified' : '')
     + (item.highlight ? ' hl' : '');
-  if (item.kind === 'event') el.style.setProperty('--c', eraAt(item.year).color);
+  el.style.setProperty('--c', item.kind === 'event' ? eraAt(item.year).color : 'var(--era)');
   el.title = item.title;
-  if (label) el.textContent = label;
+  if (photo) {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.src = thumbOf(item.images[0].src);
+    el.append(img);
+    item.bubbleImg = img;
+    if (label) {
+      const tag = document.createElement('span');
+      tag.textContent = label;
+      el.append(tag);
+    }
+  } else if (label) el.textContent = label;
   el.addEventListener('click', (ev) => { ev.stopPropagation(); showItem(item); });
   wrap.appendChild(el);
   item.el = el;
@@ -184,6 +212,7 @@ async function loadContent() {
 
   events.filter((e) => e.place).forEach((e) => makeMarker(e, 'ev-marker', String(Math.floor(e.year))));
   places.forEach((p) => makeMarker(p, 'pc-marker'));
+  updateBubbles(Math.floor(state.year));
 
   $('event-ticks').innerHTML = events.map((e) =>
     `<button data-id="${e.id}" class="${e.highlight ? 'hl' : ''}" aria-label="${e.date} — ${e.title}"
@@ -206,7 +235,7 @@ $('event-ticks').addEventListener('mouseover', (ev) => {
   preview.replaceChildren();
   if (e.images?.length) {
     const img = document.createElement('img');
-    img.src = e.images[0].src;
+    img.src = thumbOf(e.images[0].src);
     img.alt = '';
     preview.append(img);
   }
@@ -262,6 +291,7 @@ function applyYear(year) {
   $('time').value = year;
   $('time').style.setProperty('--p', `${pct(year)}%`);
   if (events.length) applyEvents(year);
+  updateBubbles(y);
   applyEra(y);
   // Older years look like older paper.
   $('paper').style.setProperty('--age', (clamp01((YEAR_MAX - year) / 310) ** 0.7).toFixed(3));
@@ -290,6 +320,20 @@ function setLayer(id, visible, opacity) {
   if (c.vis !== vis) { map.setLayoutProperty(id, 'visibility', vis); c.vis = vis; }
   const o = Math.round(opacity * 1000) / 1000;
   if (visible && c.o !== o) { map.setPaintProperty(id, 'raster-opacity', o); c.o = o; }
+}
+
+// Place bubbles show the photo closest to the year on the timeline.
+function updateBubbles(year) {
+  for (const p of places) {
+    if (!p.bubbleImg) continue;
+    const img = nearestImage(p.images, year);
+    const src = thumbOf(img.src);
+    if (p.bubbleSrc !== src) {
+      p.bubbleSrc = src;
+      p.bubbleImg.src = src;
+      p.el.dataset.year = img.year == null ? '' : img.year >= YEAR_MAX ? 'Auj.' : img.year;
+    }
+  }
 }
 
 // ---------------------------------------------------------------- eras

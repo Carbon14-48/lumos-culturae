@@ -4,6 +4,8 @@
 
 import { eraAt } from './eras.js';
 
+const thumbOf = (src) => src.replace(/^\/(archives|photos)\//, '/thumbs/');
+
 const $ = (id) => document.getElementById(id);
 const SLIDE_MS = 7000;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,7 +39,8 @@ export function openViewer(item, opts = {}) {
   const years = new Set(imgs.map((i) => i.year));
   $('v-strip').hidden = item.kind !== 'place' || years.size < 2;
   $('v-strip').innerHTML = $('v-strip').hidden ? '' : imgs.map((img, i) =>
-    `<button data-i="${i}">${img.year == null ? '·' : img.year >= 2026 ? 'Auj.' : img.year}</button>`).join('');
+    `<button data-i="${i}" aria-label="${img.caption ?? ''}"><img src="${thumbOf(img.src)}" alt="" loading="lazy">`
+    + `<span>${img.year == null ? '—' : img.year >= 2026 ? 'Auj.' : img.year}</span></button>`).join('');
   $('v-date').textContent = item.date ?? '';
   $('v-title').textContent = item.title;
   $('v-text').textContent = item.text ?? '';
@@ -112,7 +115,7 @@ function go(d) {
 }
 
 $('v-strip').addEventListener('click', (ev) => {
-  const i = ev.target.dataset.i;
+  const i = ev.target.closest('button')?.dataset.i;
   if (i === undefined) return;
   playing = false;
   index = Number(i);
