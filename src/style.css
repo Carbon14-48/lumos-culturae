@@ -770,3 +770,19 @@ body.table #map { cursor: none; }
   #v-postmark { font-size: 14px; }
   #v-postmark b { font-size: 26px; }
 }
+
+/* ---------- whole interface larger (team request): everything drawn over the
+   map is scaled up on computer screens and projectors. The map itself and the
+   viewer (sized on its own above) are not scaled. */
+:root { --ui-zoom: 1; }
+@media (min-width: 1100px) { :root { --ui-zoom: 1.25; } }
+@media (min-width: 1700px) and (min-height: 950px) { :root { --ui-zoom: 1.4; } }
+#tools, #timebar, #tour, #era-card, #hands, .intro-inner, #credits, .bubble, .ev-marker, .pc-marker,
+.maplibregl-ctrl-top-right, #card-modal, #album {
+  zoom: var(--ui-zoom);
+}
+@media (min-width: 1100px) {
+  #viewer { top: 80px; }
+  body:has(#viewer:not([hidden])) #tour { bottom: 14px; }
+  body:has(#tour:not([hidden])) #viewer { bottom: 92px; }
+}
