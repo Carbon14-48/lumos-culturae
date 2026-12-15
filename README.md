@@ -152,6 +152,21 @@ Entries carry `"ai": true`: the badge reads "Animation IA" and the credit says i
 Most events are too old to have been filmed (cinema starts in 1895); INA and British Pathé have
 nothing indexed for Montbéliard itself.
 
+## Collectible postcards (quiz)
+
+`public/data/cards.json` (texts and quizzes by the team). Each card: an archive picture on the front,
+a one-question quiz, and a story on the back. Answer right (or anything, for open questions with
+`"answer": null`) and the card turns over, gets a wax-seal "Collectée" and goes into **Ma collection**
+(button in the toolbar; saved in the browser's localStorage; "Tout recommencer" resets it for demos).
+Several questions per card are allowed: one is picked at random.
+
+- Events and places with a card show **Carte à collectionner** in the viewer; "Voir sur la carte"
+  goes from the card to its year and place.
+- **Printed cards**: `/print.html` lays out A4 landscape sheets of 4 postcards (148.5 × 105 mm),
+  fronts then backs (columns swapped: print double-sided, flip on the short edge). The back has the
+  card's first question and a QR code to `/?card=<id>&q=0`, which opens that card and asks that question.
+  Print from the deployed site, not localhost, so the QR codes point to the public URL.
+
 ## Performance notes
 
 - Only the two map layers actually on screen are loaded and drawn (the others are hidden under

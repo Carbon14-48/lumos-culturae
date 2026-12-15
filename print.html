@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Cartes à imprimer — Lumos Culturae</title>
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <header class="no-print">
+      <h1>Cartes postales à imprimer</h1>
+      <p>Papier épais (250 g ou plus), A4 paysage, <b>recto verso, retournement bord court</b>, échelle 100 %.
+        Les pages 1 et 2 forment 4 cartes (rectos puis versos), etc. Découpez le long des pointillés.</p>
+      <p class="warn" hidden>Attention : ces QR codes pointent vers <b class="base"></b>. Imprimez depuis le site en ligne
+        pour que les téléphones puissent les ouvrir.</p>
+      <button onclick="print()">Imprimer</button>
+    </header>
+    <main id="sheets"></main>
+    <script type="module" src="/src/print.js"></script>
+  </body>
+</html>

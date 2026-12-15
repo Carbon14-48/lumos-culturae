@@ -23,6 +23,11 @@ const isOld = (img) => img && !img.video && !img.src.startsWith('/photos/') && i
 
 export const isOpen = () => !$('viewer').hidden;
 
+// Set by main.js: returns a function opening the item's collectible card, or null.
+let cardHook = () => null;
+export const setCardHook = (fn) => { cardHook = fn; };
+$('v-card').addEventListener('click', () => current && cardHook(current)?.());
+
 // Photo year as shown to visitors: "vers 1908" when the archive date is approximate.
 const yearLabel = (img) => (img.year == null ? ''
   : img.year >= 2026 ? "Aujourd'hui" : `${img.approx ? 'vers ' : ''}${img.year}`);
@@ -68,6 +73,7 @@ export function openViewer(item, opts = {}) {
   void v.offsetWidth;
   v.classList.add('enter');
   $('v-body').scrollTop = 0;
+  $('v-card').hidden = !cardHook(item);
   comparing = false;
   showImage();
 }

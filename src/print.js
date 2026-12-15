@@ -1,0 +1,57 @@
+// Printable postcards: A4 landscape sheets of 4 cards (148.5 × 105 mm).
+// Each front sheet is followed by its back sheet, columns swapped so that the
+// backs line up when printed double-sided (flip on the short edge).
+// The back carries the card's first quiz question and a QR code to /?card=<id>&q=0.
+
+import '@fontsource/cormorant-garamond/700.css';
+import '@fontsource/cormorant-garamond/600-italic.css';
+import '@fontsource/source-sans-3/400.css';
+import '@fontsource/source-sans-3/600.css';
+import './print.css';
+import QRCode from 'qrcode';
+
+const base = location.origin;
+if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+  document.querySelector('.warn').hidden = false;
+  document.querySelector('.warn .base').textContent = base;
+}
+
+const { cards } = await (await fetch('/data/cards.json')).json();
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+const front = (c) => `<div class="card front">
+  <img src="${c.front}" alt="" />
+  <span class="title">${esc(c.title)}</span><span class="year">${c.year}</span>
+</div>`;
+
+async function back(c) {
+  const q = c.quiz[0];
+  const qr = await QRCode.toString(`${base}/?card=${c.id}&q=0`, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
+  return `<div class="card back">
+    <div class="left">
+      <p class="kicker">${esc(c.title)} · ${c.year}</p>
+      ${q.intro ? `<p class="intro">${esc(q.intro)}</p>` : ''}
+      <p class="q">${esc(q.question)}</p>
+      <ol>${q.choices.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+    </div>
+    <div class="right">
+      <div class="stamp"><img src="${c.front}" alt="" /></div>
+      <div class="qr">${qr}</div>
+      <p class="scan">Scannez pour vérifier votre réponse, retourner la carte et la collectionner</p>
+      <p class="brand">Lumos Culturae · Montbéliard</p>
+    </div>
+  </div>`;
+}
+
+const empty = '<div class="card empty"></div>';
+const sheets = [];
+for (let i = 0; i < cards.length; i += 4) {
+  const group = cards.slice(i, i + 4);
+  while (group.length < 4) group.push(null);
+  sheets.push(`<section class="sheet">${group.map((c) => (c ? front(c) : empty)).join('')}</section>`);
+  // Backs: swap left/right in each row.
+  const order = [1, 0, 3, 2].map((k) => group[k]);
+  const backs = await Promise.all(order.map((c) => (c ? back(c) : empty)));
+  sheets.push(`<section class="sheet">${backs.join('')}</section>`);
+}
+document.getElementById('sheets').innerHTML = sheets.join('');

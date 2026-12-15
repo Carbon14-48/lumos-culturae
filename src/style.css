@@ -577,3 +577,10 @@ body.table #map { cursor: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Collectible card offered in the viewer */
+#v-card {
+  margin-left: 8px; border-radius: 999px; padding: 7px 16px; border: 0;
+  background: var(--accent); color: var(--cream); font-weight: 600;
+}
+#v-card[hidden] { display: none; }

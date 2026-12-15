@@ -1,0 +1,105 @@
+{
+  "_comment": "Cartes à collectionner. Recto : image (front). Verso : back (texte) débloqué par le quiz. quiz : une ou plusieurs questions (une est tirée au hasard). answer = index de la bonne réponse, ou null quand toutes les réponses sont bonnes (question ouverte). target : l'événement ou le lieu ouvert par « Voir sur la carte ». Textes et quiz : l'équipe.",
+  "cards": [
+    {
+      "id": "gare",
+      "title": "La Gare",
+      "year": 1909,
+      "front": "/archives/20Fi470.jpg",
+      "target": { "kind": "place", "id": "gare" },
+      "quiz": [
+        {
+          "question": "À ton avis, depuis combien de temps les trains passent-ils par Montbéliard ?",
+          "choices": ["Depuis 1858", "Depuis que les chevaux en avaient marre de tirer les charrettes", "Depuis hier matin"],
+          "answer": 0
+        },
+        {
+          "question": "Depuis quand peut-on prendre le train à Montbéliard ?",
+          "choices": ["1858", "Depuis toujours, demande à ton arrière-arrière-arrière-grand-père !", "Depuis l'invention des valises à roulettes"],
+          "answer": 0
+        }
+      ],
+      "back": "C'est en 1858 que le chemin de fer fait son arrivée à Montbéliard, reliant notamment la ville à Besançon et Belfort. Une petite révolution pour l'époque ! La première gare, construite en briques et en pans de bois, sera démolie en 1889 pour laisser place à un nouveau bâtiment.\n\nL'arrivée du train accompagne le développement industriel de la région et transforme peu à peu le quartier de la gare.\n\nDepuis, les locomotives à vapeur ont laissé place aux trains modernes… mais une chose n'a pas changé : il y a toujours quelqu'un qui court pour ne pas rater son train !"
+    },
+    {
+      "id": "crue-1910",
+      "title": "L'inondation de 1910",
+      "year": 1910,
+      "front": "/archives/20Fi700.jpg",
+      "target": { "kind": "event", "id": "crue-1910" },
+      "quiz": [
+        {
+          "question": "Si tu avais vécu cette inondation, quel objet aurais-tu voulu sauver en premier ?",
+          "choices": ["Ton album de photos", "Tes chaussures", "Ton téléphone (si tu en avais un !)", "Ton stock de chocolat"],
+          "answer": null,
+          "explain": "Pas de mauvaise réponse ici : en 1910, beaucoup d'habitants ont tout juste eu le temps de monter leurs affaires à l'étage."
+        }
+      ],
+      "back": "En 1910, Montbéliard voit ses rues se transformer en véritables canaux ! Le Doubs et l'Allan sortent de leur lit et envahissent les quais et les quartiers bas. Les habitants découvrent les joies de la navigation… sans avoir réservé de bateau !\n\nUne crue historique dont la ville se souviendra longtemps."
+    },
+    {
+      "id": "centenaire-cuvier-1911",
+      "title": "Le centenaire du collège Cuvier",
+      "year": 1911,
+      "front": "/archives/20Fi644.jpg",
+      "target": { "kind": "event", "id": "centenaire-cuvier-1911" },
+      "quiz": [
+        {
+          "question": "Qui était la star la plus poilue des festivités du centenaire en 1911 ?",
+          "choices": ["Un ours géant", "Un mammouth", "Un yéti", "Le professeur de maths avec sa barbe"],
+          "answer": 1,
+          "explain": "Un mammouth a bien été présenté lors des festivités. Pas vraiment le genre d'invité qu'on croise à la sortie des cours !"
+        }
+      ],
+      "back": "En 1911, le collège Cuvier fête ses 100 ans ! Un siècle de savoir, de découvertes, de professeurs passionnés… et probablement de quelques élèves qui auraient préféré rester au lit. Il est baptisé en hommage à Georges Cuvier, célèbre naturaliste né à Montbéliard.\n\nPour l'occasion, les festivités prennent une tournure préhistorique : un squelette de mammouth défile dans les rues de Montbéliard ! Une célébration qui ne manque décidément pas de… poids !"
+    },
+    {
+      "id": "passerelle",
+      "title": "La passerelle de l'Allan",
+      "year": 1912,
+      "front": "/archives/ia-passerelle.jpg",
+      "target": { "kind": "place", "id": "maimboeuf" },
+      "quiz": [
+        {
+          "question": "Sur cette carte de 1912, qui semble vouloir concurrencer le château en hauteur ?",
+          "choices": ["La cheminée de la filature Bourcart", "Un ballon dirigeable", "Le clocher de l'église", "Un promeneur monté sur des échasses"],
+          "answer": 0,
+          "explain": "La gigantesque cheminée de la filature Bourcart domine la vue, juste à côté du château."
+        }
+      ],
+      "back": "Montbéliard, 1912. Petite promenade sur la passerelle de l'Allan, avec vue sur le château et la gigantesque cheminée de la filature Bourcart, qui semble vouloir concurrencer le château en hauteur.\n\nÀ chacun sa façon de profiter du grand air !"
+    },
+    {
+      "id": "halles",
+      "title": "Les Halles",
+      "year": 1907,
+      "front": "/archives/20Fi574.jpg",
+      "target": { "kind": "place", "id": "halles" },
+      "quiz": [
+        {
+          "question": "Au Moyen Âge, à quoi servaient aussi les Halles, en plus du marché ?",
+          "choices": ["À rendre la justice et gouverner la principauté", "À organiser des courses de chevaux", "À garer les carrosses du prince", "À rien d'autre : on y faisait juste ses courses"],
+          "answer": 0,
+          "explain": "On y stockait aussi le sel et le blé, on y rendait la justice et on y gouvernait même la principauté."
+        }
+      ],
+      "back": "Dès 1301, les Halles font déjà leur marché ! À l'époque, on y vend des marchandises, mais on y stocke aussi du sel et du blé, on y rend la justice et on y gouverne même la principauté.\n\nLe bâtiment a été reconstruit plusieurs fois avant de prendre sa forme en pierre aux XVIe et XVIIe siècles. Petit détail amusant : une fontaine avait même été prévue à l'intérieur, mais elle n'a jamais été terminée ! Comme quoi, même au XVIe siècle, les travaux pouvaient prendre du retard !"
+    },
+    {
+      "id": "fete-du-franc-1926",
+      "title": "La fête du Franc",
+      "year": 1926,
+      "front": "/archives/20Fi615.jpg",
+      "target": { "kind": "event", "id": "fete-du-franc-1926" },
+      "quiz": [
+        {
+          "question": "Si tu vivais à Montbéliard il y a plusieurs siècles, quelle surprise pourrais-tu avoir en payant ?",
+          "intro": "Montbéliard possède une véritable histoire monétaire : les princes avaient notamment le droit de frapper leur propre monnaie.",
+          "choices": ["Plusieurs monnaies différentes pouvaient circuler", "On payait exclusivement en cartes bancaires", "On payait en abonnés Instagram", "Tout était gratuit !"],
+          "answer": 0
+        }
+      ],
+      "back": "Le 18 juillet 1926, Montbéliard célèbre la fête du Franc : des chars décorés défilent dans les rues, comme celui de la maison Balaguère.\n\nUne ville qui connaît bien l'argent : les princes de Montbéliard avaient le droit de frapper leur propre monnaie, et plusieurs monnaies différentes pouvaient circuler en ville. De quoi bien réfléchir avant de rendre la monnaie !"
+    }
+  ]
+}

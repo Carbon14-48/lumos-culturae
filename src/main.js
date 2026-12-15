@@ -13,7 +13,8 @@ import {
 } from './epochs.js';
 import { state, set, subscribe } from './state.js';
 import { connectTracker } from './tracker.js';
-import { openViewer, closeViewer, isOpen, speak, stopSpeaking } from './viewer.js';
+import { openViewer, closeViewer, isOpen, speak, stopSpeaking, setCardHook } from './viewer.js';
+import { initCards, openCard, cardFor, cardById, ready as cardsReady } from './cards.js';
 import { ERAS, eraAt } from './eras.js';
 import { icon, decorate } from './icons.js';
 
@@ -802,9 +803,37 @@ map.on('load', () => {
       }
     });
   }
+  // ?card=gare: printed postcards' QR codes open their card.
+  if (q.has('card')) {
+    Promise.all([contentReady, cardsReady]).then(() => {
+      const c = cardById(q.get('card'));
+      if (c) { set({ year: c.year }); openCard(c.id, { q: q.has('q') ? Number(q.get('q')) : undefined }); }
+    });
+  }
   if (q.has('le')) set({ lensEpoch: Number(q.get('le')) });
   if (q.has('lens')) set({ lens: xy(q.get('lens')) });
   if (q.has('token')) setTimeout(() => set({ token: xy(q.get('token')) }), 1500);
+});
+
+// ---------------------------------------------------------------- collectible cards
+// "Voir sur la carte": travel to the card's year and open its event or place.
+initCards({
+  show(target, card) {
+    if (target.kind === 'event') {
+      const e = eventById(target.id);
+      if (e) goToEvent(e);
+      return;
+    }
+    const p = places.find((x) => x.id === target.id);
+    if (!p) return;
+    animateYearTo(card.year);
+    openViewer(p, { year: card.year });
+    flyTo({ center: p.place, ...eventView({ year: card.year }) });
+  },
+});
+setCardHook((item) => {
+  const c = cardFor(item);
+  return c ? () => openCard(c.id) : null;
 });
 
 // Handy in the browser console while developing: lumos.set({ year: 1911 })
