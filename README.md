@@ -23,7 +23,7 @@ npm run dev        # http://localhost:5173
 | Jump to a historical period | click a coloured band under the slider | — |
 | Open an event | year pin on the map, dot on the slider (hover = preview), or the "▶" chip | token on the pin |
 | Guided tour (14 key moments, narrated) | "▶ Visite" button; ← → skip, Esc quits | — |
-| Browse photos in the viewer | slideshow plays by itself; ‹ › or Shift+← →, ⏸ to pause | — |
+| Browse photos in the viewer | ‹ › or Shift+← → | — |
 | Magnifier | "Loupe" button or `L`, then move the mouse | move the magnifier object |
 | Epoch inside the magnifier | `E` | (choose a fixed one, or a 2nd marker) |
 | Place / postcards | click a red pin | put the token on the spot |
@@ -142,40 +142,40 @@ the story row compares that year with today. Best pairs are taken from the same 
 battle, the 1895 Peugeot bicycle poster, the TVH tramway, André Boulloche. The Liberation (1944) opens
 on real newsreel footage of the French army in Montbéliard (Actualités olympiques n°212, NFB/ONF
 stock shot 42), streamed from the NFB archive: an image entry with
-`"video": { "src", "start", "end" }` plays that excerpt (muted, with controls) then moves on; its
+`"video": { "src", "start", "end" }` plays that excerpt when started with the video controls. Its
 `src` is the poster frame. Events with a film get a projector badge on their bubble.
 **Animated postcards (AI).** Three team clips made with Kling from archive postcards
 (`public/videos/ia-*.mp4`, re-encoded with faststart, ~600 KB each; originals `kling_*.mp4` are
 gitignored): the 1911 Cuvier mammoth float, la Passerelle (Saint-Maimbœuf), a carriage at the station.
 Entries carry `"ai": true`: the badge reads "Animation IA" and the credit says it is not period footage.
-`"repeat": 2` plays a 5 s clip twice before the slideshow moves on.
+`"repeat": 2` plays the clip twice.
 Most events are too old to have been filmed (cinema starts in 1895); INA and British Pathé have
 nothing indexed for Montbéliard itself.
 
 ## The viewer is a postcard
 
-On screens 900 px wide or more, a place or event opens big and centred, as a postcard: the photos
-(slideshow, films, Avant / Après) on the front, the story on the back (stamp with the current photo,
-postmark with the year, address lines). If the item has a collectible card not yet collected, its quiz
-sits next to the photos and answering it turns the card over (wax seal "Collectée"); "Passer la question"
-skips it. Otherwise the card turns over by itself after 4.5 s, or when the first film ends.
-"Lire l'histoire" / "Revoir les photos" turn it by hand. Events without pictures open on their story.
-Small screens keep the side panel (quiz under the photo, no turning).
+Places and events with pictures open on the front. Use “Lire le verso” to read the story
+and “Revoir le recto” to return to the photos. Browse photos with the arrows and start films
+with their playback controls. A linked, uncollected card's quiz can appear on the front.
+Places and events without pictures open on their story.
 
 The team's texts (`cards.json` backs) are also the descriptions and narration of la Gare, les Halles,
 le Château, the 1910 flood and the Cuvier centenary.
 
 ## Admin panel (`/admin.html`)
 
-For the team: add, modify and delete events, with photos, videos or no media, a position picked on a map
-(or none: timeline only), sources, and the guided-tour flag. Protected by a password.
+The team can add, edit and delete events, places and collectible postcards.
+Events and places can have dated archive photos, videos, source references and a map position.
+To build an Avant / Après, add two photos to the entry and select them in the comparison section.
+The Cartes tab edits the front image, year, back text, linked entry and optional quiz. Questions
+can have one correct answer or accept every answer.
 
 - **Setup on Netlify (once):** Site configuration → Environment variables → add `ADMIN_PASSWORD`
   (choose a strong one), then redeploy. Without it the panel answers "mot de passe non configuré".
 - **How it works:** `netlify/functions/` (Netlify Functions) + Netlify Blobs storage.
-  `/api/events` returns the edited list, or `public/data/events.json` until the first save;
-  "Revenir à la liste d'origine" forgets the edits. Saves send the whole list with a version number:
-  if two people save at once, the second is asked to reload instead of overwriting.
+  `/api/events` returns the public catalog. Each edited list replaces its file in `public/data/`.
+  “Rétablir les contenus d’origine” restores the shipped catalog. Saves send the affected lists with
+  their version number so a concurrent edit can be rejected without overwriting it.
 - **Media:** photos are shrunk in the browser (1600 px, JPEG) before upload; videos MP4/WebM up to 5.8 MB
   (Netlify's request limit), with a poster frame taken automatically. Served from `/api/media/<id>`.
 - Changing an event's text sets `audio: false`: the site then reads the new text with the browser's
@@ -188,17 +188,16 @@ For the team: add, modify and delete events, with photos, videos or no media, a 
 
 ## Collectible postcards (quiz)
 
-`public/data/cards.json` (texts and quizzes by the team). Each card: an archive picture on the front,
-a one-question quiz, and a story on the back. Answer right (or anything, for open questions with
-`"answer": null`) and the card turns over, gets a wax-seal "Collectée" and goes into **Ma collection**
-(button in the toolbar; saved in the browser's localStorage; "Tout recommencer" resets it for demos).
-Several questions per card are allowed: one is picked at random.
+`public/data/cards.json` supplies the original cards. Each card has an image on the front and a story
+on the back. A correct answer adds the card to **Ma collection**. Cards without a quiz offer
+“Ajouter à ma collection”. The album is stored in the browser's localStorage.
+If there are several questions, the site picks one at random.
 
 - Events and places with a card show **Carte à collectionner** in the viewer; "Voir sur la carte"
   goes from the card to its year and place.
 - **Printed cards**: `/print.html` lays out A4 landscape sheets of 4 postcards (148.5 × 105 mm),
   fronts then backs (columns swapped: print double-sided, flip on the short edge). The back has the
-  card's first question and a QR code to `/?card=<id>&q=0`, which opens that card and asks that question.
+  card's first question (or the story for a card without a quiz) and a QR code that opens the digital card.
   Print from the deployed site, not localhost, so the QR codes point to the public URL.
 
 ## Performance notes

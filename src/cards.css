@@ -22,7 +22,6 @@
 
 /* ---------- the card (A6 postcard ratio 148 × 105) */
 .pc-scene { perspective: 1600px; cursor: default; width: min(620px, calc(100vw - 32px)); }
-#card-modal.got .pc-scene { cursor: pointer; }
 .pc {
   position: relative; width: 100%; aspect-ratio: 148 / 105;
   transform-style: preserve-3d; transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -73,18 +72,12 @@
 .pc-lines { position: absolute; left: 14px; right: 14px; bottom: 16%; display: grid; gap: 22px; }
 .pc-lines i { display: block; border-bottom: 1px solid #b9a27e; }
 .pc-seal {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -12deg;
+  position: absolute; left: 77%; top: 68%; translate: -50% -50%; rotate: -12deg;
   display: grid; place-items: center; opacity: 0; pointer-events: none;
   color: var(--accent); font: 700 13px var(--text); text-transform: uppercase; letter-spacing: 0.12em;
 }
 .pc-seal .ico { width: 96px; height: 96px; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35)); }
-#card-modal.just-won .pc-seal { animation: stamp 2.2s 0.6s ease both; }
-@keyframes stamp {
-  0% { opacity: 0; scale: 2.2; }
-  25% { opacity: 1; scale: 1; }
-  75% { opacity: 1; scale: 1; }
-  100% { opacity: 0; scale: 1; }
-}
+#card-modal.got .pc-seal { opacity: 1; }
 
 /* ---------- quiz + actions */
 .pc-panel {

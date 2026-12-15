@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/copy-mediapipe.mjs && vite --host",
-    "build": "node scripts/copy-mediapipe.mjs && vite build",
-    "preview": "vite preview --host"
+    "dev": "node scripts/copy-mediapipe.mjs && vite --configLoader native --host",
+    "build": "node scripts/copy-mediapipe.mjs && vite build --configLoader native",
+    "preview": "vite preview --configLoader native --host"
   },
   "devDependencies": {
     "@iconify-json/game-icons": "^1.2.4",

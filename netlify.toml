@@ -5,6 +5,9 @@
 [build.environment]
   NODE_VERSION = "22"
 
+[functions.events]
+  included_files = ["public/data/events.json", "public/data/postcards.geojson", "public/data/cards.json"]
+
 # Browser caching: return visits don't download the site again.
 # /assets/ files have a content hash in their name: cache forever.
 [[headers]]

@@ -6,12 +6,26 @@
 // instead, so the admin panel also works with `npm run dev`.
 
 import { getStore } from '@netlify/blobs';
-import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, rename, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+
+let pendingWrite = Promise.resolve();
 
 function fileStore(dir) {
   const path = (key) => join(dir, encodeURIComponent(key));
+  async function getWithMetadata(key) {
+    try {
+      const file = await readFile(path(key));
+      return { data: JSON.parse(file.toString('utf8')), etag: createHash('sha256').update(file).digest('hex') };
+    } catch (error) {
+      if (error.code === 'ENOENT') return null;
+      throw error;
+    }
+  }
+
   return {
+    getWithMetadata,
     async get(key, opts = {}) {
       try {
         const buf = await readFile(path(key));
@@ -26,9 +40,22 @@ function fileStore(dir) {
       await writeFile(path(key), Buffer.from(data instanceof ArrayBuffer ? new Uint8Array(data) : data));
       await writeFile(path(key) + '.meta', JSON.stringify(opts.metadata ?? {}));
     },
-    async setJSON(key, value) {
-      await mkdir(dir, { recursive: true });
-      await writeFile(path(key), JSON.stringify(value));
+    setJSON(key, value, { onlyIfMatch, onlyIfNew } = {}) {
+      const write = pendingWrite.then(async () => {
+        const current = await getWithMetadata(key);
+        if ((onlyIfNew && current) || (onlyIfMatch && current?.etag !== onlyIfMatch)) return { modified: false };
+        await mkdir(dir, { recursive: true });
+        const temporary = `${path(key)}.${randomUUID()}.tmp`;
+        try {
+          await writeFile(temporary, JSON.stringify(value));
+          await rename(temporary, path(key));
+        } finally {
+          await rm(temporary, { force: true });
+        }
+        return { modified: true };
+      });
+      pendingWrite = write.catch(() => {});
+      return write;
     },
     async delete(key) {
       await rm(path(key), { force: true });

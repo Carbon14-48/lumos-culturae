@@ -17,6 +17,7 @@ import { openViewer, closeViewer, isOpen, speak, stopSpeaking, setCardHook } fro
 import { initCards, openCard, cardFor, cardById, ready as cardsReady } from './cards.js';
 import { ERAS, eraAt } from './eras.js';
 import { icon, decorate } from './icons.js';
+import { loadContent as loadCatalog } from './content.js';
 
 decorate();
 
@@ -165,9 +166,9 @@ const trackPos = (y) => `calc(${pct(y)}% + ${8 - (pct(y) * 16) / 100}px)`;
 
 // Small square thumbnails (public/thumbs, 160 px) for the round photo pins.
 const thumbOf = (src) => src.replace(/^\/(archives|photos)\//, '/thumbs/');
-// "Film d'archives" (real footage) or "Photo animée" (AI animation of a postcard), or null.
+// The generic video label also covers clips added by the team.
 const videoKind = (item) => (!item.images?.some((i) => i.video) ? null
-  : item.images.some((i) => i.video && !i.ai) ? "Film d'archives" : 'Photo animée');
+  : item.images.some((i) => i.video && !i.ai) ? 'Vidéo' : 'Photo animée');
 
 // Photo closest to a given year (places show the city as it was that year).
 function nearestImage(images, year) {
@@ -195,7 +196,10 @@ function makeMarker(item, className, label) {
     const img = document.createElement('img');
     img.alt = '';
     img.loading = 'lazy';
-    img.src = thumbOf(item.images[0].src);
+    item.bubbleSrc = item.images[0].src && thumbOf(item.images[0].src);
+    img.hidden = !item.bubbleSrc;
+    el.classList.toggle('no-poster', img.hidden);
+    if (item.bubbleSrc) img.src = item.bubbleSrc;
     el.append(img);
     item.bubbleImg = img;
     // Items with a film or an animated photo: gold play badge + pulsing halo.
@@ -219,32 +223,26 @@ function makeMarker(item, className, label) {
   item.marker = new maplibregl.Marker({ element: wrap }).setLngLat(item.place).addTo(map);
 }
 
-// Events come from the admin panel's API (Netlify). If it isn't there (plain
-// static hosting, offline), the file shipped with the site is used.
-async function loadEvents() {
-  try {
-    const r = await fetch('/api/events');
-    if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) return await r.json();
-  } catch { /* fall back */ }
-  return fetch('/data/events.json').then((r) => r.json());
-}
-
 async function loadContent() {
-  const [ev, pc] = await Promise.all([
-    loadEvents(),
-    fetch('/data/postcards.geojson').then((r) => r.json()),
-  ]);
-  events = ev.events.map((e) => ({ kind: 'event', ...e })).sort((a, b) => a.year - b.year);
-  places = pc.features.map((f) => ({ kind: 'place', ...f.properties, place: f.geometry.coordinates }));
+  const content = await loadCatalog();
+  events = content.events.map((e) => ({ ...e, kind: 'event' })).sort((a, b) => a.year - b.year);
+  places = content.places.map((p) => ({ ...p, kind: 'place' }));
 
   events.filter((e) => e.place).forEach((e) => makeMarker(e, 'ev-marker', String(Math.floor(e.year))));
   places.forEach((p) => makeMarker(p, 'pc-marker'));
   updateBubbles(Math.floor(state.year));
 
-  $('event-ticks').innerHTML = events.map((e) =>
-    `<button data-id="${e.id}" class="${e.highlight ? 'hl' : ''}${videoKind(e) ? ' has-video' : ''}" aria-label="${e.date} — ${e.title}"
-      style="left:${trackPos(e.year)};--c:${eraAt(e.year).color}"></button>`).join('');
-  [...$('event-ticks').children].forEach((el, i) => { events[i].tick = el; });
+  $('event-ticks').replaceChildren(...events.map((e) => {
+    const button = document.createElement('button');
+    button.dataset.id = e.id;
+    button.classList.toggle('hl', !!e.highlight);
+    button.classList.toggle('has-video', !!videoKind(e));
+    button.setAttribute('aria-label', `${e.date ?? Math.floor(e.year)} — ${e.title}`);
+    button.style.left = trackPos(e.year);
+    button.style.setProperty('--c', eraAt(e.year).color);
+    e.tick = button;
+    return button;
+  }));
   applyEvents(state.year);
 }
 
@@ -260,7 +258,7 @@ $('event-ticks').addEventListener('mouseover', (ev) => {
   const e = eventById(ev.target.dataset.id);
   if (!e) return;
   preview.replaceChildren();
-  if (e.images?.length) {
+  if (e.images?.[0]?.src) {
     const img = document.createElement('img');
     img.src = thumbOf(e.images[0].src);
     img.alt = '';
@@ -363,10 +361,12 @@ function updateBubbles(year) {
   for (const p of places) {
     if (!p.bubbleImg) continue;
     const img = nearestImage(p.images, year);
-    const src = thumbOf(img.src);
+    const src = img.src && thumbOf(img.src);
     if (p.bubbleSrc !== src) {
       p.bubbleSrc = src;
-      p.bubbleImg.src = src;
+      p.bubbleImg.hidden = !src;
+      p.el.classList.toggle('no-poster', !src);
+      if (src) p.bubbleImg.src = src;
       p.el.dataset.year = img.year == null ? '' : img.year >= YEAR_MAX ? 'Auj.' : img.year;
     }
   }
@@ -780,27 +780,35 @@ window.addEventListener('keydown', (ev) => {
 });
 
 // ---------------------------------------------------------------- wiring
-// Show the labels immediately; the map catches up on 'load'.
-applyYear(state.year);
-applyLensEpoch();
+// The content and postcard links work while the map tiles are loading.
+subscribe((s, patch) => {
+  if ('year' in patch) applyYear(s.year);
+  if ('lens' in patch) applyLens();
+  if ('lensEpoch' in patch) applyLensEpoch();
+  if ('token' in patch) applyToken();
+});
 const contentReady = loadContent();
+const q = new URLSearchParams(location.search);
+if (q.has('y')) set({ year: Number(q.get('y')) });
+if (q.has('card')) {
+  Promise.all([contentReady, cardsReady]).then(() => {
+    const c = cardById(q.get('card'));
+    if (c) {
+      set({ year: c.year });
+      openCard(c.id, { q: q.has('q') ? Number(q.get('q')) : undefined });
+    }
+  });
+}
 
 map.on('load', () => {
   mapReady = true;
   syncLens();
   apply3D();
-  subscribe((s, patch) => {
-    if ('year' in patch) applyYear(s.year);
-    if ('lens' in patch) applyLens();
-    if ('lensEpoch' in patch) applyLensEpoch();
-    if ('token' in patch) applyToken();
-  });
   map.on('move', () => { if (state.token) applyToken(); });
 
   // The camera tracker only exists on the table's computer: on the public
   // website, don't keep retrying a connection that can't succeed.
-  const onTable = ['localhost', '127.0.0.1'].includes(location.hostname)
-    || new URLSearchParams(location.search).has('table');
+  const onTable = ['localhost', '127.0.0.1'].includes(location.hostname) || q.has('table');
   if (onTable) {
     connectTracker(map.getContainer(), (status) => { $('ws-status').textContent = `caméra : ${status}`; });
   } else {
@@ -809,10 +817,8 @@ map.on('load', () => {
 
   // URL shortcuts for testing/demo:
   //   ?y=1911  ?epoch=1  ?event=centenaire-cuvier-1911  ?lens=640,330&le=0  ?token=700,200  ?flat
-  const q = new URLSearchParams(location.search);
   const xy = (v) => { const [x, y] = v.split(',').map(Number); return { x, y }; };
   if (q.has('flat')) { is3D = false; apply3D(); }
-  if (q.has('y')) set({ year: Number(q.get('y')) });
   if (q.has('epoch')) {
     const i = Number(q.get('epoch'));
     set({ year: EPOCHS[i].from });
@@ -828,13 +834,6 @@ map.on('load', () => {
         map.jumpTo({ center: e.place, ...eventView(e), pitch: is3D ? EVENT_VIEW.pitch : 0,
           padding: { right: viewerPadding(), left: 0, top: 0, bottom: 0 } });
       }
-    });
-  }
-  // ?card=gare: printed postcards' QR codes open their card.
-  if (q.has('card')) {
-    Promise.all([contentReady, cardsReady]).then(() => {
-      const c = cardById(q.get('card'));
-      if (c) { set({ year: c.year }); openCard(c.id, { q: q.has('q') ? Number(q.get('q')) : undefined }); }
     });
   }
   if (q.has('le')) set({ lensEpoch: Number(q.get('le')) });

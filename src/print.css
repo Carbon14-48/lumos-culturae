@@ -20,8 +20,8 @@ header button { margin-top: 8px; padding: 8px 18px; border: 0; border-radius: 99
 }
 .front .title { left: 9mm; bottom: 9mm; font-size: 16pt; background: rgb(27 22 18 / 0.8); }
 .front .year { right: 9mm; top: 9mm; font-size: 14pt; background: #a2361f; }
-.back { display: grid; grid-template-columns: 1.35fr 1fr; padding: 8mm; background: #f8f1e2; }
-.back .left { padding-right: 6mm; border-right: 0.3mm solid #b9a27e; }
+.back { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: minmax(0, 1fr); padding: 8mm; background: #f8f1e2; }
+.back .left { overflow: hidden; overflow-wrap: anywhere; padding-right: 6mm; border-right: 0.3mm solid #b9a27e; }
 .back .kicker { margin: 0 0 2mm; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.08em; color: #7a6a58; font-weight: 600; }
 .back .intro { margin: 0 0 2mm; font-size: 8.5pt; color: #5a4a3a; }
 .back .q { margin: 0 0 3mm; font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 13pt; line-height: 1.15; }

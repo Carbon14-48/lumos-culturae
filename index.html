@@ -96,7 +96,6 @@
           <div id="v-missing">Image à ajouter</div>
           <button id="v-prev" aria-label="Image précédente">‹</button>
           <button id="v-next" aria-label="Image suivante">›</button>
-          <button id="v-play" aria-label="Pause du diaporama"></button>
           <span id="v-count"></span>
           <span id="v-year"></span>
           <!-- Avant / Après: old postcard over today's photo, split by a draggable handle -->
@@ -117,17 +116,16 @@
           <span id="v-desc"></span>
           <span id="v-credit"></span>
         </figcaption>
+        <button id="v-turn" data-icon="vertical-flip">Lire le verso</button>
         <div id="v-quiz" hidden>
           <p class="v-quiz-head">Répondez pour retourner la carte</p>
           <div class="v-quiz-slot"></div>
-          <button id="v-skip">Passer la question</button>
         </div>
-        <button id="v-turn" data-icon="vertical-flip">Lire l'histoire</button>
       </figure>
       <div id="v-body">
         <div id="v-main">
         <p id="v-date"></p>
-        <h2 id="v-title"></h2>
+        <h2 id="v-title" tabindex="-1"></h2>
         <p id="v-note"></p>
         <p id="v-text"></p>
         <p id="v-sources"></p>
@@ -140,7 +138,7 @@
           <div id="v-postmark"><span>Montbéliard</span><b></b></div>
           <div class="v-lines"><i></i><i></i><i></i></div>
         </div>
-        <button id="v-turn-back" data-icon="vertical-flip">Revoir les photos</button>
+        <button id="v-turn-back" data-icon="vertical-flip">Revoir le recto</button>
         <div id="v-seal" aria-hidden="true" data-icon="wax-seal"><span>Collectée</span></div>
       </div>
       </div>

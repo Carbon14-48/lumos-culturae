@@ -20,16 +20,30 @@ export default async function handler(req, context) {
   const { media } = stores();
   const key = context?.params?.key;
 
-  if (req.method === 'GET' && key) {
+  if (['GET', 'HEAD'].includes(req.method) && key) {
     const meta = await media.getMetadata(key);
     const file = meta && await media.get(key, { type: 'arrayBuffer' });
     if (!file) return new Response('Introuvable', { status: 404 });
-    return new Response(file, {
-      headers: {
-        'content-type': meta.metadata?.contentType ?? 'application/octet-stream',
-        'cache-control': 'public, max-age=31536000, immutable',
-        'x-content-type-options': 'nosniff',
-      },
+    const headers = {
+      'content-type': meta.metadata?.contentType ?? 'application/octet-stream',
+      'cache-control': 'public, max-age=31536000, immutable',
+      'x-content-type-options': 'nosniff',
+      'accept-ranges': 'bytes',
+      'content-length': file.byteLength,
+    };
+    if (req.method === 'HEAD') return new Response(null, { headers });
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') ?? '');
+    if (!range) return new Response(file, { headers });
+    const [, from, to] = range;
+    const size = file.byteLength;
+    const start = from ? Number(from) : Math.max(0, size - Number(to));
+    const end = from && to ? Math.min(Number(to), size - 1) : size - 1;
+    if (start > end || start >= size || (!from && !to)) {
+      return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+    }
+    return new Response(file.slice(start, end + 1), {
+      status: 206,
+      headers: { ...headers, 'content-length': end - start + 1, 'content-range': `bytes ${start}-${end}/${size}` },
     });
   }
 

@@ -420,7 +420,6 @@ body:has(#viewer:not([hidden])) #era-card {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: transparent;
 }
 /* The native player has its own controls at the bottom */
-#viewer.has-video :is(#v-play, #v-count) { display: none; }
 /* Items with a film or an animated photo: gold play badge and a pulsing gold halo */
 .bubble > i {
   position: absolute; right: -7px; top: -7px; z-index: 1; width: 26px; height: 26px;
@@ -429,6 +428,8 @@ body:has(#viewer:not([hidden])) #era-card {
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
 }
 .bubble > i .ico { width: 14px; height: 14px; translate: 1px 0; }
+.bubble img[hidden] { display: none; }
+.bubble.no-poster > i { right: 50%; top: 50%; translate: 50% -50%; }
 .bubble.has-video::before {
   content: ''; position: absolute; inset: -7px; border-radius: 50%; pointer-events: none;
   border: 3px solid #f2b630; animation: video-pulse 2.2s ease-out infinite;
@@ -453,21 +454,14 @@ body:has(#viewer:not([hidden])) #era-card {
 #v-video[hidden] { display: none; }
 #v-year:has(.ico) { display: inline-flex; align-items: center; gap: 5px; }
 #v-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
-#v-img.kb { animation: kenburns 9s ease-out forwards, fade 0.8s ease both; }
-@keyframes kenburns { to { transform: scale(1.14) translate(var(--kx, 0), var(--ky, 0)); } }
 @keyframes fade { from { opacity: 0; } }
-#v-img[hidden], #v-bg[hidden], #v-missing[hidden], #v-prev[hidden], #v-next[hidden], #v-play[hidden] { display: none; }
+#v-img[hidden], #v-bg[hidden], #v-missing[hidden], #v-prev[hidden], #v-next[hidden] { display: none; }
 #v-missing { color: #cdbfa6; font-style: italic; }
 #v-prev, #v-next {
   position: absolute; top: 50%; translate: 0 -50%; width: 38px; height: 52px; padding: 0;
   border: 0; border-radius: 8px; background: rgb(251 246 234 / 0.8); font-size: 28px; opacity: 0.85;
 }
 #v-prev { left: 8px; } #v-next { right: 8px; }
-#v-play {
-  position: absolute; right: 10px; bottom: 8px; width: 30px; height: 30px; padding: 0;
-  display: grid; place-items: center;
-  border: 0; border-radius: 50%; background: rgb(0 0 0 / 0.55); color: var(--cream); font-size: 13px;
-}
 #v-count {
   position: absolute; left: 10px; bottom: 10px; font-size: 12px; color: var(--paper);
   background: rgb(0 0 0 / 0.55); padding: 2px 9px; border-radius: 10px;
@@ -476,7 +470,7 @@ body:has(#viewer:not([hidden])) #era-card {
 
 /* ---------- Avant / Après */
 #v-compare-btn {
-  position: absolute; right: 48px; bottom: 8px; z-index: 3; padding: 4px 12px 4px 10px;
+  position: absolute; right: 10px; bottom: 8px; z-index: 3; padding: 4px 12px 4px 10px;
   border: 0; border-radius: 999px; font-size: 13px; font-weight: 600;
   background: rgb(251 246 234 / 0.92); color: var(--ink); box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
 }
@@ -490,7 +484,7 @@ body:has(#viewer:not([hidden])) #era-card {
 #v-compare img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
 }
-#vc-before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); filter: sepia(0.25) contrast(1.05); }
+#vc-before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
 #vc-handle {
   position: absolute; top: 0; bottom: 0; left: var(--pos); width: 0; outline: none;
 }
@@ -518,8 +512,8 @@ body:has(#viewer:not([hidden])) #era-card {
 }
 #vc-label-before { left: 10px; background: var(--ev, var(--accent)); }
 #vc-label-after { right: 52px; }
-/* While comparing, the slideshow controls step aside */
-#viewer.comparing :is(#v-prev, #v-next, #v-play, #v-count, #v-year) { display: none; }
+/* While comparing, the photo navigation controls step aside */
+#viewer.comparing :is(#v-prev, #v-next, #v-count, #v-year) { display: none; }
 #v-year {
   position: absolute; left: 10px; top: 10px; z-index: 1;
   padding: 2px 12px; border-radius: 999px; background: var(--ev, var(--accent)); color: var(--cream);
@@ -536,12 +530,13 @@ body:has(#viewer:not([hidden])) #era-card {
   padding: 0; border: 0; background: none; color: #d9c7a6; font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-#v-strip button img {
+#v-strip button :is(img, .v-strip-video) {
   width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
   border: 2px solid #241b14; outline: 2px solid #5a4a3a; outline-offset: 0;
 }
-#v-strip button:hover img { outline-color: #d9c7a6; }
-#v-strip button.on img { outline: 3px solid #f9ce34; }
+.v-strip-video { background: #46382c; }
+#v-strip button:hover :is(img, .v-strip-video) { outline-color: #d9c7a6; }
+#v-strip button.on :is(img, .v-strip-video) { outline: 3px solid #f9ce34; }
 #v-strip button.on { color: var(--cream); font-weight: 600; }
 #v-strip button:hover { background: none; }
 #v-desc { color: #cfc2ab; font-size: 12.5px; }
@@ -611,7 +606,13 @@ body.table #map { cursor: none; }
 /* ---------- focus window: on large screens the viewer opens big and centred,
    over a dimmed map, as a postcard: photos on the front, the story on the back. */
 #v-backdrop { display: none; }
-#v-turn, #v-turn-back, #v-side, #v-seal { display: none; }
+#v-side, #v-seal, #v-turn-back[hidden] { display: none; }
+#v-turn, #v-turn-back {
+  display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px;
+  border: 0; border-radius: 999px; font-weight: 600; color: var(--cream);
+}
+#v-turn { margin: 8px 14px; justify-self: end; background: var(--ev, var(--accent)); }
+#v-turn-back { margin-top: 12px; background: var(--ink); }
 #v-flip { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 #v-text { white-space: pre-line; }
 /* Quiz under the photos (small screens: below the caption) */
@@ -621,7 +622,12 @@ body.table #map { cursor: none; }
   margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--ev, var(--accent));
 }
-#v-skip { margin-top: 8px; border: 0; background: none; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; }
+@media (max-width: 899px) {
+  #v-flip { overflow-y: auto; }
+  #v-body { overflow: visible; }
+  #v-turn { margin-bottom: 12px; }
+  #viewer.flipped #v-figure, #viewer:not(.flipped) #v-body { display: none; }
+}
 
 @media (min-width: 900px) {
   body:has(#viewer:not([hidden])) #v-backdrop {
@@ -657,7 +663,7 @@ body.table #map { cursor: none; }
 
   /* Front: the photos in a cream postcard border */
   #v-figure {
-    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto;
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto auto;
     border: 12px solid #f3e7cf; background: #1b1612;
   }
   #v-figure[hidden] { display: none; }
@@ -665,24 +671,19 @@ body.table #map { cursor: none; }
   #v-strip, figcaption { grid-column: 1; }
   #viewer.has-quiz #v-figure { grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 400px); }
   #v-quiz {
-    grid-column: 2; grid-row: 1 / span 3; overflow-y: auto; padding: 26px 24px;
+    grid-column: 2; grid-row: 1 / span 4; overflow-y: auto; padding: 26px 24px;
     display: flex; flex-direction: column; justify-content: center;
   }
   #v-quiz .quiz-q { font-size: 24px; }
-  #v-turn {
-    display: inline-flex; position: absolute; right: 16px; bottom: 14px; z-index: 3;
-    padding: 9px 18px; border: 0; border-radius: 999px; font-weight: 600; font-size: 15px;
-    background: var(--ev, var(--accent)); color: var(--cream); box-shadow: 0 3px 12px rgb(0 0 0 / 0.5);
-  }
-  #viewer.has-quiz #v-turn { display: none; }
+  #v-turn { grid-column: 1; grid-row: 4; margin: 10px 16px 4px; }
   #v-year { font-size: 26px; left: 16px; top: 16px; padding: 3px 16px; }
   #v-prev, #v-next { width: 48px; height: 72px; font-size: 36px; }
   #v-prev { left: 14px; } #v-next { right: 14px; }
   #v-strip { gap: 12px; padding: 10px 14px 8px; }
   #v-strip button { font-size: 12px; }
-  #v-strip button img { width: 58px; height: 58px; }
+  #v-strip button :is(img, .v-strip-video) { width: 58px; height: 58px; }
   #v-strip button.vid i { top: 31px; width: 26px; height: 26px; }
-  figcaption { padding: 12px 200px 12px 18px; }
+  figcaption { padding: 12px 18px; max-height: 22vh; overflow-y: auto; }
   #v-caption { font-size: 20px; }
   #v-desc { font-size: 14px; }
   #v-credit { font-size: 13px; }
@@ -728,9 +729,9 @@ body.table #map { cursor: none; }
     color: var(--accent); font: 700 14px var(--text); text-transform: uppercase; letter-spacing: 0.12em;
   }
   #v-seal .ico { width: 120px; height: 120px; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35)); }
-  #viewer.just-won #v-seal { animation: stamp 2.4s 0.8s ease both; }
+  #viewer.collected #v-seal { opacity: 1; }
 }
-@keyframes focus-in { from { opacity: 0; scale: 0.96; } }
+@keyframes focus-in { from { opacity: 0; } }
 
 /* ---------- larger type, so the story reads from a distance (team request) */
 #v-body h2 { font-size: 34px; }
@@ -766,7 +767,6 @@ body.table #map { cursor: none; }
   #v-quiz .quiz-q { font-size: 32px; }
   #v-quiz .quiz-choices button { font-size: 20px; }
   .v-quiz-head { font-size: 15px; }
-  #v-skip { font-size: 16px; }
   #v-postmark { font-size: 14px; }
   #v-postmark b { font-size: 26px; }
 }

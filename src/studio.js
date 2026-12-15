@@ -8,6 +8,7 @@ import '@fontsource/source-sans-3/400.css';
 import '@fontsource/source-sans-3/600.css';
 import './studio.css';
 import { icon, decorate } from './icons.js';
+import { loadContent } from './content.js';
 
 decorate();
 
@@ -68,12 +69,7 @@ async function mic() {
 }
 
 // ---------------------------------------------------------------- data
-const [events, places] = await Promise.all([
-  fetch('/api/events').then((r) => (r.ok ? r.json() : Promise.reject()))
-    .catch(() => fetch('/data/events.json').then((r) => r.json())).then((d) => d.events),
-  fetch('/data/postcards.geojson').then((r) => r.json())
-    .then((d) => d.features.map((f) => f.properties)),
-]);
+const { events, places } = await loadContent();
 const LISTS = {
   tour: events.filter((e) => e.highlight),
   events,

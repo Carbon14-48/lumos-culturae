@@ -4,9 +4,9 @@
 
 import './cards.css';
 import { icon } from './icons.js';
+import { loadContent } from './content.js';
 
 const KEY = 'lumos-cards';
-const FLIP_DELAY_MS = 1400;
 
 let cards = [];
 let current = null;
@@ -14,7 +14,7 @@ let onShow = () => {};
 const collected = new Set(JSON.parse(localStorage.getItem(KEY) ?? '[]'));
 const save = () => localStorage.setItem(KEY, JSON.stringify([...collected]));
 
-export const ready = fetch('/data/cards.json').then((r) => r.json()).then((d) => {
+export const ready = loadContent().then((d) => {
   cards = d.cards;
   updateCount();
 });
@@ -55,7 +55,8 @@ const modal = el('div', 'ui', `
   <div class="pc-panel">
     <div class="quiz-slot"></div>
     <div class="pc-actions">
-      <button class="pc-flip">${icon('vertical-flip')} Retourner</button>
+      <button class="pc-flip">${icon('vertical-flip')} Lire le verso</button>
+      <button class="pc-collect" hidden>${icon('wax-seal')} Ajouter à ma collection</button>
       <button class="pc-go">${icon('treasure-map')} Voir sur la carte</button>
       <button class="pc-album">${icon('card-pick')} Ma collection</button>
     </div>
@@ -71,8 +72,7 @@ const album = el('div', 'ui', `
       <p class="album-count"></p>
       <button class="pc-close" aria-label="Fermer">${icon('cancel')}</button>
     </header>
-    <p class="album-help">Répondez à la question de chaque carte pour la retourner et la garder.
-      Les cartes imprimées ont un QR code au dos : scannez-le pour retrouver la carte ici.</p>
+    <p class="album-help">Ouvrez une carte pour lire son verso et l’ajouter à votre collection.</p>
     <div class="album-grid"></div>
     <footer><a href="/print.html" target="_blank" rel="noopener">${icon('tied-scroll')} Imprimer les cartes</a>
       <button class="album-reset">Tout recommencer</button></footer>
@@ -91,7 +91,6 @@ export function openCard(id, opts = {}) {
   current = c;
   album.hidden = true;
   modal.hidden = false;
-  modal.classList.remove('flipped', 'just-won');
   $m('.pc-front img').src = c.front;
   $m('.pc-stamp img').src = c.front;
   $m('.pc-title').textContent = c.title;
@@ -104,19 +103,23 @@ export function openCard(id, opts = {}) {
   }));
   const got = collected.has(c.id);
   modal.classList.toggle('got', got);
-  $m('.pc-flip').hidden = !got;
-  // A collected card needs no quiz; a new one gets one of its questions.
-  $m('.quiz-slot').replaceChildren(...(got ? [] : [buildQuiz(c, {
+  flipCard(false);
+  const hasQuiz = !!c.quiz?.length;
+  $m('.pc-collect').hidden = got || hasQuiz;
+  $m('.quiz-slot').replaceChildren(...(hasQuiz && (!got || opts.q !== undefined) ? [buildQuiz(c, {
     q: opts.q,
-    onSolved: () => setTimeout(() => {
-      if (current !== c || modal.hidden) return;
-      modal.classList.add('flipped', 'just-won', 'got');
-      $m('.pc-flip').hidden = false;
-    }, FLIP_DELAY_MS),
-  })]));
-  $m('.pc-go').focus();
+    onSolved: () => modal.classList.add('got'),
+  })] : []));
+  $m('.pc-flip').focus();
 }
 
+function flipCard(back) {
+  modal.classList.toggle('flipped', back);
+  $m('.pc-front').inert = back;
+  $m('.pc-back').inert = !back;
+  $m('.pc-flip').innerHTML = icon('vertical-flip');
+  $m('.pc-flip').append(back ? ' Revoir le recto' : ' Lire le verso');
+}
 // A quiz block for one card (also used by the map viewer). opts.q picks the
 // question; onSolved runs once the right (or an open) answer is given and the
 // card is collected.
@@ -129,7 +132,7 @@ export function buildQuiz(card, { q, onSolved } = {}) {
   $q('.quiz-q').textContent = quiz.question;
   const open = quiz.answer == null;
   $q('.quiz-choices').replaceChildren(...quiz.choices.map((text, i) => {
-    const b = el('button', '', `<span>${'ABCD'[i]}</span>`);
+    const b = el('button', '', `<span>${'ABCDEFGH'[i]}</span>`);
     b.append(text);
     b.addEventListener('click', () => {
       if (!open && i !== quiz.answer) {
@@ -142,7 +145,7 @@ export function buildQuiz(card, { q, onSolved } = {}) {
       }
       for (const x of $q('.quiz-choices').children) x.disabled = true;
       b.classList.add('right');
-      $q('.quiz-feedback').textContent = (open ? '' : 'Bravo ! ') + (quiz.explain ?? '');
+      $q('.quiz-feedback').textContent = `${open ? 'Carte collectée.' : 'Bravo !'} ${quiz.explain ?? ''}`.trim();
       collect(card.id);
       onSolved?.();
     });
@@ -163,8 +166,13 @@ function closeCard() {
   current = null;
 }
 
-$m('.pc-flip').addEventListener('click', () => modal.classList.toggle('flipped'));
-$m('.pc-scene').addEventListener('click', () => { if (modal.classList.contains('got')) modal.classList.toggle('flipped'); });
+$m('.pc-flip').addEventListener('click', () => flipCard(!modal.classList.contains('flipped')));
+$m('.pc-collect').addEventListener('click', () => {
+  collect(current.id);
+  modal.classList.add('got');
+  $m('.pc-collect').hidden = true;
+  $m('.pc-flip').focus();
+});
 $m('.pc-go').addEventListener('click', () => { const c = current; closeCard(); onShow(c.target, c); });
 $m('.pc-album').addEventListener('click', () => { closeCard(); openAlbum(); });
 $m('.pc-close').addEventListener('click', closeCard);
@@ -174,9 +182,10 @@ modal.addEventListener('click', (ev) => { if (ev.target === modal) closeCard(); 
 export function openAlbum() {
   album.querySelector('.album-grid').replaceChildren(...cards.map((c) => {
     const got = collected.has(c.id);
-    const b = el('button', got ? 'got' : '', `<img src="${c.front}" alt="" loading="lazy" />
+    const b = el('button', got ? 'got' : '', `<img alt="" loading="lazy" />
       <span class="t"></span><span class="y">${c.year}</span>
       <span class="lock">${icon(got ? 'wax-seal' : 'post-stamp')}${got ? 'Collectée' : 'À découvrir'}</span>`);
+    b.querySelector('img').src = c.front;
     b.querySelector('.t').textContent = c.title;
     b.addEventListener('click', () => openCard(c.id));
     return b;
@@ -186,7 +195,7 @@ export function openAlbum() {
 }
 
 function updateCount() {
-  const text = `${collected.size} / ${cards.length}`;
+  const text = `${cards.filter((card) => collected.has(card.id)).length} / ${cards.length}`;
   album.querySelector('.album-count').textContent = `${text} cartes`;
   const btn = document.getElementById('btn-album');
   if (btn) btn.querySelector('span').textContent = `Collection ${text}`;

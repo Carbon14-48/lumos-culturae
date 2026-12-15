@@ -22,87 +22,163 @@
     <!-- Editor -->
     <div id="app" hidden>
       <header>
-        <div><p class="kicker">Lumos Culturae</p><h1>Événements</h1></div>
-        <p id="status"></p>
+        <div><p class="kicker">Lumos Culturae</p><h1>Administration</h1></div>
+        <p id="status" role="status"></p>
         <div class="header-actions">
+          <button type="button" id="retry-catalog" class="ghost" hidden>Réessayer</button>
           <a href="/" target="_blank" rel="noopener">Voir le site</a>
           <button id="logout" class="ghost">Se déconnecter</button>
         </div>
       </header>
       <main>
         <aside id="list-pane">
+          <nav id="sections" aria-label="Contenus à gérer">
+            <button type="button" data-section="events" aria-pressed="true">Événements</button>
+            <button type="button" data-section="places" aria-pressed="false">Lieux</button>
+            <button type="button" data-section="cards" aria-pressed="false">Cartes</button>
+          </nav>
           <div class="list-tools">
-            <input id="search" type="search" placeholder="Rechercher…" />
-            <button id="new-event">+ Nouvel événement</button>
+            <input id="search" type="search" placeholder="Titre, année, cote…" aria-label="Rechercher dans la liste" />
+            <div class="list-filters">
+              <label>Visibilité
+                <select id="visibility-filter">
+                  <option value="all">Toutes</option>
+                  <option value="visible">Visibles</option>
+                  <option value="hidden">Masquées</option>
+                </select>
+              </label>
+              <label>Trier par
+                <select id="sort-items">
+                  <option value="az">Titre A–Z</option>
+                  <option value="oldest">Année croissante</option>
+                  <option value="newest">Année décroissante</option>
+                </select>
+              </label>
+            </div>
+            <button id="new-item" disabled>+ Nouvel événement</button>
           </div>
+          <p id="list-count" class="hint" role="status"></p>
           <ul id="list"></ul>
           <details class="danger-zone">
             <summary>Options avancées</summary>
-            <p>Revenir à la liste d'origine (celle du fichier du site) : toutes les modifications faites ici seront perdues.</p>
-            <button id="reset-all" class="danger">Revenir à la liste d'origine</button>
+            <p>Rétablir les événements, les lieux et les cartes fournis avec le site.</p>
+            <button id="reset-all" class="danger" disabled>Rétablir les contenus d’origine</button>
           </details>
         </aside>
 
         <section id="editor">
           <p id="empty-editor">Choisissez un événement à gauche, ou créez-en un nouveau.</p>
-          <form id="form" hidden>
+          <form id="form" hidden novalidate>
             <div class="form-head">
               <h2 id="form-title"></h2>
               <span id="form-id"></span>
             </div>
 
             <fieldset>
-              <legend>L'événement</legend>
+              <legend id="identity-label">Informations</legend>
               <label class="wide">Titre <input name="title" required maxlength="200" /></label>
               <div class="row">
-                <label>Année <input name="year" type="number" step="any" min="1000" max="2100" required />
-                  <small>Utilisée pour la frise. Décimales possibles pour ordonner deux événements de la même année (1944.88).</small></label>
-                <label>Date affichée <input name="date" maxlength="120" placeholder="ex. 4 et 5 juin 1911" /></label>
+                <label>Année <input name="year" type="number" step="any" min="1000" max="2100" />
+                  <small id="year-hint"></small></label>
+                <label id="date-field">Date affichée <input name="date" maxlength="120" placeholder="ex. 4 et 5 juin 1911" /></label>
               </div>
               <label class="wide">Texte <textarea name="text" rows="7" maxlength="6000"></textarea>
                 <small>Le texte du dos de la carte, lu par la narration.</small></label>
-              <label class="check"><input name="highlight" type="checkbox" /> Inclure dans la visite guidée</label>
+              <label id="audio-field" class="check"><input name="audio" type="checkbox" /> Utiliser le MP3 publié s’il est disponible</label>
+              <label id="highlight-field" class="check"><input name="highlight" type="checkbox" /> Inclure dans la visite guidée</label>
+              <label class="check"><input name="published" type="checkbox" /> Afficher sur le site</label>
             </fieldset>
 
-            <fieldset>
+            <fieldset id="position-fields">
               <legend>Position sur la carte</legend>
-              <div class="choice">
+              <div id="position-mode" class="choice">
                 <label><input type="radio" name="placeMode" value="map" /> Sur la carte</label>
                 <label><input type="radio" name="placeMode" value="none" /> Sans position (seulement sur la frise)</label>
               </div>
               <div id="place-box">
-                <p class="hint">Cliquez sur la carte pour placer l'événement.</p>
+                <p class="hint">Cliquez sur la carte, déplacez le repère ou saisissez les coordonnées.</p>
                 <div id="picker"></div>
-                <p id="coords"></p>
+                <div class="row">
+                  <label>Longitude <input name="longitude" type="number" step="any" min="5" max="8" /></label>
+                  <label>Latitude <input name="latitude" type="number" step="any" min="46" max="49" /></label>
+                </div>
                 <label class="check"><input name="approx" type="checkbox" /> Position approximative</label>
                 <label class="wide">Note sur la position <input name="placeNote" maxlength="300" /></label>
               </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset id="media-fields">
               <legend>Photos et vidéos</legend>
               <p class="hint">Aucune, une ou plusieurs. Photos : JPEG, PNG ou WebP (réduites automatiquement).
                 Vidéos : MP4 ou WebM, 5,8 Mo maximum.</p>
               <div id="media"></div>
               <div class="media-add">
-                <label class="button">+ Ajouter une photo <input id="add-photo" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden /></label>
-                <label class="button">+ Ajouter une vidéo <input id="add-video" type="file" accept="video/mp4,video/webm" hidden /></label>
+                <label class="button">+ Ajouter une photo <input id="add-photo" class="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
+                <label class="button">+ Ajouter une vidéo <input id="add-video" class="file-input" type="file" accept="video/mp4,video/webm" /></label>
+                <button type="button" id="add-link" class="ghost">Photo par lien</button>
+                <button type="button" id="add-video-link" class="ghost">Vidéo par lien</button>
               </div>
-              <p id="upload-status" aria-live="polite"></p>
             </fieldset>
 
-            <fieldset>
+            <fieldset id="comparison-fields">
+              <legend>Avant / Après</legend>
+              <label>Comparaison
+                <select id="comparison-mode">
+                  <option value="off">Désactivée</option>
+                  <option value="auto">Automatique avec une photo d’aujourd’hui</option>
+                  <option value="pair">Choisir deux photos</option>
+                </select>
+              </label>
+              <label id="comparison-active" class="check" hidden><input id="show-comparison" type="checkbox" /> Afficher ce comparatif sur le site</label>
+              <div id="comparison-photos" class="row" hidden></div>
+              <button type="button" id="swap-comparison" class="ghost" hidden>Inverser les deux photos</button>
+            </fieldset>
+
+            <fieldset id="source-fields">
               <legend>Sources</legend>
               <div id="sources"></div>
               <button type="button" id="add-source" class="ghost">+ Ajouter une source</button>
             </fieldset>
 
+            <fieldset id="linked-card-fields">
+              <legend>Carte et quiz</legend>
+              <div class="inline-actions">
+                <button type="button" id="linked-card" class="ghost"></button>
+                <span id="linked-status" class="hint"></span>
+              </div>
+            </fieldset>
+
+            <fieldset id="card-fields" hidden>
+              <legend>Recto et lien vers la carte</legend>
+              <label>Événement ou lieu associé <select id="card-target" required></select></label>
+              <label>Photo du recto <select id="card-photo"></select></label>
+              <div class="card-photo-row">
+                <img id="front-preview" alt="Aperçu du recto" hidden />
+                <div>
+                  <label>Adresse de l’image <input id="card-front" maxlength="2000" required /></label>
+                  <label class="button">Importer une photo <input id="upload-front" class="file-input" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset id="quiz-fields" hidden>
+              <legend>Quiz</legend>
+              <label class="check"><input id="quiz-enabled" type="checkbox" /> Proposer un quiz</label>
+              <div id="quiz-editor" hidden>
+                <p class="hint">Si la carte comporte plusieurs questions, une question est tirée au hasard. Le QR code de la version imprimée ouvre la première question.</p>
+                <div id="questions"></div>
+                <button type="button" id="add-question" class="ghost">+ Ajouter une question</button>
+              </div>
+            </fieldset>
+
             <div class="form-actions">
-              <button type="submit" class="primary">Enregistrer</button>
+              <button type="submit" id="save" class="primary">Enregistrer</button>
               <button type="button" id="cancel" class="ghost">Annuler les changements</button>
-              <button type="button" id="delete" class="danger">Supprimer l'événement</button>
+              <button type="button" id="delete" class="danger">Supprimer</button>
+              <p id="upload-status" aria-live="polite"></p>
+              <p id="form-error" class="error" role="alert"></p>
+              <button type="button" id="refresh" class="ghost" hidden>Recharger les contenus</button>
             </div>
-            <p id="form-error" class="error" aria-live="polite"></p>
           </form>
         </section>
       </main>
