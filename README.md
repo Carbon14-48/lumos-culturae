@@ -133,6 +133,10 @@ Places (`postcards.geojson`) each have dated archive postcards (series 20Fi) and
 (Wikimedia Commons, CC BY-SA 4.0, author credited in the viewer). The viewer opens on the postcard
 closest to the year shown on the map; the year buttons go through the place's history.
 
+**Avant / Après**: on a place with a photo of today (9 of 10), the hourglass button lays the old
+postcard over today's photo; drag the handle (mouse, finger, or ← → when focused). Picking a year in
+the story row compares that year with today. Best pairs are taken from the same viewpoint, e.g. les Halles.
+
 ## Performance notes
 
 - Only the two map layers actually on screen are loaded and drawn (the others are hidden under

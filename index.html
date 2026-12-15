@@ -93,6 +93,17 @@
           <button id="v-play" aria-label="Pause du diaporama"></button>
           <span id="v-count"></span>
           <span id="v-year"></span>
+          <!-- Avant / Après: old postcard over today's photo, split by a draggable handle -->
+          <div id="v-compare" hidden>
+            <img id="vc-after" alt="" />
+            <img id="vc-before" alt="" />
+            <div id="vc-handle" role="slider" tabindex="0" aria-label="Avant / Après" aria-valuemin="0" aria-valuemax="100">
+              <span></span>
+            </div>
+            <span id="vc-label-before"></span>
+            <span id="vc-label-after">Aujourd'hui</span>
+          </div>
+          <button id="v-compare-btn" data-icon="hourglass" hidden>Avant / Après</button>
         </div>
         <div id="v-strip"></div>
         <figcaption>

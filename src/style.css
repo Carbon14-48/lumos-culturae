@@ -437,6 +437,53 @@ body:has(#viewer:not([hidden])) #era-card {
   background: rgb(0 0 0 / 0.55); padding: 2px 9px; border-radius: 10px;
 }
 #v-count:empty, #v-year:empty, #v-desc:empty { display: none; }
+
+/* ---------- Avant / Après */
+#v-compare-btn {
+  position: absolute; right: 48px; bottom: 8px; z-index: 3; padding: 4px 12px 4px 10px;
+  border: 0; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: rgb(251 246 234 / 0.92); color: var(--ink); box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+}
+#v-compare-btn.on { background: var(--ev, var(--accent)); color: var(--cream); }
+#v-compare-btn[hidden], #v-compare[hidden] { display: none; }
+#v-compare {
+  --pos: 50%;
+  position: absolute; inset: 0; z-index: 2; cursor: ew-resize; touch-action: none;
+  background: #1b1612; user-select: none;
+}
+#v-compare img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+}
+#vc-before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); filter: sepia(0.25) contrast(1.05); }
+#vc-handle {
+  position: absolute; top: 0; bottom: 0; left: var(--pos); width: 0; outline: none;
+}
+#vc-handle::before {   /* the dividing line */
+  content: ''; position: absolute; top: 0; bottom: 0; left: -1.5px; width: 3px;
+  background: var(--cream); box-shadow: 0 0 8px rgb(0 0 0 / 0.6);
+}
+#vc-handle span {      /* the knob, with two engraved-looking arrows */
+  position: absolute; top: 50%; left: 0; translate: -50% -50%;
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--cream); border: 3px solid var(--ev, var(--accent));
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.5);
+}
+#vc-handle span::before, #vc-handle span::after {
+  content: ''; position: absolute; top: 50%; width: 0; height: 0; translate: 0 -50%;
+  border: 6px solid transparent;
+}
+#vc-handle span::before { left: 4px; border-right: 8px solid var(--ink); border-left-width: 0; }
+#vc-handle span::after { right: 4px; border-left: 8px solid var(--ink); border-right-width: 0; }
+#vc-handle:focus-visible span { outline: 3px solid #f9ce34; outline-offset: 2px; }
+#vc-label-before, #vc-label-after {
+  position: absolute; top: 10px; z-index: 1; padding: 2px 12px; border-radius: 999px;
+  font-family: var(--display); font-weight: 700; font-size: 19px; pointer-events: none;
+  background: rgb(27 22 18 / 0.75); color: var(--cream);
+}
+#vc-label-before { left: 10px; background: var(--ev, var(--accent)); }
+#vc-label-after { right: 52px; }
+/* While comparing, the slideshow controls step aside */
+#viewer.comparing :is(#v-prev, #v-next, #v-play, #v-count, #v-year) { display: none; }
 #v-year {
   position: absolute; left: 10px; top: 10px; z-index: 1;
   padding: 2px 12px; border-radius: 999px; background: var(--ev, var(--accent)); color: var(--cream);

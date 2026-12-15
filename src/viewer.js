@@ -15,6 +15,11 @@ let current = null;
 let index = 0;
 let playing = true;
 let slideTimer = null;
+let comparing = false;
+
+// Today's photo of a place (the Wikimedia ones live in /photos/).
+const modernOf = (item) => (item?.images ?? []).find((i) => i.src.startsWith('/photos/'));
+const isOld = (img) => img && !img.src.startsWith('/photos/') && img.year != null;
 
 export const isOpen = () => !$('viewer').hidden;
 
@@ -63,11 +68,13 @@ export function openViewer(item, opts = {}) {
   void v.offsetWidth;
   v.classList.add('enter');
   $('v-body').scrollTop = 0;
+  comparing = false;
   showImage();
 }
 
 export function closeViewer() {
   current = null;
+  comparing = false;
   clearTimeout(slideTimer);
   $('viewer').hidden = true;
   stopSpeaking();
@@ -99,14 +106,89 @@ function showImage() {
   const credit = img ? [img.credit, img.cote && `cote ${img.cote}`].filter(Boolean).join(', ') : '';
   $('v-credit').innerHTML = credit
     ? (img.url ? `<a href="${img.url}" target="_blank" rel="noopener">${credit}</a>` : credit) : '';
+  // Avant / Après is offered on places that have a photo of today.
+  $('v-compare-btn').hidden = current.kind !== 'place' || !modernOf(current)
+    || !imgs.some(isOld);
+  showCompare();
   scheduleSlide();
 }
+
+// ---------------------------------------------------------------- avant / après
+function showCompare() {
+  const box = $('v-compare');
+  $('viewer').classList.toggle('comparing', comparing);
+  $('v-compare-btn').classList.toggle('on', comparing);
+  box.hidden = !comparing;
+  if (!comparing) return;
+  const imgs = current.images;
+  // Before: the photo being viewed if it's an old one, else the oldest.
+  const before = isOld(imgs[index]) ? imgs[index] : imgs.find(isOld);
+  const after = modernOf(current);
+  $('vc-before').src = before.src;
+  $('vc-after').src = after.src;
+  $('vc-label-before').textContent = yearLabel(before);
+  $('v-caption').textContent = `${before.caption} — ${yearLabel(before)} / aujourd'hui`;
+  $('v-desc').textContent = 'Faites glisser la poignée pour passer d\u2019une époque à l\u2019autre.';
+  const link = (img) => {
+    const text = [img.credit, img.cote && `cote ${img.cote}`].filter(Boolean).join(', ');
+    return img.url ? `<a href="${img.url}" target="_blank" rel="noopener">${text}</a>` : text;
+  };
+  $('v-credit').innerHTML = `Avant : ${link(before)} · Après : ${link(after)}`;
+}
+
+function setSplit(pct) {
+  const p = Math.min(100, Math.max(0, pct));
+  $('v-compare').style.setProperty('--pos', `${p}%`);
+  $('vc-handle').setAttribute('aria-valuenow', Math.round(p));
+}
+
+function toggleCompare() {
+  comparing = !comparing;
+  if (comparing) {
+    playing = false;
+    clearTimeout(slideTimer);
+    // If today's photo is showing, compare the oldest postcard instead.
+    if (!isOld(current.images[index])) index = current.images.findIndex(isOld);
+  }
+  showImage();
+  if (comparing) {
+    // The handle sweeps across once, so visitors see what it does.
+    if (reducedMotion) { setSplit(50); return; }
+    const t0 = performance.now();
+    const sweep = (now) => {
+      // 100 % (all old) → 15 % (almost all today) → 50 %, eased.
+      const k = Math.min(1, (now - t0) / 1800);
+      const ease = (x) => 1 - (1 - x) ** 3;
+      setSplit(k < 0.5 ? 100 - 85 * ease(k / 0.5) : 15 + 35 * ease((k - 0.5) / 0.5));
+      if (k < 1 && comparing) requestAnimationFrame(sweep);
+    };
+    requestAnimationFrame(sweep);
+  }
+}
+$('v-compare-btn').addEventListener('click', toggleCompare);
+
+// Drag anywhere on the picture (mouse, finger, pen).
+const box = $('v-compare');
+const fromEvent = (ev) => {
+  const r = box.getBoundingClientRect();
+  setSplit(((ev.clientX - r.left) / r.width) * 100);
+};
+box.addEventListener('pointerdown', (ev) => { box.setPointerCapture(ev.pointerId); fromEvent(ev); });
+box.addEventListener('pointermove', (ev) => { if (box.hasPointerCapture(ev.pointerId)) fromEvent(ev); });
+$('vc-handle').addEventListener('keydown', (ev) => {
+  const now = Number($('vc-handle').getAttribute('aria-valuenow') ?? 50);
+  if (ev.key === 'ArrowLeft') { setSplit(now - 5); ev.preventDefault(); ev.stopPropagation(); }
+  if (ev.key === 'ArrowRight') { setSplit(now + 5); ev.preventDefault(); ev.stopPropagation(); }
+});
+
+// For the hand control and tests: 0 = all before, 100 = all after.
+export const compareSplit = (pct) => comparing && setSplit(pct);
 
 function scheduleSlide() {
   clearTimeout(slideTimer);
   $('v-play').innerHTML = icon(playing ? 'pause-button' : 'play-button');
   $('v-play').setAttribute('aria-label', playing ? 'Pause du diaporama' : 'Lire le diaporama');
-  if (playing && (current?.images?.length ?? 0) > 1) slideTimer = setTimeout(() => go(1), SLIDE_MS);
+  if (playing && !comparing && (current?.images?.length ?? 0) > 1) slideTimer = setTimeout(() => go(1), SLIDE_MS);
 }
 
 function go(d) {
@@ -121,10 +203,12 @@ $('v-strip').addEventListener('click', (ev) => {
   if (i === undefined) return;
   playing = false;
   index = Number(i);
+  // In Avant / Après, picking a year compares that year with today.
+  if (comparing && !isOld(current.images[index])) comparing = false;
   showImage();
 });
-$('v-prev').addEventListener('click', () => go(-1));
-$('v-next').addEventListener('click', () => go(1));
+$('v-prev').addEventListener('click', () => { comparing = false; go(-1); });
+$('v-next').addEventListener('click', () => { comparing = false; go(1); });
 $('v-play').addEventListener('click', () => { playing = !playing; scheduleSlide(); });
 $('v-close').addEventListener('click', closeViewer);
 window.addEventListener('keydown', (ev) => {
