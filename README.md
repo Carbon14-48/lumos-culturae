@@ -64,7 +64,7 @@ runs in the browser; the video never leaves the computer. Hold your hand 40–80
 | ✊ fist | rest: reposition your hand without moving anything |
 | 👍 thumb up (hold ~0.7 s) | open the nearest event |
 | 👎 thumb down (hold) | close the panel |
-| 🤟 "I love you" (hold) | start / stop the guided tour |
+| 👌 OK sign: thumb and index in a ring, other fingers up (hold) | start / stop the guided tour |
 
 Typical use: ☝ to move in time, ✊ to bring the hand back, ☝ again, like turning a crank.
 Tuning constants (sensitivity, hold time) are at the top of `src/hands.js`.

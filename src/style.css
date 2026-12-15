@@ -275,7 +275,8 @@ body:has(#viewer:not([hidden])) #era-card {
   position: absolute; left: 8px; top: 6px; font-size: 11px; color: #9be29b;
   text-shadow: 0 1px 2px #000;
 }
-#hands .status { margin: 0; padding: 8px 12px 4px; font-size: 13px; font-weight: 600; min-height: 2.6em; }
+#hands .status { margin: 0; padding: 8px 12px 0; font-size: 13px; font-weight: 600; min-height: 2.2em; }
+#hands .seen { margin: 0; padding: 0 12px 4px; font-size: 11.5px; color: #b9a98f; min-height: 1.4em; }
 #hands.error .status { color: #f0a58f; }
 #hands ul { list-style: none; margin: 0; padding: 0 6px 8px; }
 #hands li {

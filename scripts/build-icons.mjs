@@ -10,7 +10,7 @@ const NAMES = [
   'previous-button', 'play-button', 'pause-button', 'next-button', 'cancel', 'open-book',
   'hunting-horn', 'plain-square', 'compass',
   // gestures
-  'pointing', 'fingers-crossed', 'fist', 'thumb-up', 'thumb-down', 'metal-hand',
+  'pointing', 'fingers-crossed', 'fist', 'thumb-up', 'thumb-down', 'hand-ok',
   // studio
   'microphone', 'tied-scroll', 'trash-can', 'cog', 'wax-seal',
 ];

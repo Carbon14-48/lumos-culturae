@@ -7,7 +7,9 @@
 //   fist                      → rest (reposition the hand, nothing moves)
 //   thumb up (hold)           → open the nearest event
 //   thumb down (hold)         → close the panel
-//   "I love you" (hold)       → start / stop the guided tour
+//   OK sign (hold)            → start / stop the guided tour
+//     (thumb and index in a ring, other fingers up; detected from the
+//      hand landmarks, more reliable than the model's "I love you" class)
 //
 // Loaded on demand (dynamic import) so visitors who don't use it don't download it.
 
@@ -21,7 +23,7 @@ export const GESTURES = [
   { id: 'Closed_Fist', icon: 'fist', label: 'Pause (repositionner la main)', kind: 'rest' },
   { id: 'Thumb_Up', icon: 'thumb-up', label: 'Ouvrir l’événement (maintenir)', kind: 'hold' },
   { id: 'Thumb_Down', icon: 'thumb-down', label: 'Fermer le panneau (maintenir)', kind: 'hold' },
-  { id: 'ILoveYou', icon: 'metal-hand', label: 'Visite guidée : pouce, index et auriculaire (maintenir)', kind: 'hold' },
+  { id: 'OK_Sign', icon: 'hand-ok', label: 'Visite guidée : signe OK (maintenir)', kind: 'hold' },
 ];
 const BY_ID = Object.fromEntries(GESTURES.map((g) => [g.id, g]));
 
@@ -33,7 +35,7 @@ const DEADZONE = 0.0025;     // ignore tiny jitter (normalised units)
 const PAN_GAIN = 1.6;        // hand across the frame ≈ 1.6 screens
 const YEARS_GAIN = 420;      // hand across the frame ≈ 420 years
 const ZOOM_GAIN = 8;         // hand from top to bottom ≈ 8 zoom levels
-const HOLD_MS = 650;         // hold time for thumb up / down and "I love you"
+const HOLD_MS = 650;         // hold time for thumb up / down and the OK sign
 const COOLDOWN_MS = 1500;
 
 /**
@@ -116,7 +118,7 @@ export async function startHands(actions) {
         ui.rows[mode].classList.add('fired');
         if (mode === 'Thumb_Up') actions.open();
         if (mode === 'Thumb_Down') actions.close();
-        if (mode === 'ILoveYou') actions.tour();
+        if (mode === 'OK_Sign') actions.tour();
       }
     }
   }
@@ -158,7 +160,10 @@ export async function startHands(actions) {
       draw.drawConnectors(lm, GestureRecognizer.HAND_CONNECTIONS, { color: '#fbf6ea', lineWidth: 3 });
       draw.drawLandmarks(lm, { color: '#c9a45c', radius: 3 });
     }
-    const top = r.gestures?.[0]?.[0];
+    let top = r.gestures?.[0]?.[0];
+    // The OK sign isn't one of the model's classes: recognise it from the landmarks.
+    if (lm && isOkSign(lm)) top = { categoryName: 'OK_Sign', score: 1 };
+    ui.seen.textContent = top && lm ? `vu : ${SEEN[top.categoryName] ?? '—'} (${Math.round(top.score * 100)} %)` : '';
     // Palm centre (landmark 9) for most gestures, index tip (8) when pointing.
     // The preview is mirrored, so x is flipped to match what the visitor sees.
     const ref = lm && (top?.categoryName === 'Pointing_Up' ? lm[8] : lm[9]);
@@ -183,6 +188,25 @@ export async function startHands(actions) {
   };
 }
 
+// -------------------------------------------------------------- OK sign
+const SEEN = {
+  Open_Palm: 'main ouverte', Pointing_Up: 'index levé', Victory: 'V', Closed_Fist: 'poing',
+  Thumb_Up: 'pouce levé', Thumb_Down: 'pouce baissé', ILoveYou: '« je t\u2019aime »',
+  OK_Sign: 'signe OK', None: 'rien de précis',
+};
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z ?? 0) - (b.z ?? 0));
+
+// Thumb tip touching index tip, middle / ring / little fingers stretched out.
+// Distances are relative to the palm size, so it works near or far from the camera.
+export function isOkSign(lm) {
+  const palm = dist(lm[0], lm[9]);                    // wrist → middle-finger base
+  if (palm < 1e-3) return false;
+  const pinch = dist(lm[4], lm[8]) / palm < 0.35;
+  const extended = [[12, 10], [16, 14], [20, 18]]     // [tip, middle joint]
+    .every(([tip, pip]) => dist(lm[0], lm[tip]) > dist(lm[0], lm[pip]) * 1.12);
+  return pinch && extended;
+}
+
 // -------------------------------------------------------------- panel
 function buildPanel() {
   const panel = document.createElement('div');
@@ -195,6 +219,7 @@ function buildPanel() {
       <span class="live">caméra locale</span>
     </div>
     <p class="status"></p>
+    <p class="seen"></p>
     <ul>${GESTURES.map((g) => `<li data-g="${g.id}" class="${g.kind}"><span>${icon(g.icon, g.turn ?? '')}</span>${g.label}</li>`).join('')}</ul>`;
   document.body.append(panel);
 
@@ -209,6 +234,7 @@ function buildPanel() {
     video: panel.querySelector('video'),
     canvas: panel.querySelector('canvas'),
     status: panel.querySelector('.status'),
+    seen: panel.querySelector('.seen'),
     rows: Object.fromEntries([...panel.querySelectorAll('li')].map((li) => [li.dataset.g, li])),
   };
 }
