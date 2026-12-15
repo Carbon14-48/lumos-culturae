@@ -2,20 +2,55 @@
   "_comment": "Cartes à collectionner. Recto : image (front). Verso : back (texte) débloqué par le quiz. quiz : une ou plusieurs questions (une est tirée au hasard). answer = index de la bonne réponse, ou null quand toutes les réponses sont bonnes (question ouverte). target : l'événement ou le lieu ouvert par « Voir sur la carte ». Textes et quiz : l'équipe.",
   "cards": [
     {
+      "id": "chateau",
+      "title": "Le château",
+      "year": 1902,
+      "front": "/archives/20Fi600.jpg",
+      "target": {
+        "kind": "place",
+        "id": "chateau"
+      },
+      "quiz": [
+        {
+          "question": "Comment s'appellent les deux célèbres tours du château ?",
+          "choices": [
+            "Henriette et Frédéric",
+            "Astérix et Obélix",
+            "Pierre et Paul",
+            "Tic et Tac"
+          ],
+          "answer": 0,
+          "explain": "Les tours Henriette et Frédéric, du nom de souverains de Montbéliard, sont les stars du paysage."
+        }
+      ],
+      "back": "Perché sur son rocher, le château veille sur Montbéliard depuis près de 1 000 ans ! Résidence des comtes de Montbéliard puis des ducs de Wurtemberg, il a connu intrigues, guerres et changements de souverains. Ses deux célèbres tours, Henriette et Frédéric, sont devenues les stars du paysage montbéliardais.\n\nAprès la Révolution, le château devient même un hôpital militaire puis une prison ! Pas besoin de couronne pour avoir une sacrée vue sur le royaume."
+    },
+    {
       "id": "gare",
       "title": "La Gare",
       "year": 1909,
       "front": "/archives/20Fi470.jpg",
-      "target": { "kind": "place", "id": "gare" },
+      "target": {
+        "kind": "place",
+        "id": "gare"
+      },
       "quiz": [
         {
           "question": "À ton avis, depuis combien de temps les trains passent-ils par Montbéliard ?",
-          "choices": ["Depuis 1858", "Depuis que les chevaux en avaient marre de tirer les charrettes", "Depuis hier matin"],
+          "choices": [
+            "Depuis 1858",
+            "Depuis que les chevaux en avaient marre de tirer les charrettes",
+            "Depuis hier matin"
+          ],
           "answer": 0
         },
         {
           "question": "Depuis quand peut-on prendre le train à Montbéliard ?",
-          "choices": ["1858", "Depuis toujours, demande à ton arrière-arrière-arrière-grand-père !", "Depuis l'invention des valises à roulettes"],
+          "choices": [
+            "1858",
+            "Depuis toujours, demande à ton arrière-arrière-arrière-grand-père !",
+            "Depuis l'invention des valises à roulettes"
+          ],
           "answer": 0
         }
       ],
@@ -26,11 +61,19 @@
       "title": "L'inondation de 1910",
       "year": 1910,
       "front": "/archives/20Fi700.jpg",
-      "target": { "kind": "event", "id": "crue-1910" },
+      "target": {
+        "kind": "event",
+        "id": "crue-1910"
+      },
       "quiz": [
         {
           "question": "Si tu avais vécu cette inondation, quel objet aurais-tu voulu sauver en premier ?",
-          "choices": ["Ton album de photos", "Tes chaussures", "Ton téléphone (si tu en avais un !)", "Ton stock de chocolat"],
+          "choices": [
+            "Ton album de photos",
+            "Tes chaussures",
+            "Ton téléphone (si tu en avais un !)",
+            "Ton stock de chocolat"
+          ],
           "answer": null,
           "explain": "Pas de mauvaise réponse ici : en 1910, beaucoup d'habitants ont tout juste eu le temps de monter leurs affaires à l'étage."
         }
@@ -42,11 +85,19 @@
       "title": "Le centenaire du collège Cuvier",
       "year": 1911,
       "front": "/archives/20Fi644.jpg",
-      "target": { "kind": "event", "id": "centenaire-cuvier-1911" },
+      "target": {
+        "kind": "event",
+        "id": "centenaire-cuvier-1911"
+      },
       "quiz": [
         {
           "question": "Qui était la star la plus poilue des festivités du centenaire en 1911 ?",
-          "choices": ["Un ours géant", "Un mammouth", "Un yéti", "Le professeur de maths avec sa barbe"],
+          "choices": [
+            "Un ours géant",
+            "Un mammouth",
+            "Un yéti",
+            "Le professeur de maths avec sa barbe"
+          ],
           "answer": 1,
           "explain": "Un mammouth a bien été présenté lors des festivités. Pas vraiment le genre d'invité qu'on croise à la sortie des cours !"
         }
@@ -58,11 +109,19 @@
       "title": "La passerelle de l'Allan",
       "year": 1912,
       "front": "/archives/ia-passerelle.jpg",
-      "target": { "kind": "place", "id": "maimboeuf" },
+      "target": {
+        "kind": "place",
+        "id": "maimboeuf"
+      },
       "quiz": [
         {
           "question": "Sur cette carte de 1912, qui semble vouloir concurrencer le château en hauteur ?",
-          "choices": ["La cheminée de la filature Bourcart", "Un ballon dirigeable", "Le clocher de l'église", "Un promeneur monté sur des échasses"],
+          "choices": [
+            "La cheminée de la filature Bourcart",
+            "Un ballon dirigeable",
+            "Le clocher de l'église",
+            "Un promeneur monté sur des échasses"
+          ],
           "answer": 0,
           "explain": "La gigantesque cheminée de la filature Bourcart domine la vue, juste à côté du château."
         }
@@ -74,11 +133,19 @@
       "title": "Les Halles",
       "year": 1907,
       "front": "/archives/20Fi574.jpg",
-      "target": { "kind": "place", "id": "halles" },
+      "target": {
+        "kind": "place",
+        "id": "halles"
+      },
       "quiz": [
         {
           "question": "Au Moyen Âge, à quoi servaient aussi les Halles, en plus du marché ?",
-          "choices": ["À rendre la justice et gouverner la principauté", "À organiser des courses de chevaux", "À garer les carrosses du prince", "À rien d'autre : on y faisait juste ses courses"],
+          "choices": [
+            "À rendre la justice et gouverner la principauté",
+            "À organiser des courses de chevaux",
+            "À garer les carrosses du prince",
+            "À rien d'autre : on y faisait juste ses courses"
+          ],
           "answer": 0,
           "explain": "On y stockait aussi le sel et le blé, on y rendait la justice et on y gouvernait même la principauté."
         }
@@ -90,12 +157,20 @@
       "title": "La fête du Franc",
       "year": 1926,
       "front": "/archives/20Fi615.jpg",
-      "target": { "kind": "event", "id": "fete-du-franc-1926" },
+      "target": {
+        "kind": "event",
+        "id": "fete-du-franc-1926"
+      },
       "quiz": [
         {
           "question": "Si tu vivais à Montbéliard il y a plusieurs siècles, quelle surprise pourrais-tu avoir en payant ?",
           "intro": "Montbéliard possède une véritable histoire monétaire : les princes avaient notamment le droit de frapper leur propre monnaie.",
-          "choices": ["Plusieurs monnaies différentes pouvaient circuler", "On payait exclusivement en cartes bancaires", "On payait en abonnés Instagram", "Tout était gratuit !"],
+          "choices": [
+            "Plusieurs monnaies différentes pouvaient circuler",
+            "On payait exclusivement en cartes bancaires",
+            "On payait en abonnés Instagram",
+            "Tout était gratuit !"
+          ],
           "answer": 0
         }
       ],

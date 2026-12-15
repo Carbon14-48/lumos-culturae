@@ -4,11 +4,15 @@
 
 import { eraAt } from './eras.js';
 import { icon } from './icons.js';
+import { cardFor, buildQuiz, isCollected } from './cards.js';
 
 const thumbOf = (src) => src.replace(/^\/(archives|photos)\//, '/thumbs/');
 
 const $ = (id) => document.getElementById(id);
 const SLIDE_MS = 7000;
+const FRONT_MS = 4500;        // photo side shown this long before the card turns over
+const SOLVED_FLIP_MS = 1400;  // after a right answer, time to read "Bravo !"
+const VIDEO_FRONT_MAX_MS = 16000;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let current = null;
@@ -16,6 +20,8 @@ let index = 0;
 let playing = true;
 let slideTimer = null;
 let comparing = false;
+let flipTimer = null;
+let flipWhenClipEnds = false;
 
 // Today's photo of a place (the Wikimedia ones live in /photos/).
 const modernOf = (item) => (item?.images ?? []).find((i) => i.src.startsWith('/photos/'));
@@ -76,10 +82,73 @@ export function openViewer(item, opts = {}) {
   $('v-body').scrollTop = 0;
   $('v-card').hidden = !cardHook(item);
   comparing = false;
+  setupFlip(item);
   showImage();
 }
 
+// ---------------------------------------------------------------- postcard flip
+// Front: the photos. Back: the story, like the back of a postcard. With a quiz,
+// the card turns over once it's answered; otherwise after FRONT_MS (or when the
+// first film ends).
+function setupFlip(item) {
+  clearTimeout(flipTimer);
+  flipWhenClipEnds = false;
+  const v = $('viewer');
+  // A new item starts on its front without animating the turn back.
+  v.classList.add('instant');
+  requestAnimationFrame(() => requestAnimationFrame(() => v.classList.remove('instant')));
+  v.classList.remove('flipped', 'just-won', 'has-quiz');
+  $('v-postmark').querySelector('b').textContent = Math.floor(item.year ?? item.images?.[0]?.year ?? '') || '';
+  $('v-stamp').hidden = !item.images?.length;
+  if ($('v-figure').hidden) { v.classList.add('flipped'); return; }
+  const card = cardFor(item);
+  const quiz = card && !isCollected(card.id);
+  $('v-quiz').hidden = !quiz;
+  v.classList.toggle('has-quiz', !!quiz);
+  if (quiz) {
+    $('v-quiz').querySelector('.v-quiz-slot').replaceChildren(buildQuiz(card, {
+      onSolved: () => {
+        flipTimer = setTimeout(() => {
+          if (current !== item) return;
+          v.classList.add('just-won');
+          flip(true);
+        }, SOLVED_FLIP_MS);
+      },
+    }));
+    return;
+  }
+  const first = (item.images ?? [])[index];
+  if (first?.video) {
+    flipWhenClipEnds = true;
+    flipTimer = setTimeout(() => flip(true), VIDEO_FRONT_MAX_MS);
+  } else {
+    flipTimer = setTimeout(() => flip(true), FRONT_MS);
+  }
+}
+
+function flip(toBack) {
+  clearTimeout(flipTimer);
+  flipWhenClipEnds = false;
+  const v = $('viewer');
+  if (!current || v.classList.contains('flipped') === toBack) return;
+  v.classList.toggle('flipped', toBack);
+  if (toBack) {
+    // The story side: stop the film and the slideshow behind it.
+    v.classList.remove('has-quiz');
+    $('v-quiz').hidden = true;
+    clearTimeout(slideTimer);
+    video.pause();
+  } else {
+    v.classList.remove('just-won');
+    showImage();
+  }
+}
+$('v-turn').addEventListener('click', () => flip(true));
+$('v-turn-back').addEventListener('click', () => flip(false));
+$('v-skip').addEventListener('click', () => flip(true));
+
 export function closeViewer() {
+  clearTimeout(flipTimer);
   stopVideo();
   current = null;
   comparing = false;
@@ -117,6 +186,7 @@ function clipDone() {
   if (plays <= 0) return;   // already finished (a late timeupdate)
   if (--plays > 0) { video.currentTime = clipStart; video.play().catch(() => {}); return; }
   video.pause();
+  if (flipWhenClipEnds) { flip(true); return; }
   if (playing && (current?.images?.length ?? 0) > 1) go(1);
 }
 video.addEventListener('timeupdate', () => { if (video.currentTime >= clipEnd) clipDone(); });
@@ -148,6 +218,7 @@ function showImage() {
   }
   $('v-caption').textContent = img?.caption ?? '';
   $('v-desc').textContent = img?.desc ?? '';
+  if (img) $('v-stamp').querySelector('img').src = thumbOf(img.src);
   $('v-year').innerHTML = !img ? '' : img.video ? `${icon('film-projector')} ${img.ai ? 'Animation IA' : 'Film'} · ${yearLabel(img)}` : yearLabel(img);
   [...$('v-strip').children].forEach((b, i) => b.classList.toggle('on', i === index));
   $('v-strip').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -238,6 +309,7 @@ function scheduleSlide() {
   $('v-play').setAttribute('aria-label', playing ? 'Pause du diaporama' : 'Lire le diaporama');
   // A film moves on by itself when its excerpt ends (see timeupdate).
   if (current?.images?.[index]?.video) return;
+  if ($('viewer').classList.contains('flipped')) return;
   if (playing && !comparing && (current?.images?.length ?? 0) > 1) slideTimer = setTimeout(() => go(1), SLIDE_MS);
 }
 

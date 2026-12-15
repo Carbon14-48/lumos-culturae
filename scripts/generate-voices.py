@@ -27,7 +27,7 @@ EVENT_VOICE = 'fr-FR-RemyMultilingualNeural'      # a warm male guide
 PLACE_VOICE = 'fr-FR-VivienneMultilingualNeural'  # places / postcards
 RATE = '-6%'                                      # a little slower: storytelling
 
-ROMAN = {'IIIe': 'troisième', 'XVIIe': 'dix-septième', 'XVIIIe': 'dix-huitième',
+ROMAN = {'IIIe': 'troisième', 'XVIe': 'seizième', 'XVIIe': 'dix-septième', 'XVIIIe': 'dix-huitième',
          'XIXe': 'dix-neuvième', 'XXe': 'vingtième', 'XXIe': 'vingt-et-unième'}
 ORDINAL = {'1re': 'première', '1er': 'premier', '21e': 'vingt-et-unième'}
 

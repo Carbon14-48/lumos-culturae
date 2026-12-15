@@ -53,12 +53,7 @@ const modal = el('div', 'ui', `
     </div>
   </div>
   <div class="pc-panel">
-    <div class="quiz">
-      <p class="quiz-intro"></p>
-      <p class="quiz-q"></p>
-      <div class="quiz-choices"></div>
-      <p class="quiz-feedback" aria-live="polite"></p>
-    </div>
+    <div class="quiz-slot"></div>
     <div class="pc-actions">
       <button class="pc-flip">${icon('vertical-flip')} Retourner</button>
       <button class="pc-go">${icon('treasure-map')} Voir sur la carte</button>
@@ -111,45 +106,56 @@ export function openCard(id, opts = {}) {
   modal.classList.toggle('got', got);
   $m('.pc-flip').hidden = !got;
   // A collected card needs no quiz; a new one gets one of its questions.
-  $m('.quiz').hidden = got;
-  if (!got) askQuestion(c.quiz[opts.q ?? Math.floor(Math.random() * c.quiz.length)] ?? c.quiz[0]);
+  $m('.quiz-slot').replaceChildren(...(got ? [] : [buildQuiz(c, {
+    q: opts.q,
+    onSolved: () => setTimeout(() => {
+      if (current !== c || modal.hidden) return;
+      modal.classList.add('flipped', 'just-won', 'got');
+      $m('.pc-flip').hidden = false;
+    }, FLIP_DELAY_MS),
+  })]));
   $m('.pc-go').focus();
 }
 
-function askQuestion(q) {
-  $m('.quiz-intro').textContent = q.intro ?? '';
-  $m('.quiz-q').textContent = q.question;
-  $m('.quiz-feedback').textContent = '';
-  $m('.quiz-choices').replaceChildren(...q.choices.map((text, i) => {
+// A quiz block for one card (also used by the map viewer). opts.q picks the
+// question; onSolved runs once the right (or an open) answer is given and the
+// card is collected.
+export function buildQuiz(card, { q, onSolved } = {}) {
+  const quiz = card.quiz[q ?? Math.floor(Math.random() * card.quiz.length)] ?? card.quiz[0];
+  const box = el('div', 'quiz', `<p class="quiz-intro"></p><p class="quiz-q"></p>
+    <div class="quiz-choices"></div><p class="quiz-feedback" aria-live="polite"></p>`);
+  const $q = (sel) => box.querySelector(sel);
+  $q('.quiz-intro').textContent = quiz.intro ?? '';
+  $q('.quiz-q').textContent = quiz.question;
+  const open = quiz.answer == null;
+  $q('.quiz-choices').replaceChildren(...quiz.choices.map((text, i) => {
     const b = el('button', '', `<span>${'ABCD'[i]}</span>`);
     b.append(text);
-    b.addEventListener('click', () => answer(q, i, b));
+    b.addEventListener('click', () => {
+      if (!open && i !== quiz.answer) {
+        b.classList.remove('wrong');
+        void b.offsetWidth;
+        b.classList.add('wrong');
+        b.disabled = true;
+        $q('.quiz-feedback').textContent = 'Pas tout à fait… essayez encore !';
+        return;
+      }
+      for (const x of $q('.quiz-choices').children) x.disabled = true;
+      b.classList.add('right');
+      $q('.quiz-feedback').textContent = (open ? '' : 'Bravo ! ') + (quiz.explain ?? '');
+      collect(card.id);
+      onSolved?.();
+    });
     return b;
   }));
+  return box;
 }
 
-function answer(q, i, button) {
-  const open = q.answer == null;
-  if (!open && i !== q.answer) {
-    button.classList.remove('wrong');
-    void button.offsetWidth;
-    button.classList.add('wrong');
-    button.disabled = true;
-    $m('.quiz-feedback').textContent = 'Pas tout à fait… essayez encore !';
-    return;
-  }
-  for (const b of $m('.quiz-choices').children) b.disabled = true;
-  button.classList.add('right');
-  $m('.quiz-feedback').textContent = (open ? '' : 'Bravo ! ') + (q.explain ?? '');
-  const c = current;
-  collected.add(c.id);
+export const isCollected = (id) => collected.has(id);
+function collect(id) {
+  collected.add(id);
   save();
   updateCount();
-  setTimeout(() => {
-    if (current !== c || modal.hidden) return;
-    modal.classList.add('flipped', 'just-won', 'got');
-    $m('.pc-flip').hidden = false;
-  }, FLIP_DELAY_MS);
 }
 
 function closeCard() {

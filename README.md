@@ -152,6 +152,19 @@ Entries carry `"ai": true`: the badge reads "Animation IA" and the credit says i
 Most events are too old to have been filmed (cinema starts in 1895); INA and British Pathé have
 nothing indexed for Montbéliard itself.
 
+## The viewer is a postcard
+
+On screens 900 px wide or more, a place or event opens big and centred, as a postcard: the photos
+(slideshow, films, Avant / Après) on the front, the story on the back (stamp with the current photo,
+postmark with the year, address lines). If the item has a collectible card not yet collected, its quiz
+sits next to the photos and answering it turns the card over (wax seal "Collectée"); "Passer la question"
+skips it. Otherwise the card turns over by itself after 4.5 s, or when the first film ends.
+"Lire l'histoire" / "Revoir les photos" turn it by hand. Events without pictures open on their story.
+Small screens keep the side panel (quiz under the photo, no turning).
+
+The team's texts (`cards.json` backs) are also the descriptions and narration of la Gare, les Halles,
+le Château, the 1910 flood and the Cuvier centenary.
+
 ## Collectible postcards (quiz)
 
 `public/data/cards.json` (texts and quizzes by the team). Each card: an archive picture on the front,

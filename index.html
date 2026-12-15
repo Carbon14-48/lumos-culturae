@@ -85,6 +85,9 @@
     <div id="v-backdrop" class="ui" aria-hidden="true"></div>
     <aside id="viewer" hidden>
       <button id="v-close" aria-label="Fermer">×</button>
+      <!-- On large screens the viewer is a postcard: photos on the front,
+           the story on the back; it turns over (after the quiz, if any). -->
+      <div id="v-flip">
       <figure id="v-figure">
         <div id="v-stage">
           <img id="v-bg" alt="" aria-hidden="true" />
@@ -114,8 +117,15 @@
           <span id="v-desc"></span>
           <span id="v-credit"></span>
         </figcaption>
+        <div id="v-quiz" hidden>
+          <p class="v-quiz-head">Répondez pour retourner la carte</p>
+          <div class="v-quiz-slot"></div>
+          <button id="v-skip">Passer la question</button>
+        </div>
+        <button id="v-turn" data-icon="vertical-flip">Lire l'histoire</button>
       </figure>
       <div id="v-body">
+        <div id="v-main">
         <p id="v-date"></p>
         <h2 id="v-title"></h2>
         <p id="v-note"></p>
@@ -124,6 +134,15 @@
         <button id="v-speak"></button>
         <button id="v-card" data-icon="post-stamp" hidden>Carte à collectionner</button>
         <span id="v-voice"></span>
+        </div>
+        <div id="v-side" aria-hidden="true">
+          <div id="v-stamp"><img alt="" /></div>
+          <div id="v-postmark"><span>Montbéliard</span><b></b></div>
+          <div class="v-lines"><i></i><i></i><i></i></div>
+        </div>
+        <button id="v-turn-back" data-icon="vertical-flip">Revoir les photos</button>
+        <div id="v-seal" aria-hidden="true" data-icon="wax-seal"><span>Collectée</span></div>
+      </div>
       </div>
     </aside>
 
