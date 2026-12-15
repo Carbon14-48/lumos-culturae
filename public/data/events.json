@@ -1,6 +1,427 @@
 {
-  "_comment": "Événements datés. Légendes et cotes recopiées des Archives municipales. Les textes marqués « à compléter » et les lieux placeVerified=false doivent être vérifiés par l'équipe.",
+  "_comment": "Événements datés, avec sources. year peut être décimal pour ordonner deux événements de la même année. place=null : pas de pin sur la carte. placeVerified=false : position approximative.",
   "events": [
+    {
+      "id": "population-1724",
+      "year": 1724,
+      "date": "1724",
+      "title": "2 904 habitants",
+      "text": "Le comte Léopold-Eberhard parvient à repeupler la ville, qui compte 2 904 habitants en 1724.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°16 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/16_web.pdf"
+        }
+      ],
+      "place": null
+    },
+    {
+      "id": "parc-des-princes",
+      "year": 1750,
+      "date": "vers 1750",
+      "title": "Le Thiergarten devient le « Parc des Princes »",
+      "text": "Vers 1750, l'ancien parc à gibier des princes, le Thiergarten, est renommé « Parc des Princes ». Le quartier des Batteries du Parc occupe aujourd'hui ce plateau.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°4 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/4_web-2.pdf"
+        }
+      ],
+      "place": [
+        6.80811,
+        47.52238
+      ],
+      "placeVerified": false,
+      "placeNote": "Placé au quartier des Batteries du Parc, qui occupe l'ancien Parc des Princes."
+    },
+    {
+      "id": "loup-grand-jardin",
+      "year": 1761,
+      "date": "1761",
+      "title": "Un loup dans le Grand Jardin",
+      "text": "Dans une lettre de 1761, on s'inquiète du sort du « loup qui est enfermé entre les rochers du Grand Jardin ».",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°4 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/4_web-2.pdf"
+        }
+      ],
+      "place": [
+        6.80341,
+        47.51324
+      ],
+      "placeVerified": false,
+      "placeNote": "Position approximative, à vérifier."
+    },
+    {
+      "id": "naissance-cuvier",
+      "year": 1769,
+      "date": "23 août 1769",
+      "title": "Naissance de Georges Cuvier",
+      "text": "Le naturaliste Georges Cuvier naît à Montbéliard, alors terre des ducs de Wurtemberg, dans une famille protestante. Il deviendra l'un des fondateurs de la paléontologie.",
+      "sources": [
+        {
+          "label": "Collège de France, biographie de Georges Cuvier",
+          "url": "https://www.college-de-france.fr/fr/chaire/georges-cuvier-histoire-naturelle-chaire-statutaire/biography"
+        }
+      ],
+      "place": null
+    },
+    {
+      "id": "hotel-de-ville",
+      "year": 1778,
+      "date": "1778",
+      "title": "Construction de l'hôtel de ville",
+      "text": "Parmi les rares constructions neuves du XVIIIe siècle, l'hôtel de ville sort de terre en 1778.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°16 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/16_web.pdf"
+        }
+      ],
+      "place": [
+        6.79828,
+        47.51024
+      ],
+      "placeVerified": true
+    },
+    {
+      "id": "hiver-1788",
+      "year": 1788,
+      "date": "31 décembre 1788",
+      "title": "Un hiver terrible : −27 °C",
+      "text": "Depuis novembre 1788, un hiver très rude frappe le pays. La température descend jusqu'à −27 °C le soir de la Saint-Sylvestre.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°15 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/La_Revolution_francaise_et_le_rattachement_du_comte_de_Montbeliard_a_la_France_-_PH15-1.pdf"
+        }
+      ],
+      "place": null
+    },
+    {
+      "id": "depart-prince",
+      "year": 1792,
+      "date": "27 avril 1792",
+      "title": "Le prince quitte la principauté",
+      "text": "Pris de peur, Frédéric-Eugène de Wurtemberg et sa famille quittent la principauté.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°15 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/La_Revolution_francaise_et_le_rattachement_du_comte_de_Montbeliard_a_la_France_-_PH15-1.pdf"
+        }
+      ],
+      "place": null
+    },
+    {
+      "id": "prise-possession",
+      "year": 1793.25,
+      "date": "10 avril 1793",
+      "title": "La France prend possession de la principauté",
+      "text": "Le général Desprès-Grassier et deux procureurs, accompagnés de 200 hommes, prennent officiellement possession de la principauté au nom de la France.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°15 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/La_Revolution_francaise_et_le_rattachement_du_comte_de_Montbeliard_a_la_France_-_PH15-1.pdf"
+        }
+      ],
+      "place": null
+    },
+    {
+      "id": "cles-de-la-ville",
+      "year": 1793.8,
+      "date": "10 octobre 1793",
+      "title": "Les clés de la ville remises à Bernard de Saintes",
+      "text": "Le représentant de la Convention, Bernard de Saintes, arrive avec ses troupes. Jacques Frédéric Ferrand, maître bourgeois en chef, lui remet les clés de la ville. Montbéliard compte alors 4 000 habitants.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°15 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/La_Revolution_francaise_et_le_rattachement_du_comte_de_Montbeliard_a_la_France_-_PH15-1.pdf"
+        },
+        {
+          "label": "Nos petites histoires n°16 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/16_web.pdf"
+        }
+      ],
+      "place": [
+        6.79828,
+        47.51024
+      ],
+      "placeVerified": false,
+      "placeNote": "Lieu de la remise des clés non précisé dans la source : placé à l'hôtel de ville."
+    },
+    {
+      "id": "biens-nationaux",
+      "year": 1794,
+      "date": "1794",
+      "title": "Le Parc des Princes vendu comme bien national",
+      "text": "Le Parc des Princes et les Grands Jardins sont vendus comme biens nationaux à des habitants de la ville.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°4 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/4_web-2.pdf"
+        }
+      ],
+      "place": [
+        6.80341,
+        47.51324
+      ],
+      "placeVerified": false,
+      "placeNote": "Position approximative, à vérifier."
+    },
+    {
+      "id": "rattachement",
+      "year": 1796,
+      "date": "7 août 1796",
+      "title": "Le rattachement à la France est officiel",
+      "text": "Le rattachement de Montbéliard à la France est officiellement reconnu.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°15 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/La_Revolution_francaise_et_le_rattachement_du_comte_de_Montbeliard_a_la_France_-_PH15-1.pdf"
+        }
+      ],
+      "place": null
+    },
+    {
+      "id": "fonderie-sahler",
+      "year": 1802,
+      "date": "1802",
+      "title": "Pierre Sahler construit une fonderie",
+      "text": "Après l'annexion, les terrains deviennent propriété de la commune. En 1802, Pierre Sahler les achète et construit une fonderie, puis une fabrique d'outils agricoles : c'est le début du site Vogt et Goguel.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°1 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/1_web-1.pdf"
+        },
+        {
+          "label": "Frise « l'industrie et les grandes inventions » (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/Frise_VD.pdf"
+        }
+      ],
+      "place": [
+        6.80216,
+        47.5056
+      ],
+      "placeVerified": true
+    },
+    {
+      "id": "canal-rhone-rhin",
+      "year": 1828,
+      "date": "1828",
+      "title": "Ouverture du canal du Rhône au Rhin",
+      "text": "La ville se tourne vers les voies de communication avec l'ouverture du canal du Rhône au Rhin.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°16 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/16_web.pdf"
+        }
+      ],
+      "place": [
+        6.7936,
+        47.50532
+      ],
+      "placeVerified": false,
+      "placeNote": "Placé au port de plaisance actuel, sur le canal."
+    },
+    {
+      "id": "horlogerie-marti",
+      "year": 1831,
+      "date": "1831",
+      "title": "Horlogerie Marti",
+      "text": "Fondation de l'horlogerie Marti, l'une des industries qui font la réputation du Pays de Montbéliard.",
+      "sources": [
+        {
+          "label": "Frise « l'industrie et les grandes inventions » (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/Frise_VD.pdf"
+        }
+      ],
+      "place": null,
+      "images": [
+        {
+          "src": "/archives/20Fi233.jpg",
+          "caption": "La Luzine, usine Marti",
+          "cote": "20Fi233",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi233/ILUMP31734"
+        }
+      ]
+    },
+    {
+      "id": "horlogerie-roux",
+      "year": 1833,
+      "date": "1833",
+      "title": "Albert Roux fonde une horlogerie",
+      "text": "Au pied des Grands Jardins, le long de l'avenue de la Prairie (actuelle avenue Joffre), Albert Roux achète une ferme et la transforme en fabrique d'horlogerie.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°11 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/11_web.pdf"
+        },
+        {
+          "label": "Frise « l'industrie et les grandes inventions » (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/Frise_VD.pdf"
+        }
+      ],
+      "place": [
+        6.80639,
+        47.51278
+      ],
+      "placeVerified": false,
+      "placeNote": "Position approximative, à vérifier.",
+      "images": [
+        {
+          "src": "/archives/20Fi1497.jpg",
+          "caption": "Avenue de la Prairie et usine Roux",
+          "cote": "20Fi1497",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi1497/ILUMP31734"
+        }
+      ]
+    },
+    {
+      "id": "chemin-de-fer",
+      "year": 1858,
+      "date": "1858",
+      "title": "Le chemin de fer arrive",
+      "text": "Ouverture de la ligne de chemin de fer Besançon – Belfort par Montbéliard.",
+      "sources": [
+        {
+          "label": "Frise « l'industrie et les grandes inventions » (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/Frise_VD.pdf"
+        },
+        {
+          "label": "Nos petites histoires n°16 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/16_web.pdf"
+        }
+      ],
+      "place": [
+        6.80145,
+        47.5106
+      ],
+      "placeVerified": true
+    },
+    {
+      "id": "population-1866",
+      "year": 1866,
+      "date": "1866 → 1911",
+      "title": "La ville grandit",
+      "text": "Montbéliard passe de 6 484 habitants en 1866 à 9 799 en 1896, puis 10 392 en 1911.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°16 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/16_web.pdf"
+        }
+      ],
+      "place": null
+    },
+    {
+      "id": "lizaine-1871",
+      "year": 1871,
+      "date": "15–17 janvier 1871",
+      "title": "Bataille de la Lizaine",
+      "text": "L'armée de l'Est de Bourbaki tente de débloquer Belfort assiégé. Les Allemands tiennent une ligne défensive le long de la Lizaine jusqu'à Montbéliard. Le Parc des Princes devient une ligne de batteries défensives, d'où le nom « Batteries du Parc ».",
+      "sources": [
+        {
+          "label": "Wikipedia, Battle of the Lisaine",
+          "url": "https://en.wikipedia.org/wiki/Battle_of_the_Lisaine"
+        },
+        {
+          "label": "Nos petites histoires n°4 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/4_web-2.pdf"
+        }
+      ],
+      "place": [
+        6.80811,
+        47.52238
+      ],
+      "placeVerified": false,
+      "placeNote": "Placé aux Batteries du Parc ; les combats se sont étendus le long de la Lizaine."
+    },
+    {
+      "id": "stand-de-tir",
+      "year": 1883,
+      "date": "1883",
+      "title": "Inauguration du stand de tir",
+      "text": "Construit dans la ferveur patriotique d'après la guerre de 1870, le stand de tir est inauguré : on s'y entraîne à la carabine et au fusil.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°18 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/18_web-1.pdf"
+        }
+      ],
+      "place": null
+    },
+    {
+      "id": "peugeot-cycles",
+      "year": 1885,
+      "date": "1885",
+      "title": "Peugeot produit des cycles",
+      "text": "Dans le Pays de Montbéliard, Peugeot se lance dans la production de cycles, puis d'automobiles en 1889.",
+      "sources": [
+        {
+          "label": "Frise « l'industrie et les grandes inventions » (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/Frise_VD.pdf"
+        }
+      ],
+      "place": null
+    },
+    {
+      "id": "hopital",
+      "year": 1893,
+      "date": "1893",
+      "title": "Construction de l'hôpital",
+      "text": "Après l'établissement du stand de tir, un hôpital est construit dès 1893 ; certains de ses bâtiments sont encore visibles.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°18 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/18_web-1.pdf"
+        }
+      ],
+      "place": null,
+      "images": [
+        {
+          "src": "/archives/20Fi1379.jpg",
+          "caption": "L'Hôpital",
+          "cote": "20Fi1379",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi1379/ILUMP31734"
+        }
+      ]
+    },
+    {
+      "id": "velodrome",
+      "year": 1895,
+      "date": "1895",
+      "title": "Le vélodrome de la Prairie",
+      "text": "Étienne Pessonneaux crée une piste ovale aux virages relevés, avec un plan d'eau au centre, entre l'avenue d'Helvétie et l'avenue Chabaud Latour. Véritable attraction régionale jusqu'en 1906, le lieu disparaît ensuite sous de nouvelles constructions.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°11 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/11_web.pdf"
+        }
+      ],
+      "place": [
+        6.8085,
+        47.51143
+      ],
+      "placeVerified": false,
+      "placeNote": "Position approximative, à vérifier."
+    },
+    {
+      "id": "tramway-tvh",
+      "year": 1900,
+      "date": "1900 → 1932",
+      "title": "Le tramway TVH",
+      "text": "De 1900 à 1932, la route vers Sochaux est longée par un tramway très populaire, le TVH (Train de la Vallée d'Hérimoncourt).",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°11 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/11_web.pdf"
+        }
+      ],
+      "place": null
+    },
     {
       "id": "centenaire-cuvier-1911",
       "year": 1911,
@@ -87,6 +508,39 @@
       ]
     },
     {
+      "id": "peugeot-prairie",
+      "year": 1912,
+      "date": "1912",
+      "title": "Peugeot s'installe à la Prairie",
+      "text": "Dans la plaine de la Prairie, après la filature Ferrand-aîné, la fabrique de jouets Édouard Sahler et l'atelier de carrosserie Holliger et Leloup, Peugeot s'installe en 1912.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°11 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/11_web.pdf"
+        }
+      ],
+      "place": [
+        6.81367,
+        47.51582
+      ],
+      "placeVerified": false,
+      "placeNote": "Position approximative, à vérifier."
+    },
+    {
+      "id": "jules-andre-peugeot",
+      "year": 1914.58,
+      "date": "2 août 1914",
+      "title": "Le caporal Jules André Peugeot",
+      "text": "Près de la frontière suisse, le caporal Jules André Peugeot, instituteur originaire d'Étupes, est tué par un soldat allemand quelques heures avant la déclaration officielle de la guerre.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°19 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/19_web-1.pdf"
+        }
+      ],
+      "place": null
+    },
+    {
       "id": "fete-du-franc-1926",
       "year": 1926,
       "date": "18 juillet 1926",
@@ -107,6 +561,235 @@
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi615/ILUMP31734"
         }
       ]
+    },
+    {
+      "id": "occupation-1940",
+      "year": 1940.46,
+      "date": "17 juin 1940",
+      "title": "Entrée des troupes allemandes",
+      "text": "Les autorités nazies entrent dans la ville. Le territoire est étroitement surveillé et destiné à être annexé au IIIe Reich.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°22 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/NPH_22_web.pdf"
+        }
+      ],
+      "place": null
+    },
+    {
+      "id": "liberation-1944",
+      "year": 1944.88,
+      "date": "17 novembre 1944",
+      "title": "Libération de Montbéliard",
+      "text": "Après des mois d'attente, les troupes de la 1re armée française du général de Lattre entrent dans Montbéliard. La libération du Pays de Montbéliard a coûté 273 tués et 1 297 blessés.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°22 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/NPH_22_web.pdf"
+        }
+      ],
+      "place": null
+    },
+    {
+      "id": "schliffe",
+      "year": 1948,
+      "date": "1948 → 1952",
+      "title": "On couvre le canal de la Schliffe",
+      "text": "La rue de la Schliffe était un canal de dérivation de la Savoureuse. Le projet de couverture, accepté en 1941, est retardé par la pénurie de ciment : commencé en 1948, il se termine en 1952.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°3 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/3_web-1.pdf"
+        }
+      ],
+      "place": [
+        6.79911,
+        47.50943
+      ],
+      "placeVerified": true
+    },
+    {
+      "id": "chiffogne",
+      "year": 1951,
+      "date": "1951",
+      "title": "Naissance du quartier de la Chiffogne",
+      "text": "Face au grand besoin de logements, le maire Lucien Tharradin dévoile le plan d'un nouveau quartier pensé par les architectes-urbanistes Sécard et Recorbet.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°18 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/18_web-1.pdf"
+        }
+      ],
+      "place": [
+        6.78762,
+        47.51799
+      ],
+      "placeVerified": true,
+      "images": [
+        {
+          "src": "/archives/20Fi993.jpg",
+          "caption": "La Chiffogne",
+          "cote": "20Fi993",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi993/ILUMP31734"
+        }
+      ]
+    },
+    {
+      "id": "couverture-lizaine",
+      "year": 1957,
+      "date": "1957",
+      "title": "On couvre la Lizaine",
+      "text": "Inscrit au programme de grands travaux en 1955, le chantier de couverture de la Lizaine commence en 1957 et progresse jusqu'à la rue Charles Contejean.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°3 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/3_web-1.pdf"
+        }
+      ],
+      "place": [
+        6.79463,
+        47.50835
+      ],
+      "placeVerified": false,
+      "placeNote": "Position approximative, à vérifier."
+    },
+    {
+      "id": "jumelage-ludwigsburg",
+      "year": 1962,
+      "date": "1962",
+      "title": "Jumelage avec Ludwigsburg",
+      "text": "Montbéliard se jumelle avec Ludwigsburg : malgré la guerre, les liens franco-allemands de l'ancienne terre wurtembergeoise se renouent.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°22 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/NPH_22_web.pdf"
+        }
+      ],
+      "place": null
+    },
+    {
+      "id": "boulloche",
+      "year": 1965,
+      "date": "mars 1965",
+      "title": "André Boulloche, maire",
+      "text": "Ancien résistant déporté et ancien ministre, André Boulloche est élu maire. Montbéliard est en plein développement industriel ; il le restera jusqu'en 1978.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°5 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/5_web-1.pdf"
+        }
+      ],
+      "place": [
+        6.79828,
+        47.51024
+      ],
+      "placeVerified": true
+    },
+    {
+      "id": "pont-petite-hollande",
+      "year": 1968.22,
+      "date": "23 mars 1968",
+      "title": "Inauguration du pont de la Petite Hollande",
+      "text": "Le pont de la Petite Hollande est inauguré, l'un des nombreux chantiers lancés pour désengorger la circulation.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°5 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/5_web-1.pdf"
+        }
+      ],
+      "place": [
+        6.79676,
+        47.49782
+      ],
+      "placeVerified": false,
+      "placeNote": "Position approximative, à vérifier.",
+      "images": [
+        {
+          "src": "/archives/20Fi998.jpg",
+          "caption": "Le pont de la Petite Hollande",
+          "cote": "20Fi998",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi998/ILUMP31734"
+        }
+      ]
+    },
+    {
+      "id": "fin-vogt-goguel",
+      "year": 1968.5,
+      "date": "1968",
+      "title": "Fin de l'usine Vogt et Goguel",
+      "text": "L'usine, qui employait 498 ouvriers en 1933, connaît des difficultés dès 1965. Le site est abandonné en 1968, puis racheté par la municipalité en 1975.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°1 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/1_web-1.pdf"
+        }
+      ],
+      "place": [
+        6.80216,
+        47.5056
+      ],
+      "placeVerified": true
+    },
+    {
+      "id": "toboggan",
+      "year": 1974,
+      "date": "1974 → 1995",
+      "title": "Le « toboggan » de l'avenue Chabaud Latour",
+      "text": "Un autopont est construit au bout de l'avenue Chabaud Latour pour désengorger le carrefour aux portes des usines Peugeot. Prévu pour une vingtaine d'années, il est démonté en 1995.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°11 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/11_web.pdf"
+        }
+      ],
+      "place": [
+        6.8085,
+        47.51143
+      ],
+      "placeVerified": false,
+      "placeNote": "Position approximative, à vérifier."
+    },
+    {
+      "id": "pietonnisation",
+      "year": 1976,
+      "date": "1976",
+      "title": "Les rues piétonnes",
+      "text": "Après plusieurs années de tests, les rues des Fèbvres et Cuvier deviennent définitivement piétonnes.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°5 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/5_web-1.pdf"
+        },
+        {
+          "label": "Nos petites histoires n°16 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/16_web.pdf"
+        }
+      ],
+      "place": [
+        6.79719,
+        47.50949
+      ],
+      "placeVerified": true
+    },
+    {
+      "id": "parc-pres-la-rose",
+      "year": 1993,
+      "date": "1993",
+      "title": "Le parc du Près-la-Rose",
+      "text": "Sur l'ancien site industriel Vogt et Goguel, démoli à partir de 1991, la ville inaugure un parc urbain, récompensé par le concours national des Éco-Mairies.",
+      "sources": [
+        {
+          "label": "Nos petites histoires n°1 (Archives municipales)",
+          "url": "https://www.montbeliard.fr/content/uploads/2024/11/1_web-1.pdf"
+        }
+      ],
+      "place": [
+        6.80216,
+        47.5056
+      ],
+      "placeVerified": true
     }
   ]
 }

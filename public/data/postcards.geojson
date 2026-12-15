@@ -38,8 +38,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          6.80054,
-          47.50922
+          6.80113,
+          47.50939
         ]
       },
       "properties": {
@@ -47,9 +47,15 @@
         "title": "Le château des ducs de Wurtemberg",
         "date": "",
         "cote": "",
-        "text": "Exemple : texte de médiation à rédiger à partir de la notice de la carte postale.",
+        "text": "Emblème de la ville, le château a été la résidence des comtes. Délaissé au XVIIIe siècle, reconstruit, il devient bien national après la Révolution : dépôt de mendicité, puis occupé par l'armée jusqu'à la Première Guerre mondiale, il accueille l'école des douanes de 1938 à 1967. Il est classé Monument historique et abrite aujourd'hui un musée.",
         "images": [],
-        "placeVerified": false
+        "placeVerified": true,
+        "sources": [
+          {
+            "label": "Nos petites histoires n°16 (Archives municipales)",
+            "url": "https://www.montbeliard.fr/content/uploads/2024/11/16_web.pdf"
+          }
+        ]
       }
     },
     {
@@ -57,7 +63,7 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          6.79818,
+          6.79735,
           47.51017
         ]
       },
@@ -66,9 +72,15 @@
         "title": "Le temple Saint-Martin",
         "date": "",
         "cote": "",
-        "text": "Exemple : texte de médiation à rédiger à partir de la notice de la carte postale.",
+        "text": "Construit entre 1601 et 1607 par l'architecte wurtembergeois Heinrich Schickhardt, c'est le plus ancien temple luthérien conservé en France.",
         "images": [],
-        "placeVerified": false
+        "placeVerified": true,
+        "sources": [
+          {
+            "label": "Wikipedia, Montbéliard",
+            "url": "https://en.wikipedia.org/wiki/Montb%C3%A9liard"
+          }
+        ]
       }
     }
   ]

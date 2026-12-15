@@ -17,6 +17,12 @@ export function openViewer(item) {
   $('v-note').textContent = item.placeVerified === false
     ? (item.placeNote ?? 'Position approximative, à vérifier.') : '';
   $('viewer').classList.toggle('is-event', item.kind === 'event');
+  $('v-figure').hidden = !item.images?.length && item.kind === 'event';
+  const src = item.sources ?? [];
+  $('v-sources').innerHTML = src.length
+    ? 'Source' + (src.length > 1 ? 's' : '') + ' : ' + src.map((x) =>
+      `<a href="${x.url}" target="_blank" rel="noopener">${x.label}</a>`).join(' · ')
+    : '';
   $('viewer').hidden = false;
   showImage();
 }

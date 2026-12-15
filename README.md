@@ -49,18 +49,32 @@ Test URLs: `?event=centenaire-cuvier-1911`, `?y=1926`, `?epoch=1&lens=640,330&le
 Copy an entry in `events.json`. For each photo give `src`, `caption`, `cote`, `credit` and the source `url`.
 Set `placeVerified: false` (dashed pin + warning) until someone confirms the location.
 
-## Placeholder maps
+## Maps (16 layers, all IGN Géoplateforme, checked to cover Montbéliard)
 
-Until the archive plans are georeferenced, the old epochs use free IGN Géoplateforme maps:
-Relief comes from AWS Terrain Tiles and modern 3D buildings from OpenFreeMap (no API keys).
-1950 uses IGN's real 1950–1965 aerial photos.
-1716 uses the Cassini map (18th c.), and 1812 and 1859 both use the État-major map (1820–1866).
-The UI marks these as "fond provisoire".
+| Year on slider | Layer |
+|---|---|
+| 1716 (XVIIIe s.) | Carte de Cassini |
+| 1840 (1820–1866) | Carte de l'état-major |
+| 1950 | Carte topographique SCAN 50 |
+| 1951 | Photographie aérienne Belfort-Montbéliard 1951 |
+| 1960 (1950–1965) | Photographies aériennes 1950–1965 |
+| 1972 (1965–1980) | Photographies aériennes 1965–1980 |
+| 1973 | Carte Belfort-Montbéliard 1973 |
+| 2001, 2006, 2010, 2013, 2017, 2020, 2023 | Photographies aériennes (only these years cover the Doubs) |
+| 2026 | Plan IGN |
 
-To use a real archive plan:
-1. Georeference the scan in QGIS (Georeferencer, ≥ 10 points on stable landmarks, EPSG:3857 output).
-2. Tile it: `gdal2tiles.py --xyz -z 13-19 plan_1859.tif public/tiles/1859`
-3. In `src/epochs.js`, set that epoch's `source: local('1859')`.
+Each map is fully visible for the first half of its period, then crossfades into the next one,
+so most single-year steps change the image. Neighbouring maps are preloaded.
+Relief: AWS Terrain Tiles. 3D buildings for today: OpenFreeMap.
+
+Still to add once georeferenced in QGIS (see the comment at the top of `src/epochs.js`):
+the Hittel plans (1716, AM Montbéliard II 9), the cadastre napoléonien (1812) and the Pawlowski plan (1859).
+
+## Events (39, all sourced)
+
+`public/data/events.json`. Mostly from the Archives municipales' "Nos petites histoires" issues
+and their industry timeline, plus the Collège de France (Cuvier) and Wikipedia (battle of the Lisaine).
+Every event lists its sources, shown as links in the viewer. `place: null` = no map pin (timeline only).
 
 ## Rights
 

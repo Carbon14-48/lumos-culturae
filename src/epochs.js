@@ -1,26 +1,28 @@
-// The four epochs of the project, oldest first.
+// Every dated map layer that covers Montbéliard, oldest first.
+// All come from IGN's Géoplateforme (free, no key) and were checked to
+// actually contain Montbéliard (many yearly aerial campaigns skip the Doubs).
 //
-// `source` is a MapLibre source. Right now the old epochs use free historical
-// maps from IGN's Géoplateforme as PLACEHOLDERS. When a plan from the Archives
-// municipales has been georeferenced in QGIS and tiled with
-//   gdal2tiles.py --xyz -z 13-19 plan_1859_georef.tif public/tiles/1859
-// replace that epoch's source with:   local('1859')
+// `from`  year the layer stands for (crossfade happens just before it)
+// `year`  label shown to visitors (a range when the layer is a mosaic)
+// `tick`  show its label under the slider (others are small marks)
 //
-// Or, for one georeferenced image without tiling (corners: NW, NE, SE, SW as [lng, lat]):
-//   source: { type: 'image', url: '/plans/1859.png', coordinates: [[..],[..],[..],[..]] }
-//
-// `from` is the year the map represents; the slider crossfades into it just before.
-// `view` is where the camera flies when the visitor lands on that epoch.
+// Archive plans to add once georeferenced in QGIS and tiled with
+//   gdal2tiles.py --xyz -z 13-19 plan_georef.tif public/tiles/<dir>
+// (then add an entry with source: local('<dir>')):
+//   1716  Plans parcellaires de Hittel  (AM Montbéliard, II 9)
+//   1812  Cadastre napoléonien (Gramm)
+//   1859  Plan parcellaire de Pawlowski
 
-const IGN = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal'
+const IGN = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0'
   + '&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
 
-const ign = (layer, format, maxzoom) => ({
+const ign = (layer, format, maxzoom, style = 'normal') => ({
   type: 'raster',
-  tiles: [`${IGN}&LAYER=${layer}&FORMAT=${format}`],
+  tiles: [`${IGN}&LAYER=${layer}&STYLE=${style}&FORMAT=${format}`],
   tileSize: 256,
   maxzoom,
 });
+const photo = (y) => ign(`ORTHOIMAGERY.ORTHOPHOTOS${y}`, 'image/jpeg', 18);
 
 // eslint-disable-next-line no-unused-vars
 const local = (dir, maxzoom = 19) => ({
@@ -31,51 +33,66 @@ const local = (dir, maxzoom = 19) => ({
   maxzoom,
 });
 
+const MAP_VIEW = { center: [6.7985, 47.5082], zoom: 14.6, pitch: 50, bearing: -15 };
+const TOWN_VIEW = { center: [6.7995, 47.5092], zoom: 15.6, pitch: 58, bearing: -20 };
+const CLOSE_VIEW = { center: [6.7995, 47.5092], zoom: 16.2, pitch: 62, bearing: -30 };
+
 export const EPOCHS = [
   {
-    year: '1716',
-    from: 1716,
-    name: 'Plans parcellaires de Hittel',
-    cote: 'AM Montbéliard, II 9',
-    placeholder: 'Carte de Cassini (XVIIIe s.) en attendant le plan de Hittel géoréférencé',
+    from: 1716, year: 'XVIIIe s.', tick: true,
+    name: 'Carte de Cassini',
+    placeholder: 'Date exacte de la feuille non vérifiée. Le plan de Hittel (1716) reste à géoréférencer.',
     source: ign('BNF-IGNF_GEOGRAPHICALGRIDSYSTEMS.CASSINI', 'image/png', 14),
-    view: { center: [6.7985, 47.5080], zoom: 14.6, pitch: 50, bearing: -15 },
+    view: MAP_VIEW,
   },
   {
-    year: '1812',
-    from: 1812,
-    name: 'Cadastre napoléonien (Gramm)',
-    cote: 'AM Montbéliard',
-    placeholder: "Carte d'état-major (1820–1866) en attendant le cadastre géoréférencé",
+    from: 1840, year: '1820–1866', tick: true,
+    name: "Carte de l'état-major",
+    placeholder: 'Levée entre 1820 et 1866 : date exacte de la feuille non vérifiée.',
     source: ign('GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40', 'image/jpeg', 15),
-    view: { center: [6.7990, 47.5088], zoom: 15.3, pitch: 55, bearing: -25 },
+    view: { ...TOWN_VIEW, zoom: 15.2 },
   },
   {
-    year: '1859',
-    from: 1859,
-    name: 'Plan parcellaire de Pawlowski',
-    cote: 'AM Montbéliard',
-    placeholder: "Carte d'état-major (1820–1866) en attendant le plan de Pawlowski géoréférencé",
-    source: ign('GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40', 'image/jpeg', 15),
-    view: { center: [6.8000, 47.5090], zoom: 15.6, pitch: 58, bearing: 10 },
+    from: 1950, year: '1950', tick: true,
+    name: 'Carte topographique 1950 (SCAN 50)',
+    source: ign('GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN50.1950', 'image/jpeg', 15),
+    view: { ...TOWN_VIEW, zoom: 15.2 },
   },
   {
-    year: '1950',
-    from: 1950,
-    name: 'Photographies aériennes 1950–1965 (IGN)',
-    cote: null,
-    placeholder: null,
+    from: 1951, year: '1951',
+    name: 'Photographie aérienne Belfort-Montbéliard 1951',
+    source: ign('ORTHOIMAGERY.EDUGEO.BELFORT-MONTBELLIARD1951', 'image/png', 16),
+    view: TOWN_VIEW,
+  },
+  {
+    from: 1960, year: '1950–1965',
+    name: 'Photographies aériennes 1950–1965',
     source: ign('ORTHOIMAGERY.ORTHOPHOTOS.1950-1965', 'image/png', 18),
-    view: { center: [6.7990, 47.5092], zoom: 16.0, pitch: 55, bearing: -10 },
+    view: TOWN_VIEW,
   },
   {
-    year: "Aujourd'hui",
-    from: 2026,
+    from: 1972, year: '1965–1980',
+    name: 'Photographies aériennes 1965–1980',
+    source: ign('ORTHOIMAGERY.ORTHOPHOTOS.1965-1980', 'image/png', 18, 'BDORTHOHISTORIQUE'),
+    view: TOWN_VIEW,
+  },
+  {
+    from: 1973, year: '1973', tick: true,
+    name: 'Carte Belfort-Montbéliard 1973',
+    source: ign('GEOGRAPHICALGRIDSYSTEMS.EDUGEO.BELFORT-MONTBELLIARD1973', 'image/png', 16),
+    view: TOWN_VIEW,
+  },
+  ...[2001, 2006, 2010, 2013, 2017, 2020, 2023].map((y) => ({
+    from: y, year: String(y), tick: false,
+    name: `Photographie aérienne ${y}`,
+    source: photo(y),
+    view: TOWN_VIEW,
+  })),
+  {
+    from: 2026, year: "Aujourd'hui", tick: true,
     name: 'Plan IGN',
-    cote: null,
-    placeholder: null,
     source: ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png', 19),
-    view: { center: [6.7995, 47.5092], zoom: 16.2, pitch: 62, bearing: -30 },
+    view: CLOSE_VIEW,
   },
 ];
 
@@ -97,23 +114,24 @@ export const BUILDINGS_SOURCE = {
 
 export const ATTRIBUTION =
   'Fonds : <a href="https://geoservices.ign.fr/" target="_blank" rel="noopener">IGN Géoplateforme</a> '
-  + '(Cassini © BnF/IGN, État-major, photographies aériennes 1950–1965, Plan IGN) · Relief : Terrain Tiles (AWS) · '
+  + '(Cassini © BnF/IGN, État-major, SCAN 50 1950, cartes et photographies aériennes historiques 1951–2023, Plan IGN) · Relief : Terrain Tiles (AWS) · '
   + 'Bâtiments : <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> '
   + '© OpenMapTiles © contributeurs OpenStreetMap · Archives municipales de Montbéliard';
 
 export const YEAR_MIN = EPOCHS[0].from;
 export const YEAR_MAX = EPOCHS[EPOCHS.length - 1].from;
-const FADE_YEARS = 15;
+const FADE_MAX_YEARS = 40;
 
-// Year → continuous epoch index (0 … LAST). Each map stays fully visible
-// until the FADE_YEARS before the next map's date, then crossfades.
+// Year → continuous epoch index (0 … LAST). Each map stays fully visible for
+// the first half of its period, then crossfades into the next one, so most
+// single-year steps visibly change the map.
 export function yearToT(year) {
   const last = EPOCHS.length - 1;
   if (year <= YEAR_MIN) return 0;
   for (let i = 0; i < last; i++) {
     const next = EPOCHS[i + 1].from;
     if (year < next) {
-      const w = Math.min(FADE_YEARS, (next - EPOCHS[i].from) * 0.4);
+      const w = Math.min(FADE_MAX_YEARS, (next - EPOCHS[i].from) * 0.5);
       return i + Math.min(1, Math.max(0, (year - (next - w)) / w));
     }
   }

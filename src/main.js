@@ -134,14 +134,18 @@ const pct = (y) => ((y - YEAR_MIN) / (YEAR_MAX - YEAR_MIN)) * 100;
 // Keep tick positions in line with the range thumb (16px wide).
 const trackPos = (y) => `calc(${pct(y)}% + ${8 - (pct(y) * 16) / 100}px)`;
 
+// MapLibre sets the marker element's own opacity (terrain occlusion), so the
+// year fade goes on an inner button instead.
 function makeMarker(item, className, label) {
+  const wrap = document.createElement('div');
   const el = document.createElement('button');
   el.className = className + (item.placeVerified === false ? ' unverified' : '');
   el.title = item.title;
   if (label) el.textContent = label;
   el.addEventListener('click', (ev) => { ev.stopPropagation(); showItem(item); });
+  wrap.appendChild(el);
   item.el = el;
-  item.marker = new maplibregl.Marker({ element: el }).setLngLat(item.place).addTo(map);
+  item.marker = new maplibregl.Marker({ element: wrap }).setLngLat(item.place).addTo(map);
 }
 
 async function loadContent() {
@@ -152,11 +156,11 @@ async function loadContent() {
   events = ev.events.map((e) => ({ kind: 'event', ...e })).sort((a, b) => a.year - b.year);
   places = pc.features.map((f) => ({ kind: 'place', ...f.properties, place: f.geometry.coordinates }));
 
-  events.forEach((e) => makeMarker(e, 'ev-marker', String(e.year)));
+  events.filter((e) => e.place).forEach((e) => makeMarker(e, 'ev-marker', String(Math.floor(e.year))));
   places.forEach((p) => makeMarker(p, 'pc-marker'));
 
   $('event-ticks').innerHTML = events.map((e) =>
-    `<button data-id="${e.id}" style="left:${trackPos(e.year)}" title="${e.year} — ${e.title}"></button>`).join('');
+    `<button data-id="${e.id}" style="left:${trackPos(e.year)}" title="${e.date} — ${e.title}"></button>`).join('');
   applyEvents(state.year);
 }
 
@@ -175,9 +179,11 @@ function applyEvents(year) {
   let near = null;
   for (const e of events) {
     const d = Math.abs(year - e.year);
-    const o = clamp01((EVENT_WINDOW - d) / 4);
-    e.el.style.opacity = o;
-    e.el.style.pointerEvents = o > 0.3 ? 'auto' : 'none';
+    if (e.el) {
+      const o = clamp01((EVENT_WINDOW - d) / 4);
+      e.el.style.opacity = o;
+      e.el.style.pointerEvents = o > 0.3 ? 'auto' : 'none';
+    }
     if (d <= EVENT_NEAR && (!near || d < Math.abs(year - near.year))) near = e;
   }
   const chip = $('event-chip');
@@ -192,9 +198,11 @@ function applyEvents(year) {
 function applyYear(year) {
   const t = yearToT(year);
   const dominant = EPOCHS[Math.round(t)];
-  const y = Math.round(year);
+  // Floor, not round: an event on 17 Nov 1944 (1944.88) is still in 1944.
+  const y = Math.floor(year + 1e-6);
   $('year').textContent = y >= YEAR_MAX ? "Aujourd'hui" : y;
-  $('map-name').textContent = dominant.name;
+  $('map-name').textContent = dominant.name.includes(dominant.year) || y >= YEAR_MAX
+    ? dominant.name : `${dominant.name} (${dominant.year})`;
   $('epoch-label').title = dominant.placeholder ?? '';
   $('epoch-label').classList.toggle('placeholder', !!dominant.placeholder);
   $('time').value = year;
@@ -203,8 +211,11 @@ function applyYear(year) {
   if (!mapReady) return;
   for (let i = 0; i < LAST; i++) {
     const o = clamp01(i + 1 - t);
+    // Maps next to the current year stay "visible" at opacity 0 so their
+    // tiles are already loaded when the crossfade reaches them.
+    const near = Math.abs(i - t) <= 1.5;
     map.setPaintProperty(`epoch-${i}`, 'raster-opacity', o);
-    map.setLayoutProperty(`epoch-${i}`, 'visibility', o === 0 ? 'none' : 'visible');
+    map.setLayoutProperty(`epoch-${i}`, 'visibility', o > 0 || near ? 'visible' : 'none');
   }
   // Modern buildings rise only as we reach today.
   const b = is3D ? clamp01(t - (LAST - 1)) : 0;
@@ -214,8 +225,10 @@ function applyYear(year) {
 
 $('time').min = YEAR_MIN;
 $('time').max = YEAR_MAX;
-$('ticks').innerHTML = EPOCHS.map((e, i) =>
-  `<button data-i="${i}" style="left:${trackPos(e.from)}">${e.year}</button>`).join('');
+// Main maps get a label; the others a small mark (all clickable).
+$('ticks').innerHTML = EPOCHS.map((e, i) => (e.tick
+  ? `<button data-i="${i}" style="left:${trackPos(e.from)}">${e.year}</button>`
+  : `<button data-i="${i}" class="mark" style="left:${trackPos(e.from)}" title="${e.year} — ${e.name}"></button>`)).join('');
 $('ticks').addEventListener('click', (ev) => {
   const i = ev.target.dataset.i;
   if (i !== undefined) goToEpoch(Number(i));
@@ -262,10 +275,16 @@ function goToEpoch(i) {
 // Old maps only go to zoom ~15, so events stay a bit further out.
 const EVENT_VIEW = { zoom: 15.8, pitch: 58 };
 
+// Don't zoom past what the map of that year can show (Cassini stops at 14).
+function eventView(e) {
+  const epoch = EPOCHS[Math.round(yearToT(e.year))];
+  return { ...EVENT_VIEW, zoom: Math.min(EVENT_VIEW.zoom, (epoch.source.maxzoom ?? 19) + 1) };
+}
+
 function goToEvent(e) {
   animateYearTo(e.year);
   openViewer(e);
-  flyTo({ center: e.place, ...EVENT_VIEW });
+  if (e.place) flyTo({ center: e.place, ...eventView(e) });
 }
 
 // Arrow keys step through every stop on the timeline: maps and events.
@@ -340,7 +359,7 @@ function applyToken() {
   tokenDot.style.display = 'block';
   tokenDot.style.transform = `translate(${state.token.x}px, ${state.token.y}px)`;
   let best = null, bestD = TOKEN_SNAP;
-  const visible = [...places, ...events.filter((e) => Number(e.el.style.opacity) > 0.3)];
+  const visible = [...places, ...events.filter((e) => e.el && Number(e.el.style.opacity) > 0.3)];
   for (const item of visible) {
     const pt = map.project(item.place);
     const d = Math.hypot(pt.x - state.token.x, pt.y - state.token.y);
@@ -413,8 +432,10 @@ map.on('load', () => {
       if (!e) return;
       set({ year: e.year });
       openViewer(e);
-      map.jumpTo({ center: e.place, ...EVENT_VIEW, pitch: is3D ? EVENT_VIEW.pitch : 0,
-        padding: { right: viewerPadding(), left: 0, top: 0, bottom: 0 } });
+      if (e.place) {
+        map.jumpTo({ center: e.place, ...eventView(e), pitch: is3D ? EVENT_VIEW.pitch : 0,
+          padding: { right: viewerPadding(), left: 0, top: 0, bottom: 0 } });
+      }
     });
   }
   if (q.has('le')) set({ lensEpoch: Number(q.get('le')) });
