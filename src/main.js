@@ -164,6 +164,9 @@ const trackPos = (y) => `calc(${pct(y)}% + ${8 - (pct(y) * 16) / 100}px)`;
 
 // Small square thumbnails (public/thumbs, 160 px) for the round photo pins.
 const thumbOf = (src) => src.replace(/^\/(archives|photos)\//, '/thumbs/');
+// "Film d'archives" (real footage) or "Photo animée" (AI animation of a postcard), or null.
+const videoKind = (item) => (!item.images?.some((i) => i.video) ? null
+  : item.images.some((i) => i.video && !i.ai) ? "Film d'archives" : 'Photo animée');
 
 // Photo closest to a given year (places show the city as it was that year).
 function nearestImage(images, year) {
@@ -194,10 +197,13 @@ function makeMarker(item, className, label) {
     img.src = thumbOf(item.images[0].src);
     el.append(img);
     item.bubbleImg = img;
-    if (item.images.some((i) => i.video)) {
+    // Items with a film or an animated photo: gold play badge + pulsing halo.
+    const vk = videoKind(item);
+    if (vk) {
+      el.classList.add('has-video');
+      el.title = `${item.title} — ${vk}`;
       const badge = document.createElement('i');
-      badge.title = item.images.some((i) => i.video && !i.ai) ? "Film d'archives" : 'Carte postale animée';
-      badge.innerHTML = icon('film-projector');
+      badge.innerHTML = icon('play-button');
       el.append(badge);
     }
     if (label) {
@@ -225,7 +231,7 @@ async function loadContent() {
   updateBubbles(Math.floor(state.year));
 
   $('event-ticks').innerHTML = events.map((e) =>
-    `<button data-id="${e.id}" class="${e.highlight ? 'hl' : ''}" aria-label="${e.date} — ${e.title}"
+    `<button data-id="${e.id}" class="${e.highlight ? 'hl' : ''}${videoKind(e) ? ' has-video' : ''}" aria-label="${e.date} — ${e.title}"
       style="left:${trackPos(e.year)};--c:${eraAt(e.year).color}"></button>`).join('');
   [...$('event-ticks').children].forEach((el, i) => { events[i].tick = el; });
   applyEvents(state.year);
@@ -255,6 +261,12 @@ $('event-ticks').addEventListener('mouseover', (ev) => {
   b.textContent = e.date;
   t.textContent = e.title;
   txt.append(b, t);
+  const vk = videoKind(e);
+  if (vk) {
+    const v = document.createElement('em');
+    v.innerHTML = `${icon('play-button')} ${vk}`;
+    txt.append(v);
+  }
   preview.append(txt);
   preview.style.left = ev.target.style.left;
   preview.hidden = false;

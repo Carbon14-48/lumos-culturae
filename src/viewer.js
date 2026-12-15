@@ -50,7 +50,8 @@ export function openViewer(item, opts = {}) {
   const years = new Set(imgs.map((i) => i.year));
   $('v-strip').hidden = item.kind !== 'place' || years.size < 2;
   $('v-strip').innerHTML = $('v-strip').hidden ? '' : imgs.map((img, i) =>
-    `<button data-i="${i}" aria-label="${img.caption ?? ''}"><img src="${thumbOf(img.src)}" alt="" loading="lazy">`
+    `<button data-i="${i}" aria-label="${img.caption ?? ''}"${img.video ? ' class="vid"' : ''}><img src="${thumbOf(img.src)}" alt="" loading="lazy">`
+    + (img.video ? `<i>${icon('play-button')}</i>` : '')
     + `<span>${img.year == null ? '—' : img.year >= 2026 ? 'Auj.' : img.year}</span></button>`).join('');
   $('v-date').textContent = item.date ?? '';
   $('v-title').textContent = item.title;
