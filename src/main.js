@@ -1,5 +1,10 @@
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/700.css';
+import '@fontsource/cormorant-garamond/600-italic.css';
+import '@fontsource/source-sans-3/400.css';
+import '@fontsource/source-sans-3/600.css';
 import './style.css';
 
 import {
@@ -8,7 +13,8 @@ import {
 } from './epochs.js';
 import { state, set, subscribe } from './state.js';
 import { connectTracker } from './tracker.js';
-import { openViewer, closeViewer, isOpen } from './viewer.js';
+import { openViewer, closeViewer, isOpen, speak, stopSpeaking } from './viewer.js';
+import { ERAS, eraAt } from './eras.js';
 
 const $ = (id) => document.getElementById(id);
 const LAST = EPOCHS.length - 1;
@@ -17,6 +23,10 @@ const TOKEN_SNAP = 60;       // px: how close the token must be to a pin
 const EVENT_WINDOW = 12;     // years: an event pin is visible within ± this of its year
 const EVENT_NEAR = 3;        // years: "nearby event" chip in the timebar
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Skip the opening screen for demo/test links (?event=…, ?y=…) and on the table.
+const showIntro = location.search.length <= 1;
+if (showIntro) state.year = YEAR_MIN;
 
 // ---------------------------------------------------------------- styles
 // Main map: every epoch stacked, oldest on top, so fading an old map out
@@ -79,7 +89,9 @@ const lensStyle = {
 };
 
 // ---------------------------------------------------------------- maps
-const start = EPOCHS[LAST].view;
+const start = showIntro
+  ? { ...EPOCHS[0].view, zoom: 13.6, pitch: 55 }
+  : EPOCHS[LAST].view;
 const map = new maplibregl.Map({
   container: 'map',
   style: mainStyle,
@@ -139,7 +151,9 @@ const trackPos = (y) => `calc(${pct(y)}% + ${8 - (pct(y) * 16) / 100}px)`;
 function makeMarker(item, className, label) {
   const wrap = document.createElement('div');
   const el = document.createElement('button');
-  el.className = className + (item.placeVerified === false ? ' unverified' : '');
+  el.className = className + (item.placeVerified === false ? ' unverified' : '')
+    + (item.highlight ? ' hl' : '');
+  if (item.kind === 'event') el.style.setProperty('--c', eraAt(item.year).color);
   el.title = item.title;
   if (label) el.textContent = label;
   el.addEventListener('click', (ev) => { ev.stopPropagation(); showItem(item); });
@@ -160,14 +174,41 @@ async function loadContent() {
   places.forEach((p) => makeMarker(p, 'pc-marker'));
 
   $('event-ticks').innerHTML = events.map((e) =>
-    `<button data-id="${e.id}" style="left:${trackPos(e.year)}" title="${e.date} — ${e.title}"></button>`).join('');
+    `<button data-id="${e.id}" class="${e.highlight ? 'hl' : ''}" aria-label="${e.date} — ${e.title}"
+      style="left:${trackPos(e.year)};--c:${eraAt(e.year).color}"></button>`).join('');
+  [...$('event-ticks').children].forEach((el, i) => { events[i].tick = el; });
   applyEvents(state.year);
 }
 
+const eventById = (id) => events.find((x) => x.id === id);
 $('event-ticks').addEventListener('click', (ev) => {
-  const e = events.find((x) => x.id === ev.target.dataset.id);
-  if (e) goToEvent(e);
+  const e = eventById(ev.target.dataset.id);
+  if (e) { tourPause(); goToEvent(e); }
 });
+
+// Hovering a dot previews the event (thumbnail, date, title).
+const preview = $('ev-preview');
+$('event-ticks').addEventListener('mouseover', (ev) => {
+  const e = eventById(ev.target.dataset.id);
+  if (!e) return;
+  preview.replaceChildren();
+  if (e.images?.length) {
+    const img = document.createElement('img');
+    img.src = e.images[0].src;
+    img.alt = '';
+    preview.append(img);
+  }
+  const txt = document.createElement('div');
+  const b = document.createElement('b');
+  const t = document.createElement('span');
+  b.textContent = e.date;
+  t.textContent = e.title;
+  txt.append(b, t);
+  preview.append(txt);
+  preview.style.left = ev.target.style.left;
+  preview.hidden = false;
+});
+$('event-ticks').addEventListener('mouseout', () => { preview.hidden = true; });
 
 function showItem(item) {
   openViewer(item);
@@ -184,13 +225,14 @@ function applyEvents(year) {
       e.el.style.opacity = o;
       e.el.style.pointerEvents = o > 0.3 ? 'auto' : 'none';
     }
+    e.tick?.classList.toggle('near', d <= 1);
     if (d <= EVENT_NEAR && (!near || d < Math.abs(year - near.year))) near = e;
   }
   const chip = $('event-chip');
   chip.hidden = !near;
   if (near) {
-    chip.textContent = `▶ ${near.title} (${near.date})`;
-    chip.onclick = () => goToEvent(near);
+    chip.textContent = `▶ ${near.title} · ${near.date}`;
+    chip.onclick = () => { tourPause(); goToEvent(near); };
   }
 }
 
@@ -206,7 +248,11 @@ function applyYear(year) {
   $('epoch-label').title = dominant.placeholder ?? '';
   $('epoch-label').classList.toggle('placeholder', !!dominant.placeholder);
   $('time').value = year;
+  $('time').style.setProperty('--p', `${pct(year)}%`);
   if (events.length) applyEvents(year);
+  applyEra(y);
+  // Older years look like older paper.
+  $('paper').style.setProperty('--age', (clamp01((YEAR_MAX - year) / 310) ** 0.7).toFixed(3));
 
   if (!mapReady) return;
   for (let i = 0; i < LAST; i++) {
@@ -223,6 +269,53 @@ function applyYear(year) {
   map.setLayoutProperty('buildings', 'visibility', b === 0 ? 'none' : 'visible');
 }
 
+// ---------------------------------------------------------------- eras
+const span = (a, b) => {
+  const w = pct(b) - pct(a);
+  return `left:${trackPos(a)};width:calc(${w}% - ${(w * 16) / 100}px)`;
+};
+$('era-band').innerHTML = ERAS.map((e, i) =>
+  `<button data-i="${i}" style="${span(e.from, e.to)};--c:${e.color}" title="${e.name} (${e.from}–${e.to})"></button>`).join('');
+$('era-band').addEventListener('click', (ev) => {
+  const e = ERAS[ev.target.dataset.i];
+  if (!e) return;
+  tourPause();
+  closeViewer();
+  animateYearTo(e.from);
+});
+
+let currentEra = null;
+let introDone = !showIntro;
+let firstCard = true;
+let cardTimer = null;
+function applyEra(y) {
+  const era = eraAt(y);
+  if (era === currentEra) return;
+  currentEra = era;
+  document.documentElement.style.setProperty('--era', era.color);
+  $('era-name').textContent = era.name;
+  [...$('era-band').children].forEach((b, i) => b.classList.toggle('cur', ERAS[i] === era));
+  if (introDone) showEraCard(era);
+}
+
+// A title card when the visitor crosses into a new period.
+function showEraCard(era) {
+  const card = $('era-card');
+  card.querySelector('.dates').textContent = `${era.from} — ${era.to === YEAR_MAX ? "aujourd'hui" : era.to}`;
+  card.querySelector('h3').textContent = era.name;
+  const blurb = card.querySelector('.blurb');
+  blurb.textContent = era.blurb;
+  if (firstCard) {
+    const hint = document.createElement('small');
+    hint.textContent = 'Faites glisser la frise, ou la molette dessus : une année à la fois.';
+    blurb.append(hint);
+    firstCard = false;
+  }
+  card.classList.add('show');
+  clearTimeout(cardTimer);
+  cardTimer = setTimeout(() => card.classList.remove('show'), 4200);
+}
+
 $('time').min = YEAR_MIN;
 $('time').max = YEAR_MAX;
 // Main maps get a label; the others a small mark (all clickable).
@@ -233,7 +326,21 @@ $('ticks').addEventListener('click', (ev) => {
   const i = ev.target.dataset.i;
   if (i !== undefined) goToEpoch(Number(i));
 });
-$('time').addEventListener('input', (ev) => set({ year: Number(ev.target.value) }));
+$('time').addEventListener('input', (ev) => {
+  tourPause();
+  cancelAnimationFrame(anim);
+  set({ year: Number(ev.target.value) });
+});
+
+// Mouse wheel over the timeline: one year per notch.
+$('timebar').addEventListener('wheel', (ev) => {
+  ev.preventDefault();
+  const d = Math.sign(ev.deltaY || ev.deltaX);
+  if (!d) return;
+  tourPause();
+  cancelAnimationFrame(anim);
+  set({ year: Math.min(YEAR_MAX, Math.max(YEAR_MIN, Math.round(state.year) + d)) });
+}, { passive: false });
 
 let anim = null;
 function animateYearTo(target) {
@@ -266,6 +373,7 @@ function flyTo(view) {
 }
 
 function goToEpoch(i) {
+  tourPause();
   closeViewer();
   map.setPadding({ left: 0, right: 0, top: 0, bottom: 0 });
   animateYearTo(EPOCHS[i].from);
@@ -275,9 +383,10 @@ function goToEpoch(i) {
 // Old maps only go to zoom ~15, so events stay a bit further out.
 const EVENT_VIEW = { zoom: 15.8, pitch: 58 };
 
-// Don't zoom past what the map of that year can show (Cassini stops at 14).
+// Don't zoom past what the maps of that year can show (Cassini stops at 14).
+// Floor: during a crossfade the older, less detailed map is still visible.
 function eventView(e) {
-  const epoch = EPOCHS[Math.round(yearToT(e.year))];
+  const epoch = EPOCHS[Math.floor(yearToT(e.year))];
   return { ...EVENT_VIEW, zoom: Math.min(EVENT_VIEW.zoom, (epoch.source.maxzoom ?? 19) + 1) };
 }
 
@@ -300,6 +409,114 @@ function step(dir) {
   const next = dir > 0 ? list.find((s) => s.year > y) : list.reverse().find((s) => s.year < y);
   next?.go();
 }
+
+// ---------------------------------------------------------------- guided tour
+// Goes through the highlighted events in order: flies there, reads the text
+// aloud, then moves on. Pauses as soon as the visitor takes the controls.
+const tour = { list: [], i: 0, playing: false, active: false, timer: null, token: 0 };
+const MIN_STEP_MS = 9000;
+
+function tourStart() {
+  closeIntro();
+  tour.list = events.filter((e) => e.highlight);
+  if (!tour.list.length) return;
+  tour.active = true;
+  $('tour').hidden = false;
+  tourPlay(true);
+  tourGo(0);
+}
+
+function tourGo(i) {
+  if (i >= tour.list.length) { tourEnd(); return; }
+  tour.i = Math.max(0, i);
+  const e = tour.list[tour.i];
+  $('tour-step').textContent = `${tour.i + 1} / ${tour.list.length}`;
+  $('tour-progress').style.width = `${((tour.i + 1) / tour.list.length) * 100}%`;
+  goToEvent(e);
+  if (tour.playing) tourNarrate(2600);   // let the camera arrive first
+}
+
+function tourNarrate(delay) {
+  const token = ++tour.token;
+  clearTimeout(tour.timer);
+  stopSpeaking();
+  const e = tour.list[tour.i];
+  const t0 = performance.now();
+  const words = `${e.title} ${e.text ?? ''}`.split(/\s+/).length;
+  // Whichever comes first: the narration ends, or a reading-time estimate.
+  const next = () => {
+    if (token !== tour.token) return;
+    tour.token++;
+    clearTimeout(tour.timer);
+    const wait = Math.max(1800, MIN_STEP_MS - (performance.now() - t0));
+    const t = ++tour.token;
+    tour.timer = setTimeout(() => { if (t === tour.token) tourGo(tour.i + 1); }, wait);
+  };
+  tour.timer = setTimeout(() => {
+    if (token !== tour.token) return;
+    speak(e, next);
+    tour.timer = setTimeout(next, (words / 2.3 + 4) * 1000);
+  }, delay);
+}
+
+function tourPlay(on) {
+  tour.playing = on;
+  $('tour-play').textContent = on ? '⏸' : '▶';
+  $('tour-play').setAttribute('aria-label', on ? 'Pause' : 'Reprendre');
+}
+
+function tourPause() {
+  if (!tour.active || !tour.playing) return;
+  tour.token++;
+  clearTimeout(tour.timer);
+  stopSpeaking();
+  tourPlay(false);
+}
+
+function tourEnd() {
+  tour.active = false;
+  tour.token++;
+  clearTimeout(tour.timer);
+  stopSpeaking();
+  tourPlay(false);
+  $('tour').hidden = true;
+}
+
+$('tour-play').addEventListener('click', () => {
+  if (tour.playing) { tourPause(); return; }
+  tourPlay(true);
+  tourNarrate(300);
+});
+$('tour-next').addEventListener('click', () => tourGo(tour.i + 1));
+$('tour-prev').addEventListener('click', () => tourGo(tour.i - 1));
+$('tour-stop').addEventListener('click', tourEnd);
+$('btn-tour').addEventListener('click', () => contentReady.then(tourStart));
+
+// ---------------------------------------------------------------- intro
+// Opening screen over the 18th-century map, turning slowly.
+let spin = null;
+function spinFrame() {
+  map.setBearing(map.getBearing() + 0.025);
+  spin = requestAnimationFrame(spinFrame);
+}
+function closeIntro() {
+  if (introDone) return;
+  introDone = true;
+  cancelAnimationFrame(spin);
+  $('intro').classList.add('leaving');
+  setTimeout(() => { $('intro').hidden = true; }, 900);
+}
+if (showIntro) {
+  if (!reducedMotion) spin = requestAnimationFrame(spinFrame);
+} else {
+  $('intro').hidden = true;
+}
+$('btn-explore').addEventListener('click', () => {
+  closeIntro();
+  flyTo(EPOCHS[0].view);
+  showEraCard(eraAt(state.year));
+});
+$('btn-intro-tour').addEventListener('click', () => contentReady.then(tourStart));
 
 // ---------------------------------------------------------------- lens
 const lensEl = $('lens-map');
@@ -384,6 +601,12 @@ $('btn-table').addEventListener('click', () => setTableMode(!state.tableMode));
 window.addEventListener('keydown', (ev) => {
   if (ev.target.tagName === 'INPUT' && ev.key.startsWith('Arrow')) return;
   if (ev.shiftKey && isOpen()) return;
+  if (!introDone && (ev.key === 'Enter' || ev.key === ' ')) { $('btn-explore').click(); return; }
+  if (tour.active && ev.key.startsWith('Arrow')) {
+    if (ev.key === 'ArrowRight') tourGo(tour.i + 1);
+    if (ev.key === 'ArrowLeft') tourGo(tour.i - 1);
+    return;
+  }
   switch (ev.key) {
     case 'ArrowLeft': step(-1); break;
     case 'ArrowRight': step(1); break;
@@ -391,7 +614,7 @@ window.addEventListener('keydown', (ev) => {
     case 'e': case 'E': cycleLensEpoch(); break;
     case 't': case 'T': setTableMode(!state.tableMode); break;
     case '3': is3D = !is3D; apply3D(); break;
-    case 'Escape': closeViewer(); break;
+    case 'Escape': tourEnd(); closeViewer(); break;
   }
 });
 
@@ -413,7 +636,15 @@ map.on('load', () => {
   });
   map.on('move', () => { if (state.token) applyToken(); });
 
-  connectTracker(map.getContainer(), (status) => { $('ws-status').textContent = `caméra : ${status}`; });
+  // The camera tracker only exists on the table's computer: on the public
+  // website, don't keep retrying a connection that can't succeed.
+  const onTable = ['localhost', '127.0.0.1'].includes(location.hostname)
+    || new URLSearchParams(location.search).has('table');
+  if (onTable) {
+    connectTracker(map.getContainer(), (status) => { $('ws-status').textContent = `caméra : ${status}`; });
+  } else {
+    $('ws-status').hidden = true;
+  }
 
   // URL shortcuts for testing/demo:
   //   ?y=1911  ?epoch=1  ?event=centenaire-cuvier-1911  ?lens=640,330&le=0  ?token=700,200  ?flat
@@ -445,6 +676,6 @@ map.on('load', () => {
 
 // Handy in the browser console while developing: lumos.set({ year: 1911 })
 window.lumos = {
-  map, lensMap, state, set, goToEpoch,
+  map, lensMap, state, set, goToEpoch, tourStart, tour,
   goToEvent: (id) => goToEvent(events.find((e) => e.id === id)),
 };

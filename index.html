@@ -5,33 +5,77 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
     <title>Lumos Culturae — Montbéliard 1716 → aujourd'hui</title>
+    <meta name="description" content="Trois siècles de Montbéliard à travers les cartes anciennes, les photographies aériennes, les cartes postales et les archives de la ville." />
   </head>
   <body>
     <div id="map"></div>
     <div id="lens-map"></div>
+    <div id="paper" aria-hidden="true"></div>
     <div id="lens-ring"></div>
     <div id="token-dot"></div>
+
+    <!-- Opening screen -->
+    <section id="intro" class="ui">
+      <div class="intro-inner">
+        <p class="kicker">Maison Lumos Culturae · Archives municipales de Montbéliard</p>
+        <h1>Montbéliard</h1>
+        <p class="span">1716 <span>→</span> aujourd'hui</p>
+        <p class="lead">Remontez trois siècles d'histoire. Cartes anciennes, photographies aériennes,
+          cartes postales et événements tirés des archives de la ville&nbsp;: faites glisser le temps
+          et regardez la ville changer sous vos yeux.</p>
+        <div class="intro-actions">
+          <button id="btn-explore" class="primary">Explorer librement</button>
+          <button id="btn-intro-tour">▶ Visite guidée</button>
+        </div>
+        <p class="hint">Molette sur la frise : une année à la fois · ← → : d'un événement à l'autre</p>
+      </div>
+    </section>
+
+    <!-- Era title card, shown when the visitor crosses into a new period -->
+    <div id="era-card" aria-live="polite">
+      <p class="dates"></p>
+      <h3></h3>
+      <p class="blurb"></p>
+    </div>
+
+    <!-- Guided tour controls -->
+    <div id="tour" class="ui" hidden>
+      <span id="tour-label">Visite guidée</span>
+      <span id="tour-step"></span>
+      <button id="tour-prev" aria-label="Étape précédente">⏮</button>
+      <button id="tour-play" aria-label="Pause">⏸</button>
+      <button id="tour-next" aria-label="Étape suivante">⏭</button>
+      <button id="tour-stop" aria-label="Quitter la visite">✕</button>
+      <span id="tour-progress"></span>
+    </div>
 
     <!-- Timeline: on the table this is driven by a block or by the hand -->
     <div id="timebar" class="ui">
       <div id="epoch-label">
         <span id="year"></span>
-        <span id="map-name"></span>
+        <div id="labels">
+          <span id="era-name"></span>
+          <span id="map-name"></span>
+        </div>
         <button id="event-chip" hidden></button>
       </div>
       <div id="track">
         <input id="time" type="range" step="1" aria-label="Année" />
         <div id="event-ticks"></div>
+        <div id="ev-preview" hidden></div>
       </div>
+      <div id="era-band"></div>
       <div id="ticks"></div>
     </div>
 
     <!-- Tool buttons (hidden in table mode) -->
     <div id="tools" class="ui">
+      <div id="brand"><strong>Lumos Culturae</strong><span>Montbéliard</span></div>
+      <button id="btn-tour" title="Visite guidée">▶ Visite</button>
       <button id="btn-lens" title="Loupe (L)">🔍 Loupe</button>
       <button id="btn-lens-epoch" title="Époque dans la loupe (E)"></button>
       <button id="btn-3d" title="Relief et bâtiments 3D (3)">⛰ 3D</button>
-      <button id="btn-table" title="Mode table (T)">⬛ Mode table</button>
+      <button id="btn-table" title="Mode table (T)">⬛ Table</button>
       <span id="ws-status" title="Connexion au suivi caméra">caméra : —</span>
     </div>
 
@@ -40,10 +84,12 @@
       <button id="v-close" aria-label="Fermer">×</button>
       <figure id="v-figure">
         <div id="v-stage">
+          <img id="v-bg" alt="" aria-hidden="true" />
           <img id="v-img" alt="" />
           <div id="v-missing">Image à ajouter</div>
           <button id="v-prev" aria-label="Image précédente">‹</button>
           <button id="v-next" aria-label="Image suivante">›</button>
+          <button id="v-play" aria-label="Pause du diaporama">⏸</button>
           <span id="v-count"></span>
         </div>
         <figcaption>

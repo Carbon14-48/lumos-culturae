@@ -65,7 +65,8 @@
           "url": "https://www.college-de-france.fr/fr/chaire/georges-cuvier-histoire-naturelle-chaire-statutaire/biography"
         }
       ],
-      "place": null
+      "place": null,
+      "highlight": true
     },
     {
       "id": "hotel-de-ville",
@@ -83,7 +84,8 @@
         6.79828,
         47.51024
       ],
-      "placeVerified": true
+      "placeVerified": true,
+      "highlight": true
     },
     {
       "id": "hiver-1788",
@@ -97,7 +99,8 @@
           "url": "https://www.montbeliard.fr/content/uploads/2024/11/La_Revolution_francaise_et_le_rattachement_du_comte_de_Montbeliard_a_la_France_-_PH15-1.pdf"
         }
       ],
-      "place": null
+      "place": null,
+      "highlight": true
     },
     {
       "id": "depart-prince",
@@ -148,7 +151,8 @@
         47.51024
       ],
       "placeVerified": false,
-      "placeNote": "Lieu de la remise des clés non précisé dans la source : placé à l'hôtel de ville."
+      "placeNote": "Lieu de la remise des clés non précisé dans la source : placé à l'hôtel de ville.",
+      "highlight": true
     },
     {
       "id": "biens-nationaux",
@@ -222,7 +226,8 @@
         47.50532
       ],
       "placeVerified": false,
-      "placeNote": "Placé au port de plaisance actuel, sur le canal."
+      "placeNote": "Placé au port de plaisance actuel, sur le canal.",
+      "highlight": true
     },
     {
       "id": "horlogerie-marti",
@@ -299,7 +304,8 @@
         6.80145,
         47.5106
       ],
-      "placeVerified": true
+      "placeVerified": true,
+      "highlight": true
     },
     {
       "id": "population-1866",
@@ -336,7 +342,8 @@
         47.52238
       ],
       "placeVerified": false,
-      "placeNote": "Placé aux Batteries du Parc ; les combats se sont étendus le long de la Lizaine."
+      "placeNote": "Placé aux Batteries du Parc ; les combats se sont étendus le long de la Lizaine.",
+      "highlight": true
     },
     {
       "id": "stand-de-tir",
@@ -406,7 +413,8 @@
         47.51143
       ],
       "placeVerified": false,
-      "placeNote": "Position approximative, à vérifier."
+      "placeNote": "Position approximative, à vérifier.",
+      "highlight": true
     },
     {
       "id": "tramway-tvh",
@@ -505,7 +513,8 @@
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi660/ILUMP31734"
         }
-      ]
+      ],
+      "highlight": true
     },
     {
       "id": "peugeot-prairie",
@@ -560,7 +569,8 @@
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi615/ILUMP31734"
         }
-      ]
+      ],
+      "highlight": true
     },
     {
       "id": "occupation-1940",
@@ -588,7 +598,8 @@
           "url": "https://www.montbeliard.fr/content/uploads/2024/11/NPH_22_web.pdf"
         }
       ],
-      "place": null
+      "place": null,
+      "highlight": true
     },
     {
       "id": "schliffe",
@@ -606,7 +617,8 @@
         6.79911,
         47.50943
       ],
-      "placeVerified": true
+      "placeVerified": true,
+      "highlight": true
     },
     {
       "id": "chiffogne",
@@ -712,7 +724,8 @@
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi998/ILUMP31734"
         }
-      ]
+      ],
+      "highlight": true
     },
     {
       "id": "fin-vogt-goguel",
@@ -789,7 +802,8 @@
         6.80216,
         47.5056
       ],
-      "placeVerified": true
+      "placeVerified": true,
+      "highlight": true
     }
   ]
 }

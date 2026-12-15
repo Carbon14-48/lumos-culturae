@@ -19,9 +19,11 @@ npm run dev        # http://localhost:5173
 
 | Action | Mouse / keyboard | On the table (later) |
 |---|---|---|
-| Travel in time (1716 → today, year by year) | slider, or ← → to jump between maps and events | slide the block / hand along the edge |
-| Open an event | gold year pin, gold dot on the slider, or the red "▶" chip | token on the pin |
-| Browse photos in the viewer | ‹ › or Shift+← → | — |
+| Travel in time (1716 → today, year by year) | slider, mouse wheel over the timeline (1 year per notch), or ← → to jump between maps and events | slide the block / hand along the edge |
+| Jump to a historical period | click a coloured band under the slider | — |
+| Open an event | year pin on the map, dot on the slider (hover = preview), or the "▶" chip | token on the pin |
+| Guided tour (14 key moments, narrated) | "▶ Visite" button; ← → skip, Esc quits | — |
+| Browse photos in the viewer | slideshow plays by itself; ‹ › or Shift+← →, ⏸ to pause | — |
 | Magnifier | "Loupe" button or `L`, then move the mouse | move the magnifier object |
 | Epoch inside the magnifier | `E` | (choose a fixed one, or a 2nd marker) |
 | Place / postcards | click a red pin | put the token on the spot |
@@ -48,6 +50,16 @@ Test URLs: `?event=centenaire-cuvier-1911`, `?y=1926`, `?epoch=1&lens=640,330&le
 
 Copy an entry in `events.json`. For each photo give `src`, `caption`, `cote`, `credit` and the source `url`.
 Set `placeVerified: false` (dashed pin + warning) until someone confirms the location.
+
+## Design
+
+- Opening screen over the 18th-century map; skipped for links with parameters (`?event=…`).
+- Six historical periods in `src/eras.js` colour the whole interface and the timeline;
+  a title card appears when you cross into a new one.
+- The older the year, the more the map looks like aged paper (`#paper` overlay).
+- Fonts: Cormorant Garamond (titles) and Source Sans 3 (text), bundled with the site (no Google request).
+- Events marked `"highlight": true` in `events.json` make up the guided tour.
+- The camera tracker only connects on `localhost` or with `?table` in the URL.
 
 ## Maps (16 layers, all IGN Géoplateforme, checked to cover Montbéliard)
 
