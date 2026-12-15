@@ -72,6 +72,16 @@ The model (`public/mediapipe/gesture_recognizer.task`) is committed; the WASM ru
 from `node_modules` by `scripts/copy-mediapipe.mjs` on `npm run dev` / `npm run build`.
 Without a camera: `lumos.hands.feed('Open_Palm', 0.5, 0.5)` in the console simulates a gesture.
 
+## Voices (team recordings)
+
+1. Open **`/studio.html`** (on the Netlify site or `npm run dev`). It lists the 15 guided-tour stops
+   (tabs: all events, places) with the text to read. Record, listen, re-record; takes are kept in
+   the browser. Then **⬇ Tout télécharger**: files are named `<id>.webm` (or `.m4a` on Safari).
+2. Convert and add them: `scripts/add-voices.sh ~/Downloads/*.webm` → `public/audio/<id>.mp3`
+   (mono 64 kbit/s, volume normalised, silences trimmed). Commit and push.
+3. The site plays `/audio/<id>.mp3` for the tour and the 🔊 button, and falls back to the computer
+   voice when a recording is missing. The tour waits for the whole recording before moving on.
+
 ## Design
 
 - Opening screen over the 18th-century map; skipped for links with parameters (`?event=…`).

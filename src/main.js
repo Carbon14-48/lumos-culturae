@@ -521,7 +521,14 @@ function tourNarrate(delay) {
   };
   tour.timer = setTimeout(() => {
     if (token !== tour.token) return;
-    speak(e, next);
+    speak(e, next, {
+      // A real recording: wait for its whole length instead of the estimate.
+      onAudio: (sec) => {
+        if (token !== tour.token || !Number.isFinite(sec)) return;
+        clearTimeout(tour.timer);
+        tour.timer = setTimeout(next, (sec + 4) * 1000);
+      },
+    });
     tour.timer = setTimeout(next, (words / 2.3 + 4) * 1000);
   }, delay);
 }

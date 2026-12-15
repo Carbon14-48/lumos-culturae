@@ -132,22 +132,63 @@ window.addEventListener('keydown', (ev) => {
 });
 
 // ---------------------------------------------------------------- narration
+// The team's recordings live in public/audio/<id>.mp3 (made with /studio.html).
+// When there is none, the browser's French voice reads the text instead.
+let audio = null;
+
 export function stopSpeaking() {
   window.speechSynthesis?.cancel();
+  if (audio) {
+    audio.onended = audio.onerror = null;
+    audio.pause();
+    audio = null;
+  }
+  setSpeakButton(false);
 }
 
-// Reads an item aloud in French; onEnd fires when done (or on error).
-export function speak(item, onEnd) {
+/**
+ * Narrates an item. onEnd fires when it's done.
+ * opts.onAudio(seconds) fires when a real recording starts (with its length).
+ */
+export function speak(item, onEnd, opts = {}) {
+  stopSpeaking();
+  setSpeakButton(true);
+  const done = () => { setSpeakButton(false); onEnd?.(); };
+  const a = new Audio(`/audio/${item.id}.mp3`);
+  audio = a;
+  let fellBack = false;
+  const fallback = () => {
+    if (audio !== a || fellBack) return;
+    fellBack = true;
+    audio = null;
+    speakWithBrowserVoice(item, done);
+  };
+  a.onerror = fallback;
+  a.onended = () => { if (audio === a) { audio = null; done(); } };
+  a.onloadedmetadata = () => { if (audio === a) opts.onAudio?.(a.duration); };
+  a.play().catch(fallback);
+}
+
+function speakWithBrowserVoice(item, onEnd) {
   const synth = window.speechSynthesis;
-  if (!synth) return;
+  if (!synth) { onEnd(); return; }
   synth.cancel();
   const u = new SpeechSynthesisUtterance(`${item.title}. ${item.date ?? ''}. ${item.text ?? ''}`);
   u.lang = 'fr-FR';
   u.rate = 0.95;
   const fr = synth.getVoices().find((v) => v.lang?.startsWith('fr'));
   if (fr) u.voice = fr;
-  u.onend = u.onerror = () => onEnd?.();
+  u.onend = u.onerror = () => onEnd();
   synth.speak(u);
 }
 
-$('v-speak').addEventListener('click', () => { if (current) speak(current); });
+let speaking = false;
+function setSpeakButton(on) {
+  speaking = on;
+  $('v-speak').textContent = on ? '⏹ Arrêter' : '🔊 Écouter';
+}
+
+$('v-speak').addEventListener('click', () => {
+  if (speaking) stopSpeaking();
+  else if (current) speak(current);
+});

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Studio des voix — Lumos Culturae</title>
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <header>
+      <p class="kicker">Lumos Culturae · outil de l'équipe</p>
+      <h1>Studio des voix</h1>
+      <details open>
+        <summary>Comment enregistrer</summary>
+        <ol>
+          <li>Pièce calme, porte fermée. Téléphone ou ordinateur à 20–30 cm de la bouche.</li>
+          <li>Lisez le texte une fois à voix basse, puis appuyez sur <b>● Enregistrer</b>.</li>
+          <li>Parlez lentement, comme un guide de musée qui raconte une histoire. Souriez : ça s'entend.</li>
+          <li>Vous pouvez reformuler avec vos mots, mais gardez les faits du texte (dates, noms, chiffres).</li>
+          <li>Écoutez-vous. Pas satisfait ? Réenregistrez, la nouvelle prise remplace l'ancienne.</li>
+          <li>À la fin : <b>⬇ Tout télécharger</b>, et envoyez les fichiers. Ils restent aussi gardés dans ce navigateur.</li>
+        </ol>
+      </details>
+      <div id="mic">
+        <span id="mic-status">Micro : pas encore autorisé</span>
+        <span id="meter"><i></i></span>
+      </div>
+      <nav id="tabs">
+        <button data-tab="tour" class="on">Visite guidée</button>
+        <button data-tab="events">Tous les événements</button>
+        <button data-tab="places">Lieux</button>
+      </nav>
+      <div id="summary"></div>
+      <button id="download-all">⬇ Tout télécharger</button>
+    </header>
+    <main id="list"></main>
+    <script type="module" src="/src/studio.js"></script>
+  </body>
+</html>
