@@ -35,8 +35,7 @@ button:focus-visible { outline: 2px solid var(--era); outline-offset: 2px; }
 /* ---------- aged paper: edges darken and grain appears as we go back in time */
 #paper {
   position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  opacity: var(--age, 0);
-  mix-blend-mode: multiply;
+  opacity: var(--age, 0);   /* plain alpha: blend modes over a WebGL map cost a full repaint each frame */
   background:
     radial-gradient(ellipse at center, transparent 50%, rgb(120 78 30 / 0.55) 100%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.18 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -71,7 +70,6 @@ button:focus-visible { outline: 2px solid var(--era); outline-offset: 2px; }
 .intro-actions button {
   font-size: 17px; padding: 12px 26px; border-radius: 999px;
   background: rgb(251 246 234 / 0.12); color: var(--cream); border: 1px solid rgb(251 246 234 / 0.5);
-  backdrop-filter: blur(4px);
 }
 .intro-actions button:hover { background: rgb(251 246 234 / 0.25); }
 .intro-actions button.primary { background: var(--cream); color: var(--ink); border-color: var(--cream); }
@@ -86,7 +84,7 @@ button:focus-visible { outline: 2px solid var(--era); outline-offset: 2px; }
   translate: -50% -10px; opacity: 0;
   min-width: 300px; max-width: min(560px, calc(100% - 32px));
   text-align: center; padding: 14px 28px 16px;
-  background: rgb(27 22 18 / 0.78); backdrop-filter: blur(6px);
+  background: rgb(27 22 18 / 0.78);
   border-radius: 14px; border-bottom: 4px solid var(--era);
   color: var(--cream); box-shadow: var(--shadow);
   transition: opacity 0.6s ease, translate 0.6s ease;
@@ -151,7 +149,7 @@ body:has(#viewer:not([hidden])) #era-card {
   border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   box-shadow: 0 0 0 0 var(--era);
-  animation: pulse 2.4s ease-out infinite;
+  animation: pulse 2.4s ease-out 3;
 }
 #event-chip:hover { filter: brightness(1.12); background: var(--era); }
 @keyframes pulse {
@@ -236,7 +234,7 @@ body:has(#viewer:not([hidden])) #era-card {
 }
 #tools button {
   border: 0; border-radius: 999px; padding: 7px 14px; font-size: 14px;
-  background: rgb(251 246 234 / 0.9); backdrop-filter: blur(6px);
+  background: rgb(251 246 234 / 0.9);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.2);
 }
 #tools button.on { background: var(--ink); color: var(--cream); }
@@ -244,7 +242,7 @@ body:has(#viewer:not([hidden])) #era-card {
 #brand {
   display: flex; flex-direction: column; line-height: 1.05; margin-right: 6px;
   padding: 6px 16px 6px 14px; border-radius: 12px;
-  background: rgb(27 22 18 / 0.78); backdrop-filter: blur(6px); color: var(--cream);
+  background: rgb(27 22 18 / 0.78); color: var(--cream);
   border-left: 4px solid var(--era);
 }
 #brand strong { font-family: var(--display); font-size: 20px; }
@@ -255,7 +253,7 @@ body:has(#viewer:not([hidden])) #era-card {
 /* ---------- hand control */
 #hands {
   position: absolute; left: 16px; bottom: 22px; z-index: 1000; width: 230px;
-  background: rgb(27 22 18 / 0.88); backdrop-filter: blur(6px); color: var(--cream);
+  background: rgb(27 22 18 / 0.88); color: var(--cream);
   border-radius: 14px; box-shadow: var(--shadow); overflow: hidden;
   border-top: 4px solid var(--era);
 }
@@ -397,7 +395,24 @@ body:has(#viewer:not([hidden])) #era-card {
   position: absolute; left: 10px; bottom: 10px; font-size: 12px; color: var(--paper);
   background: rgb(0 0 0 / 0.55); padding: 2px 9px; border-radius: 10px;
 }
-#v-count:empty { display: none; }
+#v-count:empty, #v-year:empty, #v-desc:empty { display: none; }
+#v-year {
+  position: absolute; left: 10px; top: 10px; z-index: 1;
+  padding: 2px 12px; border-radius: 999px; background: var(--ev, var(--accent)); color: var(--cream);
+  font-family: var(--display); font-weight: 700; font-size: 20px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+}
+#v-strip {
+  display: flex; gap: 4px; padding: 6px 10px; overflow-x: auto; background: #241b14;
+  scrollbar-width: thin;
+}
+#v-strip[hidden] { display: none; }
+#v-strip button {
+  flex: none; padding: 2px 9px; border: 1px solid #5a4a3a; border-radius: 999px;
+  background: transparent; color: #d9c7a6; font-size: 12px; font-variant-numeric: tabular-nums;
+}
+#v-strip button:hover { background: #3a2c1e; }
+#v-strip button.on { background: var(--ev, var(--accent)); border-color: transparent; color: var(--cream); }
+#v-desc { color: #cfc2ab; font-size: 12.5px; }
 figcaption {
   display: flex; flex-direction: column; gap: 2px;
   padding: 8px 14px; background: #2b2118; color: #e8dcc6; font-size: 13px;

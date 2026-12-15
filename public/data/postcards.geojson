@@ -1,38 +1,6 @@
 {
   "type": "FeatureCollection",
-  "_comment": "Lieux et cartes postales, visibles à toutes les époques. placeVerified=false : position approximative.",
   "features": [
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          6.79539,
-          47.50944
-        ]
-      },
-      "properties": {
-        "id": "halles",
-        "title": "Les Halles, place Denfert-Rochereau",
-        "date": "Cartes postales anciennes (date à préciser)",
-        "placeVerified": true,
-        "text": "« Le Bâtiment des Halles, construit de 1536 à 1624 », d'après la légende imprimée sur la carte postale. (Texte à compléter.)",
-        "images": [
-          {
-            "src": "/archives/racines-83734.jpg",
-            "caption": "Doubs — 6 — Montbéliard, Place Denfert. Le Bâtiment des Halles, construit de 1536 à 1624",
-            "credit": "Racines Comtoises",
-            "url": "https://racinescomtoises.net/picture?/83734/category/519-cartes_postales_anciennes_de_montbeliard_25"
-          },
-          {
-            "src": "/archives/racines-43352.jpg",
-            "caption": "34719 — Montbéliard, Doubs. Place Denfert-Rochereau",
-            "credit": "Racines Comtoises",
-            "url": "https://racinescomtoises.net/picture?/43352/category/519-cartes_postales_anciennes_de_montbeliard_25"
-          }
-        ]
-      }
-    },
     {
       "type": "Feature",
       "geometry": {
@@ -45,17 +13,128 @@
       "properties": {
         "id": "chateau",
         "title": "Le château des ducs de Wurtemberg",
-        "date": "",
-        "cote": "",
-        "text": "Emblème de la ville, le château a été la résidence des comtes. Délaissé au XVIIIe siècle, reconstruit, il devient bien national après la Révolution : dépôt de mendicité, puis occupé par l'armée jusqu'à la Première Guerre mondiale, il accueille l'école des douanes de 1938 à 1967. Il est classé Monument historique et abrite aujourd'hui un musée.",
-        "images": [],
-        "placeVerified": true,
+        "text": "Perché sur son rocher, le château domine la ville. Jusqu'en 1793, Montbéliard appartient aux ducs de Wurtemberg : c'est ici que vivait la cour. Au début du XXe siècle, il sert de caserne au 21e bataillon de chasseurs à pied.",
+        "images": [
+          {
+            "src": "/archives/20Fi600.jpg",
+            "caption": "Château , Côté de la Porte St-Pierre",
+            "desc": "Château , Côté de la Porte St-Pierre (rue de Belfort).",
+            "year": 1902,
+            "approx": true,
+            "cote": "20Fi600",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi600/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi598.jpg",
+            "caption": "Le Château",
+            "desc": "Le Château, photo prise depuis les Grands Jardins, avenue Aristide Briand, en premier le toit des wagons.",
+            "year": 1905,
+            "approx": true,
+            "cote": "20Fi598",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi598/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi545.jpg",
+            "caption": "Vue artistique",
+            "desc": "Vue artistique, le Château, l'Allan. Carte postale colorisée.",
+            "year": 1906,
+            "approx": true,
+            "cote": "20Fi545",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi545/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi590.jpg",
+            "caption": "L'Allan vue générale",
+            "desc": "L'Allan vue générale, Château, photo prise depuis la passerelle du chemin de fer. Carte postale colorisée.",
+            "year": 1907,
+            "approx": true,
+            "cote": "20Fi590",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi590/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi607.jpg",
+            "caption": "Le Château vu des Fossés",
+            "desc": "Le Château vu des Fossés (avenue Wilson), le bureau d'octroi en premier plan.",
+            "year": 1908,
+            "approx": true,
+            "cote": "20Fi607",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi607/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi610.jpg",
+            "caption": "Le Château et le casernement du 21e chasseurs",
+            "desc": "Le Châteauet le casernement du 21e chasseurs à pied vue prise du Mont Christ.",
+            "year": 1908,
+            "approx": false,
+            "cote": "20Fi610",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi610/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi694.jpg",
+            "caption": "L'Allaine (Allan) et le Château",
+            "desc": "L'Allaine (l'Allan) et le Château (vue lointaine sur la tour Frédéric et le Châtel-derrière) - Vue sur le parc urbain du Prés-la-Rose (actuellement).",
+            "year": 1910,
+            "approx": false,
+            "cote": "20Fi694",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi694/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi595.jpg",
+            "caption": "Le Château",
+            "desc": "Le Château de face, photo prise depuis les Grands Jardins.",
+            "year": 1911,
+            "approx": true,
+            "cote": "20Fi595",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi595/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi602.jpg",
+            "caption": "Le Château",
+            "desc": "Le Château, rue Mouhot.",
+            "year": 1923,
+            "approx": true,
+            "cote": "20Fi602",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi602/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi608.jpg",
+            "caption": "Le Château",
+            "desc": "Le Château vue prise depuis l'avenue du Président Wilson.",
+            "year": 1923,
+            "approx": true,
+            "cote": "20Fi608",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi608/ILUMP31734"
+          },
+          {
+            "src": "/photos/now-chateau.jpg",
+            "caption": "Le château des ducs de Wurtemberg aujourd'hui",
+            "desc": "Le château abrite aujourd'hui le musée du château des ducs de Wurtemberg.",
+            "year": 2026,
+            "credit": "Chabe01, CC BY-SA 4.0, Wikimedia Commons",
+            "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Ducs_Wurtemberg_-_Montb%C3%A9liard_(FR25)_-_2026-09-12_-_9.jpg"
+          }
+        ],
         "sources": [
           {
             "label": "Nos petites histoires n°16 (Archives municipales)",
             "url": "https://www.montbeliard.fr/content/uploads/2024/11/16_web.pdf"
+          },
+          {
+            "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+            "url": "https://archives.montbeliard.com"
           }
-        ]
+        ],
+        "placeVerified": true
       }
     },
     {
@@ -68,19 +147,746 @@
         ]
       },
       "properties": {
-        "id": "temple-saint-martin",
-        "title": "Le temple Saint-Martin",
-        "date": "",
-        "cote": "",
-        "text": "Construit entre 1601 et 1607 par l'architecte wurtembergeois Heinrich Schickhardt, c'est le plus ancien temple luthérien conservé en France.",
-        "images": [],
-        "placeVerified": true,
+        "id": "saint-martin",
+        "title": "Place Saint-Martin et le temple",
+        "text": "Le cœur de la ville : le temple Saint-Martin, construit au début du XVIIe siècle par l'architecte Heinrich Schickhardt, l'un des plus anciens temples protestants de France, l'hôtel de ville et la statue de Georges Cuvier, savant né à Montbéliard en 1769.",
+        "images": [
+          {
+            "src": "/archives/20Fi504.jpg",
+            "caption": "Place Saint-Martin et statue Cuvier",
+            "desc": "Place Saint-Martin et statue Cuvier, rue de l'Hôtel de ville, l'Hôtel de ville, le Château.",
+            "year": 1901,
+            "approx": false,
+            "cote": "20Fi504",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi504/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi495.jpg",
+            "caption": "La Place St-Martin",
+            "desc": "La Place St-Martin, le temple, rue de l'Hôtel de ville, la statue cuvier et la maison Tuefferd. Carte postale animée.",
+            "year": 1911,
+            "approx": false,
+            "cote": "20Fi495",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi495/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi556.jpg",
+            "caption": "La Caisse d'Epargne",
+            "desc": "La Caisse d'Epargne (actuellement état civil), rue de l'Hôtel de ville, place Saint-Martin.",
+            "year": 1918,
+            "approx": true,
+            "cote": "20Fi556",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi556/ILUMP31734"
+          },
+          {
+            "src": "/photos/now-saint-martin.jpg",
+            "caption": "Le portail du temple Saint-Martin aujourd'hui",
+            "desc": "Portail du temple Saint-Martin, place Saint-Martin.",
+            "year": 2026,
+            "credit": "Chabe01, CC BY-SA 4.0, Wikimedia Commons",
+            "url": "https://commons.wikimedia.org/wiki/File:Temple_Saint_Martin_-_Montb%C3%A9liard_(FR25)_-_2026-09-12_-_4.jpg"
+          }
+        ],
         "sources": [
           {
             "label": "Wikipedia, Montbéliard",
             "url": "https://en.wikipedia.org/wiki/Montb%C3%A9liard"
+          },
+          {
+            "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+            "url": "https://archives.montbeliard.com"
           }
+        ],
+        "placeVerified": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.79539,
+          47.50944
         ]
+      },
+      "properties": {
+        "id": "halles",
+        "title": "Les Halles et la place Denfert",
+        "text": "Le bâtiment des Halles, construit entre 1536 et 1624, abritait le marché et les réserves de grain. Sur la place voisine se dresse la statue du colonel Denfert-Rochereau, défenseur de Belfort en 1870-1871.",
+        "images": [
+          {
+            "src": "/archives/20Fi574.jpg",
+            "caption": "Le bâtiment des Halles construit de 1536 à 1624",
+            "desc": "Le bâtiment des Halles construit de 1536 à 1624, place Denfert, place Dorian.",
+            "year": 1907,
+            "approx": true,
+            "cote": "20Fi574",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi574/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi566.jpg",
+            "caption": "La statue Denfert-Rochereau",
+            "desc": "La statue Denfert-Rochereau, place Denfert.",
+            "year": 1907,
+            "approx": true,
+            "cote": "20Fi566",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi566/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi570.jpg",
+            "caption": "La statue du Colonel Denfert-Rochereau",
+            "desc": "La statue Denfert-Rochereau, place Denfert.",
+            "year": 1910,
+            "approx": false,
+            "cote": "20Fi570",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi570/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi482.jpg",
+            "caption": "Rue des Halles",
+            "desc": "Rue des Halles, 6 enfants qui posent pour la photo.",
+            "year": 1916,
+            "approx": true,
+            "cote": "20Fi482",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi482/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi518.jpg",
+            "caption": "Rue Viette",
+            "desc": "Rue Viette photo prise depuis  la rue de la sous-préfecture,  les Halles, carte postale animée.",
+            "year": 1917,
+            "approx": true,
+            "cote": "20Fi518",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi518/ILUMP31734"
+          },
+          {
+            "src": "/archives/racines-83734.jpg",
+            "caption": "Doubs — 6 — Montbéliard, Place Denfert. Le Bâtiment des Halles, construit de 1536 à 1624",
+            "credit": "Racines Comtoises",
+            "url": "https://racinescomtoises.net/picture?/83734/category/519-cartes_postales_anciennes_de_montbeliard_25",
+            "year": null
+          },
+          {
+            "src": "/archives/racines-43352.jpg",
+            "caption": "34719 — Montbéliard, Doubs. Place Denfert-Rochereau",
+            "credit": "Racines Comtoises",
+            "url": "https://racinescomtoises.net/picture?/43352/category/519-cartes_postales_anciennes_de_montbeliard_25",
+            "year": null
+          },
+          {
+            "src": "/photos/now-halles.jpg",
+            "caption": "Les Halles aujourd'hui",
+            "desc": "Le bâtiment des Halles, place Denfert-Rochereau.",
+            "year": 2026,
+            "credit": "Chabe01, CC BY-SA 4.0, Wikimedia Commons",
+            "url": "https://commons.wikimedia.org/wiki/File:Halles_-_Montb%C3%A9liard_(FR25)_-_2026-09-12_-_1.jpg"
+          }
+        ],
+        "sources": [
+          {
+            "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+            "url": "https://archives.montbeliard.com"
+          },
+          {
+            "label": "Racines Comtoises",
+            "url": "https://www.racinescomtoises.net"
+          }
+        ],
+        "placeVerified": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.80145,
+          47.5106
+        ]
+      },
+      "properties": {
+        "id": "gare",
+        "title": "La gare et la place de la gare",
+        "text": "L'arrivée du chemin de fer au XIXe siècle ouvre la ville sur le pays industriel. La place de la gare, aujourd'hui place du Général-de-Gaulle, s'anime de cafés, d'hôtels et bientôt d'autobus.",
+        "images": [
+          {
+            "src": "/archives/20Fi584.jpg",
+            "caption": "La rue Cuvier",
+            "desc": "La rue Cuvier, la gare, la rue de l'Hôtel de ville, travaux dans la rue, carte postale animée.",
+            "year": 1904,
+            "approx": true,
+            "cote": "20Fi584",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi584/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi576.jpg",
+            "caption": "La place de la Gare",
+            "desc": "La place de la Gare (actuelle place du Général De Gaulle), avenue des Alliés, rue Cuvier, le Château, café de la gare, café le Mulhouse, charrette tirée par un cheval. Photo prise depuis la gare.",
+            "year": 1906,
+            "approx": true,
+            "cote": "20Fi576",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi576/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi470.jpg",
+            "caption": "La gare de Montbéliard",
+            "desc": "La gare, place de la gare (actuelle place du Général de Gaulle), avenue des Alliés, café de la gare, le café de Mulhouse, le bureau de l'octroi, des calèches garée, carte postale animée.",
+            "year": 1909,
+            "approx": true,
+            "cote": "20Fi470",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi470/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi671.jpg",
+            "caption": "Intérieur de la gare",
+            "desc": "Intérieur de la gare pris des Grands Jardins - La gare - Les quais.",
+            "year": 1909,
+            "approx": false,
+            "cote": "20Fi671",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi671/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi667.jpg",
+            "caption": "Vue générale (la gare)",
+            "desc": "Vue générale de la gare - Les quais - Les voies - Une locomotive à vapeur - Photo prise depuis les Grands Jardins.",
+            "year": 1913,
+            "approx": false,
+            "cote": "20Fi667",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi667/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi475.jpg",
+            "caption": "La Gare",
+            "desc": "La Gare, la place de la gare (place du Général De Gaulle),  autobus en stationnement, un vendeur ambulant et la maison du syndicat d'initiative du pays de Montbéliard.",
+            "year": 1927,
+            "approx": true,
+            "cote": "20Fi475",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi475/ILUMP31734"
+          },
+          {
+            "src": "/photos/now-gare.jpg",
+            "caption": "La gare aujourd'hui",
+            "desc": "Le bâtiment voyageurs de la gare de Montbéliard.",
+            "year": 2026,
+            "credit": "Chabe01, CC BY-SA 4.0, Wikimedia Commons",
+            "url": "https://commons.wikimedia.org/wiki/File:Gare_Montb%C3%A9liard_-_Montb%C3%A9liard_(FR25)_-_2026-09-12_-_3.jpg"
+          }
+        ],
+        "sources": [
+          {
+            "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+            "url": "https://archives.montbeliard.com"
+          }
+        ],
+        "placeVerified": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.79976,
+          47.50998
+        ]
+      },
+      "properties": {
+        "id": "cuvier",
+        "title": "Rue Cuvier et place Velotte",
+        "text": "La rue Cuvier relie la gare au centre ancien. Ses commerces, ses cafés et la place Velotte, actuelle place Albert-Thomas, font de cette rue la vitrine de la ville à la Belle Époque.",
+        "images": [
+          {
+            "src": "/archives/20Fi512.jpg",
+            "caption": "Place Velotte",
+            "desc": "Place Velotte (actuelle place Albert Thomas), rue Cuvier, la gare, maison des cycles Peugeot, restaurant Parrot, une écurie et remise, le haut du Château, calèches, cartes postale animée.",
+            "year": 1904,
+            "approx": false,
+            "cote": "20Fi512",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi512/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi578.jpg",
+            "caption": "Rue Cuvier",
+            "desc": "Rue Cuvier, place de la gare (actuelle place du Général de Gaulle), le café le Mulhouse, le bureau d'octroi. Carte postale animée, un homme tenant une charrette.",
+            "year": 1907,
+            "approx": true,
+            "cote": "20Fi578",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi578/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi582.jpg",
+            "caption": "La rue Cuvier",
+            "desc": "La rue Cuvier, la gare, les commerces, carte postale animée.",
+            "year": 1909,
+            "approx": true,
+            "cote": "20Fi582",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi582/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi583.jpg",
+            "caption": "La rue Cuvier",
+            "desc": "La rue Cuvier, la rue des Etaux, rue du Docteur Beurnier, fontaine, carte postale animée.",
+            "year": 1910,
+            "approx": true,
+            "cote": "20Fi583",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi583/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi515.jpg",
+            "caption": "Place Velotte",
+            "desc": "Place Velotte (Place Albert Thomas) vue sur les cycles Vurpillot (actuelle banque BNP), rue Cuvier, rue Velotte, carte postale animée, voitures et vélos.",
+            "year": 1913,
+            "approx": true,
+            "cote": "20Fi515",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi515/ILUMP31734"
+          },
+          {
+            "src": "/photos/now-cuvier.jpg",
+            "caption": "La rue Cuvier aujourd'hui",
+            "desc": "La rue Georges-Cuvier, piétonne, avec ses terrasses.",
+            "year": 2025,
+            "credit": "Андрей Романенко, CC BY-SA 4.0, Wikimedia Commons",
+            "url": "https://commons.wikimedia.org/wiki/File:Rue_Georges_Cuvier,_Montb%C3%A9liard.jpg"
+          }
+        ],
+        "sources": [
+          {
+            "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+            "url": "https://archives.montbeliard.com"
+          }
+        ],
+        "placeVerified": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.7967,
+          47.5096
+        ]
+      },
+      "properties": {
+        "id": "fevres",
+        "title": "Rue des Fèbvres et rue des Granges",
+        "text": "Rues commerçantes du centre : la rue des Fèbvres et la rue des Granges, devenue rue Georges-Clemenceau. Les cartes postales animées y montrent passants, attelages et devantures.",
+        "images": [
+          {
+            "src": "/archives/20Fi455.jpg",
+            "caption": "Rue des Fèbvres",
+            "desc": "Rue des Fèbvres, rue des Etaux, rue du Docteur Beurnier, photo prise depuis la rue Cuvier,",
+            "year": 1905,
+            "approx": true,
+            "cote": "20Fi455",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi455/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi454.jpg",
+            "caption": "Rue des Fèbvres",
+            "desc": "Rue des Fèbvres, Avenue des Alliés, photo prise depuis la place de la gare sur la rue Cuvier. Le café de Mulhouse, l'octroi (actuel immeuble du lion Peugeot).",
+            "year": 1906,
+            "approx": true,
+            "cote": "20Fi454",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi454/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi452.jpg",
+            "caption": "Rue des Fèbvres",
+            "desc": "Rue des Fèbvres, vue prise d'une fenêtre sur la rue.",
+            "year": 1908,
+            "approx": true,
+            "cote": "20Fi452",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi452/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi478.jpg",
+            "caption": "Rue des Granges",
+            "desc": "Rue des Granges (rue Clemenceau), les commerces, carte postale animée.",
+            "year": 1912,
+            "approx": true,
+            "cote": "20Fi478",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi478/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi480.jpg",
+            "caption": "La rue des Granges",
+            "desc": "La rue des Granges (rue Clémenceau), rue du Général Leclerc, restaurant moderne au fond (actuel café Barfly), carte postale animée.",
+            "year": 1918,
+            "approx": true,
+            "cote": "20Fi480",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi480/ILUMP31734"
+          },
+          {
+            "src": "/photos/now-fevres.jpg",
+            "caption": "La rue Clemenceau aujourd'hui",
+            "desc": "Façades de la rue Georges-Clemenceau, l'ancienne rue des Granges.",
+            "year": 2025,
+            "credit": "Андрей Романенко, CC BY-SA 4.0, Wikimedia Commons",
+            "url": "https://commons.wikimedia.org/wiki/File:7-9_Rue_Georges_Clemenceau,_Montb%C3%A9liard.jpg"
+          }
+        ],
+        "sources": [
+          {
+            "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+            "url": "https://archives.montbeliard.com"
+          }
+        ],
+        "placeVerified": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.79862,
+          47.50728
+        ]
+      },
+      "properties": {
+        "id": "fosses",
+        "title": "La promenade des Fossés",
+        "text": "Sur l'emplacement des anciens fossés de la ville, une promenade plantée d'arbres longe un petit canal. Elle est devenue l'avenue du Président-Wilson.",
+        "images": [
+          {
+            "src": "/archives/20Fi464.jpg",
+            "caption": "Promenade des Fossés",
+            "desc": "Promenade des Fossés (actuelle avenue Wilson), le petit canal, un homme est assis sur un muret.",
+            "year": 1899,
+            "approx": true,
+            "cote": "20Fi464",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi464/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi465.jpg",
+            "caption": "Promenade des Fossés",
+            "desc": "Promenade des Fossés (actuelle avenue Wilson), le fossé, un homme y promène son chien.",
+            "year": 1905,
+            "approx": true,
+            "cote": "20Fi465",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi465/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi462.jpg",
+            "caption": "Promenade des Fossés",
+            "desc": "Promenade des Fossés (actuelle avenue Wilson), école des fossés, des personnes sur une calèche tirée par un cheval",
+            "year": 1910,
+            "approx": true,
+            "cote": "20Fi462",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi462/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi466.jpg",
+            "caption": "Promenade des Fossés",
+            "desc": "Promenade des Fossés (actuelle avenue Wilson), le fossé.",
+            "year": 1917,
+            "approx": true,
+            "cote": "20Fi466",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi466/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi616.jpg",
+            "caption": "Foyer du soldat avenue Wilson",
+            "year": 1919,
+            "approx": true,
+            "cote": "20Fi616",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi616/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi519.jpg",
+            "caption": "Avenue Président Wilson",
+            "desc": "Avenue Président Wilson, vue sur l'avenue et la promenade des fossés.",
+            "year": 1925,
+            "approx": true,
+            "cote": "20Fi519",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi519/ILUMP31734"
+          }
+        ],
+        "sources": [
+          {
+            "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+            "url": "https://archives.montbeliard.com"
+          }
+        ],
+        "placeVerified": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.79341,
+          47.50934
+        ]
+      },
+      "properties": {
+        "id": "enclos",
+        "title": "Place de l'Enclos et le kiosque",
+        "text": "La place de l'Enclos, rebaptisée place Francisco-Ferrer, avec son kiosque à musique, la fontaine Ninon-Lenclos, la poste et, tout près, la Lizaine.",
+        "images": [
+          {
+            "src": "/archives/20Fi503.jpg",
+            "caption": "Rue de St-Hippolyte et Place de l'Enclos",
+            "desc": "Rue de St-Hippolyte et Place de l'Enclos.",
+            "year": 1904,
+            "approx": true,
+            "cote": "20Fi503",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi503/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi491.jpg",
+            "caption": "Place de l'Enclos et Kiosque de la musique",
+            "desc": "Place de l'Enclos (actuelle place Ferrer), le Kiosque de la musique, le café \"Gret\".",
+            "year": 1907,
+            "approx": true,
+            "cote": "20Fi491",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi491/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi553.jpg",
+            "caption": "La Luzine, la Citadelle et la Place de l'Enclos",
+            "desc": "La Luzine, la Citadelle et la Place de l'Enclos et \" l'Hôtel du lion rouge\", les Miches, la Citadelle.",
+            "year": 1907,
+            "approx": true,
+            "cote": "20Fi553",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi553/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi490.jpg",
+            "caption": "Le Kiosque et la poste",
+            "desc": "Le Kiosque et la poste, la place ferrer, la poste, carte postale animée.",
+            "year": 1910,
+            "approx": true,
+            "cote": "20Fi490",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi490/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi468.jpg",
+            "caption": "Place Francisco Ferrer - Kiosque et Fontaine de Ninon-Lenclos",
+            "desc": "Place Francisco Ferrer - Kiosque et Fontaine de Ninon-Lenclos, 4 enfants posent devant le kiosque.",
+            "year": 1921,
+            "approx": true,
+            "cote": "20Fi468",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi468/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi469.jpg",
+            "caption": "Place Francisco Ferrer",
+            "desc": "Place Francisco Ferrer, le kiosque, la fontaine Ninon-Lenclos, carte postale animée.",
+            "year": 1935,
+            "approx": true,
+            "cote": "20Fi469",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi469/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi687.jpg",
+            "caption": "Vue sur la Lizaine - La poste",
+            "desc": "Vue sur la Lizaine - La poste - Hôtel du Lion Rouge - Avenue du Maréchal de Lattre de Tassigny - Place Francisco Ferrer - Les Miches - La Citadelle.",
+            "year": 1935,
+            "approx": false,
+            "cote": "20Fi687",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi687/ILUMP31734"
+          },
+          {
+            "src": "/photos/now-enclos.jpg",
+            "caption": "L'ancien hôtel du Lion Rouge aujourd'hui",
+            "desc": "L'ancien hôtel du Lion Rouge, près de la place Ferrer, déjà visible sur la carte postale de 1935.",
+            "year": 2026,
+            "credit": "Chabe01, CC BY-SA 4.0, Wikimedia Commons",
+            "url": "https://commons.wikimedia.org/wiki/File:H%C3%B4tel_Lion_Rouge_-_Montb%C3%A9liard_(FR25)_-_2026-09-12_-_2.jpg"
+          }
+        ],
+        "sources": [
+          {
+            "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+            "url": "https://archives.montbeliard.com"
+          }
+        ],
+        "placeVerified": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.79617,
+          47.5088
+        ]
+      },
+      "properties": {
+        "id": "luzine",
+        "title": "Les vieilles maisons sur la Luzine",
+        "text": "Les maisons à pans de bois plongent directement dans l'eau de la Luzine (la Lizaine) et de la dérivation des Voûtes, l'actuelle rue de la Schliffe : un Montbéliard de lavoirs et de moulins.",
+        "images": [
+          {
+            "src": "/archives/20Fi533.jpg",
+            "caption": "Vieilles maisons sur la Luzine",
+            "desc": "Vieilles maisons sur la Luzine.",
+            "year": 1900,
+            "approx": true,
+            "cote": "20Fi533",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi533/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi532.jpg",
+            "caption": "Vieilles maisons sur la Luzine",
+            "desc": "Vieilles maisons sur la Luzine. Vue sur la lizaine, un enfant pêche dans la rivière et une fillette le regarde.",
+            "year": 1902,
+            "approx": false,
+            "cote": "20Fi532",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi532/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi506.jpg",
+            "caption": "Passage des Voûtes sur la dérivation de la savoureuse.",
+            "desc": "Passage des Voûtes sur la dérivation de la savoureuse, actuellement rue de la Schliffe.",
+            "year": 1905,
+            "approx": true,
+            "cote": "20Fi506",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi506/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi585.jpg",
+            "caption": "Derrière les voûtes",
+            "desc": "Derrière les voûtes, rue de la Schliffe actuelle, la Schliffe.",
+            "year": 1906,
+            "approx": true,
+            "cote": "20Fi585",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi585/ILUMP31734"
+          },
+          {
+            "src": "/photos/now-luzine.jpg",
+            "caption": "La rue de la Schliffe aujourd'hui",
+            "desc": "Angle de la rue de la Schliffe et de la rue du Pont-du-Moulin, là où coulait la dérivation des Voûtes.",
+            "year": 2025,
+            "credit": "Андрей Романенко, CC BY-SA 4.0, Wikimedia Commons",
+            "url": "https://commons.wikimedia.org/wiki/File:Corner_of_Rue_de_la_Schliffe_and_Rue_du_Pont_du_Moulin,_Montb%C3%A9liard.jpg"
+          }
+        ],
+        "sources": [
+          {
+            "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+            "url": "https://archives.montbeliard.com"
+          }
+        ],
+        "placeVerified": false,
+        "placeNote": "Position indicative : les maisons s'étendaient le long de la rivière."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.79178,
+          47.50979
+        ]
+      },
+      "properties": {
+        "id": "maimboeuf",
+        "title": "L'église Saint-Maimbœuf et le Grand Pont",
+        "text": "De l'autre côté de l'Allan, l'église catholique Saint-Maimbœuf, élevée dans la seconde moitié du XIXe siècle, domine le Grand Pont et le champ de foire. Un repère catholique dans une ville longtemps luthérienne.",
+        "images": [
+          {
+            "src": "/archives/20Fi560.jpg",
+            "caption": "L'Eglise catholique",
+            "desc": "L'Eglise catholique, pont Bermont, l'Allan, rue Lalance. Carte postale colorisée.",
+            "year": 1902,
+            "approx": true,
+            "cote": "20Fi560",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi560/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi594.jpg",
+            "caption": "L'Allan au grand pont et l'église catholique.",
+            "desc": "L'Allan au grand pont (Armand Peugeot), l'église catholique Saint-Maimboeuf, rue Charles Lalance, l'Allan, photo prise depuis la rue Pierre Toussain.",
+            "year": 1905,
+            "approx": true,
+            "cote": "20Fi594",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi594/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi588.jpg",
+            "caption": "Le champ de foire et le grand pont",
+            "desc": "Le champ de foire et le grand pont (pont Armand Bermont), l'Allan, l'église Saint-Maimboeuf, les maison du faubourg de Besançon, les Miches, la Citadelle, rue Charles Lalance. Carte postale animée.",
+            "year": 1907,
+            "approx": true,
+            "cote": "20Fi588",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi588/ILUMP31734"
+          },
+          {
+            "src": "/archives/20Fi591.jpg",
+            "caption": "Vue prise de la passerelle sur l'Allan",
+            "desc": "Vue prise de la passerelle sur l'Allan (chemin de la passerelle), l'Allan, le Château, la voie ferrée, deux personnes sur la passerelle.",
+            "year": 1907,
+            "approx": true,
+            "cote": "20Fi591",
+            "credit": "Archives municipales de Montbéliard",
+            "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi591/ILUMP31734"
+          },
+          {
+            "src": "/photos/now-maimboeuf.jpg",
+            "caption": "L'église Saint-Maimbœuf aujourd'hui",
+            "desc": "L'église Saint-Maimbœuf.",
+            "year": 2023,
+            "credit": "A.BourgeoisP, CC BY-SA 4.0, Wikimedia Commons",
+            "url": "https://commons.wikimedia.org/wiki/File:2023-06_-_%C3%89glise_Saint-Maimb%C5%93uf_de_Montb%C3%A9liard_-_21.jpg"
+          }
+        ],
+        "sources": [
+          {
+            "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+            "url": "https://archives.montbeliard.com"
+          }
+        ],
+        "placeVerified": true
       }
     }
   ]

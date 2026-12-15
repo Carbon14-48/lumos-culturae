@@ -102,7 +102,9 @@ export const TERRAIN_SOURCE = {
   tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
   encoding: 'terrarium',
   tileSize: 256,
-  maxzoom: 15,
+  // Montbéliard's relief is gentle: zoom-13 elevation is plenty and needs
+  // 16× fewer tiles than zoom 15.
+  maxzoom: 13,
 };
 export const TERRAIN_EXAGGERATION = 1.6;
 

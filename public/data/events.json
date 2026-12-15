@@ -431,90 +431,282 @@
       "place": null
     },
     {
-      "id": "centenaire-cuvier-1911",
-      "year": 1911,
-      "date": "1911",
-      "title": "Centenaire du collège Cuvier",
+      "id": "chasseurs-1907",
+      "year": 1907,
+      "date": "1907 → 1913",
+      "title": "Le 21e bataillon de chasseurs à pied",
+      "text": "Avant la Grande Guerre, le château abrite la garnison du 21e bataillon de chasseurs à pied. Défilés en ville, tableaux vivants et retours au château rythment la vie des Montbéliardais.",
+      "sources": [
+        {
+          "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+          "url": "https://archives.montbeliard.com"
+        }
+      ],
       "place": [
-        6.80418,
-        47.51521
+        6.802,
+        47.50905
       ],
       "placeVerified": false,
-      "placeNote": "Placé au lycée Georges-Cuvier actuel : lieu des photos à confirmer.",
-      "text": "En 1911, Montbéliard célèbre le centenaire du collège Cuvier. Les photographies montrent des chars, dont le Mammouth et le char des Tonneliers, des enfants en costumes et des voitures décorées présentées sur un pont à bascule. (Texte à compléter avec les sources.)",
+      "placeNote": "Position indicative, d'après les cartes postales.",
       "images": [
         {
+          "src": "/archives/20Fi599.jpg",
+          "caption": "Souvenir du 21e Bataillon de chasseurs",
+          "desc": "Souvenir du 21e Bataillon de chasseurs, le Château, un chasseur, carte postale colorisée.",
+          "year": 1910,
+          "approx": true,
+          "cote": "20Fi599",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi599/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi626.jpg",
+          "caption": "21 ème bataillon de chasseurs - Retour au Château",
+          "desc": "21 ème bataillon de chasseurs - Retour au Château - Rue du Château.",
+          "year": 1911,
+          "approx": false,
+          "cote": "20Fi626",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi626/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi637.jpg",
+          "caption": "21 ème bataillon de chasseurs à pied - Défilé en ville",
+          "desc": "21 ème bataillon de chasseurs à pied - Défilé en ville - Rue Cuvier - Place Albert Thomas - Cordonnerir Universelle - Garage Vurpillot (actuellement BNP).",
+          "year": 1911,
+          "approx": true,
+          "cote": "20Fi637",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi637/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi629.jpg",
+          "caption": "Le 21 ème bataillon de chasseurs à pied - La défense du drapeau - La charge",
+          "year": 1913,
+          "approx": false,
+          "cote": "20Fi629",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi629/ILUMP31734"
+        }
+      ]
+    },
+    {
+      "id": "crue-1910",
+      "year": 1910.05,
+      "date": "20 janvier 1910",
+      "title": "L'inondation de 1910",
+      "text": "Le 20 janvier 1910, les rivières débordent : l'avenue des Fossés est sous l'eau, devant le café Choulet.",
+      "sources": [
+        {
+          "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+          "url": "https://archives.montbeliard.com"
+        }
+      ],
+      "place": [
+        6.7995,
+        47.5077
+      ],
+      "placeVerified": false,
+      "placeNote": "Position indicative, d'après les cartes postales.",
+      "images": [
+        {
+          "src": "/archives/20Fi700.jpg",
+          "caption": "Inondation du 20 janvier 1910 - Avenue des Fossés",
+          "desc": "Inondation du 20 janvier 1910 - Avenue des Fossés - Café Choulet.",
+          "year": 1910,
+          "approx": false,
+          "cote": "20Fi700",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi700/ILUMP31734"
+        }
+      ]
+    },
+    {
+      "id": "centenaire-cuvier-1911",
+      "year": 1911,
+      "date": "4 et 5 juin 1911",
+      "title": "Centenaire du collège Cuvier",
+      "place": [
+        6.7984,
+        47.51065
+      ],
+      "placeVerified": false,
+      "placeNote": "Le cortège a traversé toute la ville : position indicative.",
+      "text": "Les 4 et 5 juin 1911, la ville fête les cent ans du collège Cuvier (1811-1911). Cortège historique, chars des tonneliers et de l'horlogerie, enfants en costumes traditionnels, voitures décorées pesées sur le pont à bascule : toute la ville défile, drapeaux aux fenêtres.",
+      "images": [
+        {
+          "src": "/archives/20Fi646.jpg",
+          "caption": "Centenaire collège Cuvier  1811-1911 - Souvenir des fêtes des 4 et 5 juin 1911",
+          "year": 1911,
+          "approx": false,
+          "cote": "20Fi646",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi646/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi643.jpg",
+          "caption": "Entrée de Bernard de Saintes - Centenaire collège Cuvier 1911",
+          "desc": "Entrée de Bernard de Saintes - Centenaire collège Cuvier 1911 - Rue Cuvier - Carte postale animée.",
+          "year": 1911,
+          "approx": false,
+          "cote": "20Fi643",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi643/ILUMP31734"
+        },
+        {
           "src": "/archives/20Fi644.jpg",
-          "caption": "Le Mammouth",
+          "caption": "Le Mammouth - Centenaire collège Cuvier 1911",
+          "desc": "Le Mammouth - Centenaire collège Cuvier 1911 - Rue de la Sous-Préfecture - Drapeaux aux fenêtres - Carte postale animée.",
+          "year": 1911,
+          "approx": false,
           "cote": "20Fi644",
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi644/ILUMP31734"
         },
         {
-          "src": "/archives/20Fi647.jpg",
-          "caption": "Char des Tonneliers",
-          "cote": "20Fi647",
-          "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi647/ILUMP31734"
-        },
-        {
           "src": "/archives/20Fi645.jpg",
           "caption": "Centenaire collège Cuvier 1911",
+          "desc": "Centenaire collège Cuvier 1911 - L'Hôtel de Ville - Rue de l'Hôtel de Ville - Carte postale animée.",
+          "year": 1911,
+          "approx": false,
           "cote": "20Fi645",
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi645/ILUMP31734"
         },
         {
+          "src": "/archives/20Fi648.jpg",
+          "caption": "Centenaire collège Cuvier 1911",
+          "desc": "Centenaire collège Cuvier 1911 - Défilé les tambours - Rue de la Sous-préfecture - Au fond commerce \"photographie modéle\" - Drapeaux aux fenêtres.",
+          "year": 1911,
+          "approx": false,
+          "cote": "20Fi648",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi648/ILUMP31734"
+        },
+        {
           "src": "/archives/20Fi649.jpg",
           "caption": "Centenaire collège Cuvier 1911",
+          "desc": "Centenaire collège Cuvier 1911 - Défilé - Char avec une tête de cochon - Rue de Sous-Préfecture - Drapeaux aux fenêtres.",
+          "year": 1911,
+          "approx": false,
           "cote": "20Fi649",
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi649/ILUMP31734"
         },
         {
+          "src": "/archives/20Fi647.jpg",
+          "caption": "Char des Tonneliers - Centenaire collège Cuvier 1911",
+          "desc": "Char des Tonneliers - Centenaire collège Cuvier 1911 - Faubourg de Besançon - Commerce Chez E. Hoffert (chevaux voitures) drapeau accroché sur la façade (23 Faubourg de Besançon).",
+          "year": 1911,
+          "approx": false,
+          "cote": "20Fi647",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi647/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi650.jpg",
+          "caption": "Centenaire collège Cuvier 1911",
+          "desc": "Centenaire collège Cuvier 1911 - Défilé - Char des Tonneliers - Musique du 21e Bataillon de Chasseurs à Pieds - Rue de la Sous-Préfecture - Drapeaux aux fenêtres.",
+          "year": 1911,
+          "approx": false,
+          "cote": "20Fi650",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi650/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi651.jpg",
+          "caption": "Centenaire collège Cuvier 1911 - Char de l'horlogerie",
+          "desc": "Centenaire collège Cuvier 1911 - Char de l'horlogerie - Rue de la Sous-Préfecture - Drapeaux aux fenêtres.",
+          "year": 1911,
+          "approx": false,
+          "cote": "20Fi651",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi651/ILUMP31734"
+        },
+        {
           "src": "/archives/20Fi654.jpg",
-          "caption": "Char décoré, enfants en costumes",
+          "caption": "Centenaire collège Cuvier 1911 : char décoré, enfants en costumes",
+          "desc": "Centenaire collège Cuvier 1911 : char décoré, enfants en costumes traditionnels.",
+          "year": 1911,
+          "approx": false,
           "cote": "20Fi654",
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi654/ILUMP31734"
         },
         {
+          "src": "/archives/20Fi661.jpg",
+          "caption": "Centenaire collège Cuvier 1911 : voitures décorées",
+          "desc": "Centenaire collège Cuvier 1911 : Défilé de voitures décorées",
+          "year": 1911,
+          "approx": false,
+          "cote": "20Fi661",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi661/ILUMP31734"
+        },
+        {
           "src": "/archives/20Fi655.jpg",
-          "caption": "Voiture décorée sur un pont à bascule",
+          "caption": "Centenaire collège Cuvier 1911 : voiture décorée sur un pont à bascule",
+          "desc": "Centenaire collège Cuvier 1911 : voiture décorée sur un pont à bascule;",
+          "year": 1911,
+          "approx": false,
           "cote": "20Fi655",
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi655/ILUMP31734"
         },
         {
           "src": "/archives/20Fi656.jpg",
-          "caption": "Voiture sur pont à bascule",
+          "caption": "Centenaire collège Cuvier 1911 : voiture sur pont à bascule",
+          "year": 1911,
+          "approx": false,
           "cote": "20Fi656",
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi656/ILUMP31734"
         },
         {
           "src": "/archives/20Fi657.jpg",
-          "caption": "Voiture décorée sur un pont à bascule",
+          "caption": "Centenaire collège Cuvier 1911 : voiture décorée sur un pont à bascule",
+          "year": 1911,
+          "approx": false,
           "cote": "20Fi657",
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi657/ILUMP31734"
         },
         {
           "src": "/archives/20Fi659.jpg",
-          "caption": "Voiture décorée sur un pont à bascule",
+          "caption": "Centenaire collège Cuvier 1911 : voiture décorée sur un pont à bascule",
+          "year": 1911,
+          "approx": false,
           "cote": "20Fi659",
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi659/ILUMP31734"
         },
         {
           "src": "/archives/20Fi660.jpg",
-          "caption": "Voiture sur un pont à bascule",
+          "caption": "Centenaire collège Cuvier 1911 : voiture sur un pont à bascule",
+          "year": 1911,
+          "approx": false,
           "cote": "20Fi660",
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi660/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi662.jpg",
+          "caption": "Centenaire collège Cuvier 1911 : attraction \"les lapons, les merveilles du pôle\"",
+          "desc": "Centenaire collège Cuvier 1911 : attraction \"les lapons, les merveilles du pôle\"- Carte postale animée.",
+          "year": 1911,
+          "approx": false,
+          "cote": "20Fi662",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi662/ILUMP31734"
         }
       ],
-      "highlight": true
+      "highlight": true,
+      "sources": [
+        {
+          "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+          "url": "https://archives.montbeliard.com"
+        }
+      ]
     },
     {
       "id": "peugeot-prairie",
@@ -536,6 +728,76 @@
       "placeNote": "Position approximative, à vérifier."
     },
     {
+      "id": "crue-1913",
+      "year": 1913.87,
+      "date": "13 novembre 1913",
+      "title": "Montbéliard-Venise",
+      "text": "Le 13 novembre 1913, une crue transforme la ville en « Montbéliard-Venise ». Rue Clemenceau, rue de l'Étuve, rue du Pont-du-Moulin : on circule en barque, et les sauveteurs du Coinot portent secours aux habitants.",
+      "sources": [
+        {
+          "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+          "url": "https://archives.montbeliard.com"
+        }
+      ],
+      "place": [
+        6.7988,
+        47.5115
+      ],
+      "placeVerified": false,
+      "placeNote": "Position indicative, d'après les cartes postales.",
+      "images": [
+        {
+          "src": "/archives/20Fi520.jpg",
+          "caption": "Montbéliard-Venise - 13 novembre 1913",
+          "year": 1913,
+          "approx": false,
+          "cote": "20Fi520",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi520/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi522.jpg",
+          "caption": "Montbéliard-Venise - 13 novembre 1913 - Les sauveteurs du Coinot",
+          "desc": "Montbéliard-Venise - 13 novembre 1913 - Les sauveteurs du Coinot, rue Clémenceau, toit de l'église Saint-Maimboeuf.",
+          "year": 1913,
+          "approx": false,
+          "cote": "20Fi522",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi522/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi697.jpg",
+          "caption": "Inondations rue Georges Clemenceau",
+          "desc": "Inondations rue Georges Clemenceau, (au fond le Barfly actuellement)",
+          "year": 1913,
+          "approx": false,
+          "cote": "20Fi697",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi697/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi698.jpg",
+          "caption": "Inondations rue du pont du moulin.",
+          "desc": "Inondations rue du pont du moulin - Rue de la Schliffe - Photo prise depuis la rue de la Sous-Préfecture.",
+          "year": 1913,
+          "approx": false,
+          "cote": "20Fi698",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi698/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi699.jpg",
+          "caption": "Inondations rue de l'Etuve",
+          "year": 1913,
+          "approx": false,
+          "cote": "20Fi699",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi699/ILUMP31734"
+        }
+      ],
+      "highlight": true
+    },
+    {
       "id": "jules-andre-peugeot",
       "year": 1914.58,
       "date": "2 août 1914",
@@ -550,6 +812,88 @@
       "place": null
     },
     {
+      "id": "kermesse-1921",
+      "year": 1921.45,
+      "date": "12 juin 1921",
+      "title": "La kermesse du château",
+      "text": "Le 12 juin 1921, une grande kermesse se tient au château. Des gardes en costume historique posent devant le blason de Montbéliard.",
+      "sources": [
+        {
+          "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+          "url": "https://archives.montbeliard.com"
+        }
+      ],
+      "place": [
+        6.8006,
+        47.50985
+      ],
+      "placeVerified": false,
+      "placeNote": "Position indicative, d'après les cartes postales.",
+      "images": [
+        {
+          "src": "/archives/20Fi683.jpg",
+          "caption": "Château - Souvenir de Kermesse - 12 juin 1921",
+          "desc": "Château - Souvenir de Kermesse - 12 juin 1921 - Blason de Montbéliard - 4 gardes costumés devant le pont-levis",
+          "year": 1921,
+          "approx": false,
+          "cote": "20Fi683",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi683/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi684.jpg",
+          "caption": "Château de Montbéliard - Souvenir de la Kermesse - 12 juin 1921",
+          "desc": "Château de Montbéliard - Souvenir de la Kermesse - 12 juin 1921 - Vue sur la pointe de la tour Henriette petit drapeau avec inscription (RF 1878) - 3 exemplaires.",
+          "year": 1921,
+          "approx": false,
+          "cote": "20Fi684",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi684/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi685.jpg",
+          "caption": "Château de Montbéliard - Souvenir de la Kermesse - 12 juin 1921",
+          "desc": "Château de Montbéliard - Souvenir de la Kermesse - 12 juin 1921 - 4 gardes costumés pour l'occasion qui posent sur l'escalier en colimaçon.",
+          "year": 1921,
+          "approx": false,
+          "cote": "20Fi685",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi685/ILUMP31734"
+        }
+      ]
+    },
+    {
+      "id": "monument-aux-morts",
+      "year": 1924.86,
+      "date": "9 novembre 1924",
+      "title": "Inauguration du monument aux morts",
+      "text": "Le 9 novembre 1924, la ville inaugure son monument aux morts de la Grande Guerre, square du Souvenir, l'actuel Acropole.",
+      "sources": [
+        {
+          "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+          "url": "https://archives.montbeliard.com"
+        }
+      ],
+      "place": [
+        6.8012,
+        47.51005
+      ],
+      "placeVerified": false,
+      "placeNote": "Position indicative, d'après les cartes postales.",
+      "images": [
+        {
+          "src": "/archives/20Fi636.jpg",
+          "caption": "Inauguration du Monument aux Morts 9 novembre 1924",
+          "desc": "Inauguration du Monument aux Morts 9 novembre 1924 - Square du Souvenir (actuellement Acropole).",
+          "year": 1924,
+          "approx": false,
+          "cote": "20Fi636",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi636/ILUMP31734"
+        }
+      ]
+    },
+    {
       "id": "fete-du-franc-1926",
       "year": 1926,
       "date": "18 juillet 1926",
@@ -560,17 +904,25 @@
       ],
       "placeVerified": false,
       "placeNote": "Placé au centre-ville : lieu à confirmer.",
-      "text": "Le 18 juillet 1926, la Fête du Franc. Sur la photographie, le char de la maison Balaguère. (Texte à compléter : origine de la fête, parcours du défilé.)",
+      "text": "Le 18 juillet 1926, la fête du Franc fait défiler des chars dans la ville, comme celui de la maison Balaguère. Le lieu exact de la prise de vue reste à préciser.",
       "images": [
         {
           "src": "/archives/20Fi615.jpg",
-          "caption": "Char maison Balaguère",
+          "caption": "Fête du Franc 18 juillet 1926 Char maison Balaguère",
+          "year": 1926,
+          "approx": false,
           "cote": "20Fi615",
           "credit": "Archives municipales de Montbéliard",
           "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi615/ILUMP31734"
         }
       ],
-      "highlight": true
+      "highlight": true,
+      "sources": [
+        {
+          "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+          "url": "https://archives.montbeliard.com"
+        }
+      ]
     },
     {
       "id": "occupation-1940",
@@ -591,15 +943,56 @@
       "year": 1944.88,
       "date": "17 novembre 1944",
       "title": "Libération de Montbéliard",
-      "text": "Après des mois d'attente, les troupes de la 1re armée française du général de Lattre entrent dans Montbéliard. La libération du Pays de Montbéliard a coûté 273 tués et 1 297 blessés.",
+      "text": "Après des mois d'attente, les troupes de la 1re armée française du général de Lattre entrent dans Montbéliard. La libération du Pays de Montbéliard a coûté 273 tués et 1 297 blessés. Les cartes postales montrent les drapeaux aux fenêtres et la foule place Denfert-Rochereau, devant la gare et devant le temple Saint-Martin.",
       "sources": [
         {
           "label": "Nos petites histoires n°22 (Archives municipales)",
           "url": "https://www.montbeliard.fr/content/uploads/2024/11/NPH_22_web.pdf"
+        },
+        {
+          "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+          "url": "https://archives.montbeliard.com"
         }
       ],
-      "place": null,
-      "highlight": true
+      "place": [
+        6.7949,
+        47.509
+      ],
+      "highlight": true,
+      "images": [
+        {
+          "src": "/archives/20Fi619.jpg",
+          "caption": "Libération de Montbéliard",
+          "desc": "Libération de Montbéliard - Place Denfert Rochereau.",
+          "year": 1944,
+          "approx": true,
+          "cote": "20Fi619",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi619/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi620.jpg",
+          "caption": "Libération de Montbéliard",
+          "desc": "Libération de Montbéliard - Devant la gare.",
+          "year": 1944,
+          "approx": true,
+          "cote": "20Fi620",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi620/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi624.jpg",
+          "caption": "Libération de Montbéliard",
+          "desc": "Libération de Montbéliard - Devant le Temple Saint-Martin - Place Saint-Martin - Rue de l'Hôtel de ville -",
+          "year": 1944,
+          "approx": true,
+          "cote": "20Fi624",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi624/ILUMP31734"
+        }
+      ],
+      "placeVerified": false,
+      "placeNote": "Placé place Denfert-Rochereau, l'un des lieux des photographies."
     },
     {
       "id": "schliffe",

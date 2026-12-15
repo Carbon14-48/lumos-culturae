@@ -43,7 +43,6 @@ const mainStyle = {
   sources: {
     ...Object.fromEntries(EPOCHS.map((e, i) => [`epoch-${i}`, e.source])),
     dem: TERRAIN_SOURCE,
-    'dem-shade': TERRAIN_SOURCE,
     buildings: BUILDINGS_SOURCE,
   },
   layers: [
@@ -51,12 +50,6 @@ const mainStyle = {
     // Start on "today": old epochs hidden until the state says otherwise.
     ...EPOCHS.map((_, i) => (i === LAST ? epochLayer(i)
       : { ...epochLayer(i), layout: { visibility: 'none' } })).reverse(),
-    {
-      id: 'hillshade',
-      type: 'hillshade',
-      source: 'dem-shade',
-      paint: { 'hillshade-exaggeration': 0.25, 'hillshade-shadow-color': '#3b2a1a' },
-    },
     {
       id: 'buildings',
       type: 'fill-extrusion',
@@ -100,28 +93,47 @@ const map = new maplibregl.Map({
   maxZoom: 19,
   maxPitch: 75,
   attributionControl: false,
-  canvasContextAttributes: { antialias: true },
+  // Performance: rendering a 3D map at full Retina/4K resolution with MSAA
+  // is very heavy; 1.5× still looks sharp.
+  pixelRatio: Math.min(devicePixelRatio, 1.5),
+  canvasContextAttributes: { antialias: false },
 });
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
 
-const lensMap = new maplibregl.Map({
-  container: 'lens-map',
-  style: lensStyle,
-  ...start,
-  maxPitch: 75,
-  interactive: false,
-  attributionControl: false,
-});
+// The magnifier is a second map. It's only created the first time the lens is
+// used, and only follows the main map while the lens is visible: a hidden
+// second 3D map would otherwise double the work on every frame.
+let lensMap = null;
+let lensReady = false;
+const lensQueue = [];
+function ensureLensMap() {
+  if (lensMap) return;
+  lensMap = new maplibregl.Map({
+    container: 'lens-map',
+    style: lensStyle,
+    center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(),
+    maxPitch: 75,
+    interactive: false,
+    attributionControl: false,
+    pixelRatio: Math.min(devicePixelRatio, 1.5),
+  });
+  lensMap.on('load', () => {
+    lensReady = true;
+    lensMap.setTerrain(is3D ? { source: 'dem', exaggeration: TERRAIN_EXAGGERATION } : null);
+    lensQueue.splice(0).forEach((fn) => fn());
+  });
+  applyLensEpoch();
+}
 
 // MapLibre's isStyleLoaded() is false while any tile is loading, so track readiness ourselves.
 let mapReady = false;
-let lensReady = false;
-const lensQueue = [];
-lensMap.on('load', () => { lensReady = true; lensQueue.splice(0).forEach((fn) => fn()); });
 
-const syncLens = () => lensMap.jumpTo({
-  center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(),
-});
+const syncLens = () => {
+  if (!lensMap || !state.lens) return;
+  lensMap.jumpTo({
+    center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(),
+  });
+};
 map.on('move', syncLens);
 
 // ---------------------------------------------------------------- 3D on/off
@@ -129,7 +141,7 @@ let is3D = true;
 function apply3D() {
   const terrain = is3D ? { source: 'dem', exaggeration: TERRAIN_EXAGGERATION } : null;
   map.setTerrain(terrain);
-  lensMap.setTerrain(terrain);
+  if (lensReady) lensMap.setTerrain(terrain);
   if (!is3D) map.easeTo({ pitch: 0, bearing: 0, duration: 800 });
   applyYear(state.year);
   $('btn-3d').classList.toggle('on', is3D);
@@ -211,7 +223,7 @@ $('event-ticks').addEventListener('mouseover', (ev) => {
 $('event-ticks').addEventListener('mouseout', () => { preview.hidden = true; });
 
 function showItem(item) {
-  openViewer(item);
+  openViewer(item, { year: state.year });
   if (item.kind === 'event' && Math.abs(state.year - item.year) > 1) animateYearTo(item.year);
 }
 
@@ -255,18 +267,29 @@ function applyYear(year) {
   $('paper').style.setProperty('--age', (clamp01((YEAR_MAX - year) / 310) ** 0.7).toFixed(3));
 
   if (!mapReady) return;
-  for (let i = 0; i < LAST; i++) {
-    const o = clamp01(i + 1 - t);
-    // Maps next to the current year stay "visible" at opacity 0 so their
-    // tiles are already loaded when the crossfade reaches them.
-    const near = Math.abs(i - t) <= 1.5;
-    map.setPaintProperty(`epoch-${i}`, 'raster-opacity', o);
-    map.setLayoutProperty(`epoch-${i}`, 'visibility', o > 0 || near ? 'visible' : 'none');
+  // Layers are stacked oldest on top. At t = f + k, layer f fades out over
+  // layer f+1; every other layer is invisible (faded out, or hidden under an
+  // opaque one) and must NOT be drawn or downloaded. Fades are gradual, so
+  // the next layer has time to load while the current one fades.
+  const f = Math.floor(t);
+  for (let i = 0; i <= LAST; i++) {
+    setLayer(`epoch-${i}`, i === f || i === f + 1, i === LAST ? 1 : clamp01(i + 1 - t));
   }
   // Modern buildings rise only as we reach today.
   const b = is3D ? clamp01(t - (LAST - 1)) : 0;
   map.setPaintProperty('buildings', 'fill-extrusion-opacity', 0.85 * b);
   map.setLayoutProperty('buildings', 'visibility', b === 0 ? 'none' : 'visible');
+}
+
+// Only touch the style when something changed: every set* call makes
+// MapLibre re-evaluate the style.
+const layerCache = {};
+function setLayer(id, visible, opacity) {
+  const c = layerCache[id] ?? (layerCache[id] = {});
+  const vis = visible ? 'visible' : 'none';
+  if (c.vis !== vis) { map.setLayoutProperty(id, 'visibility', vis); c.vis = vis; }
+  const o = Math.round(opacity * 1000) / 1000;
+  if (visible && c.o !== o) { map.setPaintProperty(id, 'raster-opacity', o); c.o = o; }
 }
 
 // ---------------------------------------------------------------- eras
@@ -573,6 +596,8 @@ function applyLens() {
     lensRing.style.display = 'none';
     return;
   }
+  ensureLensMap();
+  if (!lensEl.classList.contains('on')) syncLens();
   const { x, y } = state.lens;
   lensEl.classList.add('on');
   lensEl.style.clipPath = `circle(${LENS_RADIUS}px at ${x}px ${y}px)`;
@@ -587,7 +612,7 @@ function applyLensEpoch() {
       lensMap.setLayoutProperty(`epoch-${i}`, 'visibility', i === state.lensEpoch ? 'visible' : 'none');
     }
   };
-  lensReady ? show() : lensQueue.push(show);
+  if (lensMap) lensReady ? show() : lensQueue.push(show);
   $('btn-lens-epoch').textContent = `Loupe : ${EPOCHS[state.lensEpoch].year}`;
   lensRing.dataset.year = EPOCHS[state.lensEpoch].year;
 }
@@ -626,7 +651,7 @@ function applyToken() {
     const d = Math.hypot(pt.x - state.token.x, pt.y - state.token.y);
     if (d < bestD) { best = item; bestD = d; }
   }
-  if (best && best !== tokenOpened) { tokenOpened = best; openViewer(best); }
+  if (best && best !== tokenOpened) { tokenOpened = best; openViewer(best, { year: state.year }); }
 }
 
 // ---------------------------------------------------------------- table mode
@@ -721,6 +746,6 @@ map.on('load', () => {
 
 // Handy in the browser console while developing: lumos.set({ year: 1911 })
 window.lumos = {
-  map, lensMap, state, set, goToEpoch, tourStart, tour,
+  map, get lensMap() { return lensMap; }, state, set, goToEpoch, tourStart, tour,
   goToEvent: (id) => goToEvent(events.find((e) => e.id === id)),
 };

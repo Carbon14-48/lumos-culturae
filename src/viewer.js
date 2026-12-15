@@ -15,9 +15,29 @@ let slideTimer = null;
 
 export const isOpen = () => !$('viewer').hidden;
 
-export function openViewer(item) {
+// Photo year as shown to visitors: "vers 1908" when the archive date is approximate.
+const yearLabel = (img) => (img.year == null ? ''
+  : img.year >= 2026 ? "Aujourd'hui" : `${img.approx ? 'vers ' : ''}${img.year}`);
+
+// opts.year: open on the photo closest to the year being viewed on the map.
+export function openViewer(item, opts = {}) {
   current = item;
   index = 0;
+  playing = true;
+  const imgs = item.images ?? [];
+  if (opts.year != null && imgs.some((i) => i.year != null)) {
+    let best = Infinity;
+    imgs.forEach((img, i) => {
+      const d = img.year == null ? Infinity : Math.abs(img.year - opts.year);
+      if (d < best) { best = d; index = i; }
+    });
+  }
+  // Places with photos from several years get a row of year buttons:
+  // the place through time.
+  const years = new Set(imgs.map((i) => i.year));
+  $('v-strip').hidden = item.kind !== 'place' || years.size < 2;
+  $('v-strip').innerHTML = $('v-strip').hidden ? '' : imgs.map((img, i) =>
+    `<button data-i="${i}">${img.year == null ? '·' : img.year >= 2026 ? 'Auj.' : img.year}</button>`).join('');
   $('v-date').textContent = item.date ?? '';
   $('v-title').textContent = item.title;
   $('v-text').textContent = item.text ?? '';
@@ -67,6 +87,10 @@ function showImage() {
     if (!reducedMotion) el.classList.add('kb');
   }
   $('v-caption').textContent = img?.caption ?? '';
+  $('v-desc').textContent = img?.desc ?? '';
+  $('v-year').textContent = img ? yearLabel(img) : '';
+  [...$('v-strip').children].forEach((b, i) => b.classList.toggle('on', i === index));
+  $('v-strip').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   const credit = img ? [img.credit, img.cote && `cote ${img.cote}`].filter(Boolean).join(', ') : '';
   $('v-credit').innerHTML = credit
     ? (img.url ? `<a href="${img.url}" target="_blank" rel="noopener">${credit}</a>` : credit) : '';
@@ -87,6 +111,13 @@ function go(d) {
   showImage();
 }
 
+$('v-strip').addEventListener('click', (ev) => {
+  const i = ev.target.dataset.i;
+  if (i === undefined) return;
+  playing = false;
+  index = Number(i);
+  showImage();
+});
 $('v-prev').addEventListener('click', () => go(-1));
 $('v-next').addEventListener('click', () => go(1));
 $('v-play').addEventListener('click', () => { playing = !playing; scheduleSlide(); });

@@ -103,11 +103,24 @@ Relief: AWS Terrain Tiles. 3D buildings for today: OpenFreeMap.
 Still to add once georeferenced in QGIS (see the comment at the top of `src/epochs.js`):
 the Hittel plans (1716, AM Montbéliard II 9), the cadastre napoléonien (1812) and the Pawlowski plan (1859).
 
-## Events (39, all sourced)
+## Events (44, all sourced) and places (10, 66 photos)
 
 `public/data/events.json`. Mostly from the Archives municipales' "Nos petites histoires" issues
 and their industry timeline, plus the Collège de France (Cuvier) and Wikipedia (battle of the Lisaine).
 Every event lists its sources, shown as links in the viewer. `place: null` = no map pin (timeline only).
+
+Places (`postcards.geojson`) each have dated archive postcards (series 20Fi) and a photo of today
+(Wikimedia Commons, CC BY-SA 4.0, author credited in the viewer). The viewer opens on the postcard
+closest to the year shown on the map; the year buttons go through the place's history.
+
+## Performance notes
+
+- Only the two map layers actually on screen are loaded and drawn (the others are hidden under
+  them or faded out). This alone cut a page load from ~700 tiles / 45 MB to ~190 tiles.
+- The magnifier's second map is created on first use and only follows the main map while visible.
+- One elevation source at zoom 13, no hillshade pass; pixel ratio capped at 1.5, no MSAA.
+- No `backdrop-filter` or blend modes over the map (they force a full repaint every frame).
+- Photos are resized to 1100 px (`mogrify -resize '1100x1100>' -quality 78`).
 
 ## Rights
 
