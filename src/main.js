@@ -435,7 +435,8 @@ function animateYearTo(target) {
 }
 
 // Keep the focus point clear of the viewer panel on the right.
-const viewerPadding = () => ($('viewer').hidden || innerWidth < 700 ? 0
+// On large screens the viewer is a centred focus window over a dimmed map: no padding.
+const viewerPadding = () => ($('viewer').hidden || innerWidth < 700 || innerWidth >= FOCUS_MIN_WIDTH ? 0
   : $('viewer').offsetWidth + 16);
 
 function flyTo(view) {
@@ -460,6 +461,7 @@ function goToEpoch(i) {
 
 // Old maps only go to zoom ~15, so events stay a bit further out.
 const EVENT_VIEW = { zoom: 15.8, pitch: 58 };
+const FOCUS_MIN_WIDTH = 900;   // keep in sync with the focus-window media query in style.css
 
 // Don't zoom past what the maps of that year can show (Cassini stops at 14).
 // Floor: during a crossfade the older, less detailed map is still visible.

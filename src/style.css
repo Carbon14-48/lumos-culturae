@@ -584,3 +584,54 @@ body.table #map { cursor: none; }
   background: var(--accent); color: var(--cream); font-weight: 600;
 }
 #v-card[hidden] { display: none; }
+
+/* ---------- focus window: on large screens the viewer opens big and centred,
+   over a dimmed map, so the photo and the story get all the attention. */
+#v-backdrop { display: none; }
+@media (min-width: 900px) {
+  body:has(#viewer:not([hidden])) #v-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 1090;
+    background: radial-gradient(ellipse at center, rgb(27 20 14 / 0.55), rgb(15 10 6 / 0.82));
+    animation: fade 0.35s ease both; cursor: zoom-out;
+  }
+  #viewer {
+    left: 50%; right: auto; top: 64px; bottom: 24px; max-height: none;
+    translate: -50% 0;
+    width: min(1320px, calc(100% - 48px));
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(360px, 30vw, 460px);
+    border-top-width: 8px; border-radius: 18px;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+  }
+  #viewer.enter { animation: focus-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  /* Leave room for the tour bar, which moves to the bottom */
+  body:has(#tour:not([hidden])) #viewer { bottom: 84px; }
+  body:has(#viewer:not([hidden])) #tour { bottom: 22px; }
+
+  #v-figure { display: flex; flex-direction: column; min-height: 0; }
+  #v-stage { flex: 1; height: auto; min-height: 0; }
+  #v-year { font-size: 26px; left: 16px; top: 16px; padding: 3px 16px; }
+  #v-prev, #v-next { width: 48px; height: 72px; font-size: 36px; }
+  #v-prev { left: 14px; } #v-next { right: 14px; }
+  #v-strip { gap: 12px; padding: 10px 14px 8px; }
+  #v-strip button { font-size: 12px; }
+  #v-strip button img { width: 58px; height: 58px; }
+  figcaption { padding: 12px 18px; }
+  #v-caption { font-size: 20px; }
+  #v-desc { font-size: 14px; }
+  #v-credit { font-size: 13px; }
+
+  #v-body { padding: 30px 32px 24px; }
+  #v-date { font-size: 14px; }
+  #v-body h2 { font-size: 40px; margin: 4px 0 14px; padding-right: 36px; }
+  #v-text { font-size: 19px; line-height: 1.65; }
+  #v-note { font-size: 14px; }
+  #v-sources { font-size: 13px; }
+  #v-close { width: 40px; height: 40px; right: 12px; top: 12px; }
+
+  /* Events without pictures: a narrower reading card */
+  #viewer:has(#v-figure[hidden]) {
+    grid-template-columns: 1fr; width: min(720px, calc(100% - 48px));
+    top: 50%; bottom: auto; translate: -50% -50%; max-height: calc(100% - 128px);
+  }
+}
+@keyframes focus-in { from { opacity: 0; scale: 0.96; } }

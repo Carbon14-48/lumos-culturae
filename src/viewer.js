@@ -260,6 +260,7 @@ $('v-prev').addEventListener('click', () => { comparing = false; go(-1); });
 $('v-next').addEventListener('click', () => { comparing = false; go(1); });
 $('v-play').addEventListener('click', () => { playing = !playing; scheduleSlide(); });
 $('v-close').addEventListener('click', closeViewer);
+$('v-backdrop').addEventListener('click', closeViewer);
 window.addEventListener('keydown', (ev) => {
   if (!isOpen() || !ev.shiftKey) return;
   if (ev.key === 'ArrowLeft') go(-1);
