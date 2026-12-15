@@ -95,6 +95,9 @@ texts, and never overwrites team recordings (those are not listed in `public/aud
 - Six historical periods in `src/eras.js` colour the whole interface and the timeline;
   a title card appears when you cross into a new one.
 - The older the year, the more the map looks like aged paper (`#paper` overlay).
+- No emoji: engraved woodcut-style icons from game-icons.net (CC BY 3.0, credited in the footer).
+  Only the icons used are copied into `src/icons.js` by `node scripts/build-icons.mjs`; use them with
+  `data-icon="name"` in HTML or `icon('name')` in JS.
 - Fonts: Cormorant Garamond (titles) and Source Sans 3 (text), bundled with the site (no Google request).
 - Events marked `"highlight": true` in `events.json` make up the guided tour.
 - The camera tracker only connects on `localhost` or with `?table` in the URL.

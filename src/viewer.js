@@ -3,6 +3,7 @@
 // and narration.
 
 import { eraAt } from './eras.js';
+import { icon } from './icons.js';
 
 const thumbOf = (src) => src.replace(/^\/(archives|photos)\//, '/thumbs/');
 
@@ -44,8 +45,9 @@ export function openViewer(item, opts = {}) {
   $('v-date').textContent = item.date ?? '';
   $('v-title').textContent = item.title;
   $('v-text').textContent = item.text ?? '';
-  $('v-note').textContent = item.placeVerified === false
-    ? (item.placeNote ?? 'Position approximative, à vérifier.') : '';
+  const note = item.placeVerified === false ? (item.placeNote ?? 'Position approximative, à vérifier.') : '';
+  $('v-note').innerHTML = note ? icon('compass') : '';
+  if (note) $('v-note').append(note);
   const v = $('viewer');
   v.classList.toggle('is-event', item.kind === 'event');
   v.style.setProperty('--ev', item.kind === 'event' ? eraAt(item.year).color : '#a2361f');
@@ -102,7 +104,7 @@ function showImage() {
 
 function scheduleSlide() {
   clearTimeout(slideTimer);
-  $('v-play').textContent = playing ? '⏸' : '▶';
+  $('v-play').innerHTML = icon(playing ? 'pause-button' : 'play-button');
   $('v-play').setAttribute('aria-label', playing ? 'Pause du diaporama' : 'Lire le diaporama');
   if (playing && (current?.images?.length ?? 0) > 1) slideTimer = setTimeout(() => go(1), SLIDE_MS);
 }
@@ -197,7 +199,7 @@ function speakWithBrowserVoice(item, onEnd) {
 let speaking = false;
 function setSpeakButton(on) {
   speaking = on;
-  $('v-speak').textContent = on ? '⏹ Arrêter' : '🔊 Écouter';
+  $('v-speak').innerHTML = icon(on ? 'plain-square' : 'hunting-horn') + (on ? 'Arrêter' : 'Écouter');
   if (!on) $('v-voice').textContent = '';
 }
 
@@ -205,3 +207,5 @@ $('v-speak').addEventListener('click', () => {
   if (speaking) stopSpeaking();
   else if (current) speak(current);
 });
+
+setSpeakButton(false);

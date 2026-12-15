@@ -30,6 +30,11 @@ button {
 button:hover { background: #fff8ea; }
 button:active { scale: 0.96; }
 button.on { background: var(--ink); color: var(--paper); }
+/* Engraved icons (game-icons.net, CC BY 3.0) drawn in the text colour */
+.ico { width: 1.2em; height: 1.2em; flex: none; fill: currentColor; vertical-align: -0.22em; }
+.ico.up { rotate: -135deg; }          /* pointing / two-finger icons: fingers up */
+button:has(> .ico) { display: inline-flex; align-items: center; justify-content: center; gap: 0.45em; }
+
 button:focus-visible { outline: 2px solid var(--era); outline-offset: 2px; }
 
 /* ---------- aged paper: edges darken and grain appears as we go back in time */
@@ -50,6 +55,9 @@ button:focus-visible { outline: 2px solid var(--era); outline-offset: 2px; }
   transition: opacity 0.9s ease;
 }
 #intro[hidden] { display: none; }
+/* Pins appear once the visitor enters, not over the title */
+.maplibregl-marker { transition: opacity 0.9s; }
+body.intro .maplibregl-marker { opacity: 0 !important; pointer-events: none; }
 #intro.leaving { opacity: 0; pointer-events: none; }
 .intro-inner { text-align: center; max-width: 680px; animation: rise 1.4s ease both; }
 .kicker {
@@ -115,6 +123,7 @@ body:has(#viewer:not([hidden])) #era-card {
   background: transparent; color: var(--cream); font-size: 15px;
 }
 #tour button:hover { background: rgb(255 255 255 / 0.12); }
+#tour button .ico { width: 18px; height: 18px; }
 #tour-progress {
   position: absolute; left: 0; bottom: 0; height: 3px; width: 0;
   background: var(--era); transition: width 0.6s ease, background 0.6s;
@@ -274,7 +283,8 @@ body:has(#viewer:not([hidden])) #era-card {
   font-size: 12.5px; color: #cfc2ab;
   background: linear-gradient(90deg, color-mix(in srgb, var(--era) 70%, transparent) var(--hold, 0%), transparent var(--hold, 0%));
 }
-#hands li span { width: 22px; text-align: center; font-size: 16px; }
+#hands li span { width: 22px; display: grid; place-items: center; }
+#hands li .ico { width: 19px; height: 19px; }
 #hands li.on { color: #fff; outline: 1px solid var(--era); }
 #hands li.move.on, #hands li.rest.on { background: color-mix(in srgb, var(--era) 70%, transparent); }
 #hands li.fired { background: var(--era); }
@@ -287,7 +297,7 @@ body:has(#viewer:not([hidden])) #era-card {
   display: grid; place-items: center; transition: transform 0.06s linear;
 }
 #hand-cursor[hidden] { display: none; }
-#hand-cursor::after { content: attr(data-icon); font-size: 22px; }
+#hand-cursor .ico { width: 26px; height: 26px; color: var(--cream); }
 @media (max-width: 900px) { #hands { width: 170px; } #hands ul { display: none; } }
 
 /* ---------- lens */
@@ -418,6 +428,7 @@ body:has(#viewer:not([hidden])) #era-card {
 #v-prev { left: 8px; } #v-next { right: 8px; }
 #v-play {
   position: absolute; right: 10px; bottom: 8px; width: 30px; height: 30px; padding: 0;
+  display: grid; place-items: center;
   border: 0; border-radius: 50%; background: rgb(0 0 0 / 0.55); color: var(--cream); font-size: 13px;
 }
 #v-count {
@@ -466,7 +477,7 @@ figcaption {
 #v-body h2 { margin: 2px 0 8px; font-family: var(--display); font-size: 28px; line-height: 1.1; padding-right: 30px; }
 #viewer.no-figure #v-body h2 { padding-right: 36px; }
 #v-note { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-style: italic; }
-#v-note::before { content: '⚠ '; font-style: normal; }
+#v-note .ico { margin-right: 0.35em; }
 #v-text { margin: 0 0 10px; line-height: 1.6; font-size: 16px; }
 /* Illuminated first letter, like an old register */
 #v-text::first-letter {

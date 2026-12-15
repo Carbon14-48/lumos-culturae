@@ -25,6 +25,9 @@ button {
 }
 button:hover { background: #fff; }
 button:disabled { opacity: 0.5; cursor: default; }
+.ico { width: 1.2em; height: 1.2em; flex: none; fill: currentColor; }
+button:has(> .ico), .online { display: inline-flex; align-items: center; gap: 0.45em; }
+.online[hidden] { display: none; }
 
 #mic { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 14px; color: var(--muted); }
 #mic.ok { color: #2f6b2e; }

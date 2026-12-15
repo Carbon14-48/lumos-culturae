@@ -15,6 +15,9 @@ import { state, set, subscribe } from './state.js';
 import { connectTracker } from './tracker.js';
 import { openViewer, closeViewer, isOpen, speak, stopSpeaking } from './viewer.js';
 import { ERAS, eraAt } from './eras.js';
+import { icon, decorate } from './icons.js';
+
+decorate();
 
 const $ = (id) => document.getElementById(id);
 const LAST = EPOCHS.length - 1;
@@ -272,7 +275,8 @@ function applyEvents(year) {
   const chip = $('event-chip');
   chip.hidden = !near;
   if (near) {
-    chip.textContent = `▶ ${near.title} · ${near.date}`;
+    chip.innerHTML = icon('open-book');
+    chip.append(`${near.title} · ${near.date}`);
     chip.onclick = () => { tourPause(); goToEvent(near); };
   }
 }
@@ -535,7 +539,7 @@ function tourNarrate(delay) {
 
 function tourPlay(on) {
   tour.playing = on;
-  $('tour-play').textContent = on ? '⏸' : '▶';
+  $('tour-play').innerHTML = icon(on ? 'pause-button' : 'play-button');
   $('tour-play').setAttribute('aria-label', on ? 'Pause' : 'Reprendre');
 }
 
@@ -588,21 +592,21 @@ async function toggleHands() {
     hands = null;
     window.lumos.hands = null;
     btn.classList.remove('on');
-    btn.textContent = '✋ Mains';
+    btn.querySelector('span').textContent = 'Mains';
     return;
   }
   closeIntro();
   btn.disabled = true;
-  btn.textContent = '✋ Chargement…';
+  btn.querySelector('span').textContent = 'Chargement…';
   try {
     const { startHands } = await import('./hands.js');
     hands = await startHands(handActions);
     window.lumos.hands = hands;
     btn.classList.add('on');
-    btn.textContent = '✋ Mains : actif';
+    btn.querySelector('span').textContent = 'Mains : actif';
   } catch (err) {
     console.warn('Hand control unavailable:', err);
-    btn.textContent = '✋ Mains';
+    btn.querySelector('span').textContent = 'Mains';
     setTimeout(() => document.getElementById('hands')?.remove(), 6000);
   } finally {
     btn.disabled = false;
@@ -622,9 +626,11 @@ function closeIntro() {
   introDone = true;
   cancelAnimationFrame(spin);
   $('intro').classList.add('leaving');
+  document.body.classList.remove('intro');
   setTimeout(() => { $('intro').hidden = true; }, 900);
 }
 if (showIntro) {
+  document.body.classList.add('intro');
   if (!reducedMotion) spin = requestAnimationFrame(spinFrame);
 } else {
   $('intro').hidden = true;
@@ -664,7 +670,7 @@ function applyLensEpoch() {
     }
   };
   if (lensMap) lensReady ? show() : lensQueue.push(show);
-  $('btn-lens-epoch').textContent = `Loupe : ${EPOCHS[state.lensEpoch].year}`;
+  $('btn-lens-epoch').querySelector('span').textContent = `Loupe : ${EPOCHS[state.lensEpoch].year}`;
   lensRing.dataset.year = EPOCHS[state.lensEpoch].year;
 }
 

@@ -119,7 +119,8 @@ export const ATTRIBUTION =
   + '(Cassini © BnF/IGN, État-major, SCAN 50 1950, cartes et photographies aériennes historiques 1951–2023, Plan IGN) · Relief : Terrain Tiles (AWS) · '
   + 'Bâtiments : <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> '
   + '© OpenMapTiles © contributeurs OpenStreetMap · Archives municipales de Montbéliard · '
-  + 'Narration : voix de synthèse (Microsoft, Rémy et Vivienne), en attendant des voix enregistrées';
+  + 'Narration : voix de synthèse (Microsoft, Rémy et Vivienne), en attendant des voix enregistrées · '
+  + 'Icônes : <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (CC BY 3.0)';
 
 export const YEAR_MIN = EPOCHS[0].from;
 export const YEAR_MAX = EPOCHS[EPOCHS.length - 1].from;

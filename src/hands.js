@@ -1,26 +1,27 @@
 // Hand control with MediaPipe's pretrained Gesture Recognizer.
 // Runs entirely in the browser: the webcam image never leaves the computer.
 //
-//   ✋ open hand, moving        → move the map
-//   ☝ index up, left / right   → travel in time
-//   ✌ victory, up / down       → zoom in / out
-//   ✊ fist                     → rest (reposition the hand, nothing moves)
-//   👍 thumb up (hold)          → open the nearest event
-//   👎 thumb down (hold)        → close the panel
-//   🤟 "I love you" (hold)      → start / stop the guided tour
+//   open hand, moving         → move the map
+//   index up, left / right    → travel in time
+//   victory, up / down        → zoom in / out
+//   fist                      → rest (reposition the hand, nothing moves)
+//   thumb up (hold)           → open the nearest event
+//   thumb down (hold)         → close the panel
+//   "I love you" (hold)       → start / stop the guided tour
 //
 // Loaded on demand (dynamic import) so visitors who don't use it don't download it.
 
 import { FilesetResolver, GestureRecognizer, DrawingUtils } from '@mediapipe/tasks-vision';
+import { icon } from './icons.js';
 
 export const GESTURES = [
-  { id: 'Open_Palm', icon: '✋', label: 'Déplacer la carte', kind: 'move' },
-  { id: 'Pointing_Up', icon: '☝', label: 'Voyager dans le temps ←→', kind: 'move' },
-  { id: 'Victory', icon: '✌', label: 'Zoomer ↑ / dézoomer ↓', kind: 'move' },
-  { id: 'Closed_Fist', icon: '✊', label: 'Pause (repositionner la main)', kind: 'rest' },
-  { id: 'Thumb_Up', icon: '👍', label: 'Ouvrir l’événement (maintenir)', kind: 'hold' },
-  { id: 'Thumb_Down', icon: '👎', label: 'Fermer le panneau (maintenir)', kind: 'hold' },
-  { id: 'ILoveYou', icon: '🤟', label: 'Visite guidée (maintenir)', kind: 'hold' },
+  { id: 'Open_Palm', icon: 'hand', label: 'Déplacer la carte', kind: 'move' },
+  { id: 'Pointing_Up', icon: 'pointing', turn: 'up', label: 'Voyager dans le temps ←→', kind: 'move' },
+  { id: 'Victory', icon: 'fingers-crossed', turn: 'up', label: 'Zoomer ↑ / dézoomer ↓', kind: 'move' },
+  { id: 'Closed_Fist', icon: 'fist', label: 'Pause (repositionner la main)', kind: 'rest' },
+  { id: 'Thumb_Up', icon: 'thumb-up', label: 'Ouvrir l’événement (maintenir)', kind: 'hold' },
+  { id: 'Thumb_Down', icon: 'thumb-down', label: 'Fermer le panneau (maintenir)', kind: 'hold' },
+  { id: 'ILoveYou', icon: 'metal-hand', label: 'Visite guidée : pouce, index et auriculaire (maintenir)', kind: 'hold' },
 ];
 const BY_ID = Object.fromEntries(GESTURES.map((g) => [g.id, g]));
 
@@ -32,7 +33,7 @@ const DEADZONE = 0.0025;     // ignore tiny jitter (normalised units)
 const PAN_GAIN = 1.6;        // hand across the frame ≈ 1.6 screens
 const YEARS_GAIN = 420;      // hand across the frame ≈ 420 years
 const ZOOM_GAIN = 8;         // hand from top to bottom ≈ 8 zoom levels
-const HOLD_MS = 650;         // hold time for 👍 👎 🤟
+const HOLD_MS = 650;         // hold time for thumb up / down and "I love you"
 const COOLDOWN_MS = 1500;
 
 /**
@@ -130,7 +131,7 @@ export async function startHands(actions) {
     holdStart = now;
     fired = false;
     if (g) ui.rows[g].classList.add('on');
-    ui.cursor.dataset.icon = g ? BY_ID[g].icon : '';
+    ui.cursor.innerHTML = g ? icon(BY_ID[g].icon, BY_ID[g].turn ?? '') : '';
     ui.status.textContent = g ? BY_ID[g].label : 'Montrez votre main à la caméra.';
   }
 
@@ -191,10 +192,10 @@ function buildPanel() {
     <div class="cam">
       <video playsinline muted></video>
       <canvas></canvas>
-      <span class="live">● caméra locale</span>
+      <span class="live">caméra locale</span>
     </div>
     <p class="status"></p>
-    <ul>${GESTURES.map((g) => `<li data-g="${g.id}" class="${g.kind}"><span>${g.icon}</span>${g.label}</li>`).join('')}</ul>`;
+    <ul>${GESTURES.map((g) => `<li data-g="${g.id}" class="${g.kind}"><span>${icon(g.icon, g.turn ?? '')}</span>${g.label}</li>`).join('')}</ul>`;
   document.body.append(panel);
 
   const cursor = document.createElement('div');

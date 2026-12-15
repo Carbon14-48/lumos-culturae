@@ -9,6 +9,7 @@
     "preview": "vite preview --host"
   },
   "devDependencies": {
+    "@iconify-json/game-icons": "^1.2.4",
     "vite": "^6.4.6"
   },
   "dependencies": {

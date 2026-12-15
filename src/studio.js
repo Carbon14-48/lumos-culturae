@@ -7,6 +7,9 @@ import '@fontsource/cormorant-garamond/700.css';
 import '@fontsource/source-sans-3/400.css';
 import '@fontsource/source-sans-3/600.css';
 import './studio.css';
+import { icon, decorate } from './icons.js';
+
+decorate();
 
 const $ = (id) => document.getElementById(id);
 
@@ -108,7 +111,8 @@ function render() {
     if (!el) return;
     el.hidden = !st;
     el.classList.toggle('synthetic', st === 'synthetic');
-    el.textContent = st === 'synthetic' ? '🤖 voix de synthèse en ligne' : '✓ voix enregistrée en ligne';
+    el.innerHTML = icon(st === 'synthetic' ? 'cog' : 'wax-seal');
+    el.append(st === 'synthetic' ? 'voix de synthèse en ligne' : 'voix enregistrée en ligne');
   }));
   summary();
 }
@@ -130,15 +134,15 @@ function card(item, n) {
         <p class="date"></p>
         <h2></h2>
       </div>
-      <span class="online" hidden title="Une voix est déjà en ligne sur le site">✓ en ligne</span>
+      <span class="online" hidden title="Une voix est déjà en ligne sur le site"></span>
     </div>
     <p class="script"></p>
     <div class="controls">
-      <button class="rec">● Enregistrer</button>
+      <button class="rec" data-icon="microphone"><span>Enregistrer</span></button>
       <span class="time"></span>
       <audio controls hidden></audio>
-      <button class="dl" hidden>⬇ Télécharger</button>
-      <button class="del" hidden title="Supprimer la prise">🗑</button>
+      <button class="dl" hidden data-icon="tied-scroll">Télécharger</button>
+      <button class="del" hidden title="Supprimer la prise" data-icon="trash-can"></button>
     </div>
     <p class="file"></p>`;
   el.querySelector('.date').textContent = item.date ?? '';
@@ -153,6 +157,7 @@ function card(item, n) {
     showTake(item, el);
     summary();
   };
+  decorate(el);
   showTake(item, el);
   return el;
 }
@@ -192,7 +197,8 @@ async function toggleRecord(item, el) {
     clearInterval(recording?.timer);
     recording = null;
     el.classList.remove('recording');
-    btn.textContent = '● Réenregistrer';
+    btn.querySelector('span').textContent = 'Réenregistrer';
+    btn.querySelector('svg').outerHTML = icon('microphone');
     const take = {
       blob: new Blob(chunks, { type: recorder.mimeType || MIME }),
       seconds: (performance.now() - t0) / 1000,
@@ -206,10 +212,11 @@ async function toggleRecord(item, el) {
     summary();
   };
   recording = { id: item.id, recorder, timer: setInterval(() => {
-    time.textContent = `● ${fmt((performance.now() - t0) / 1000)}`;
+    time.textContent = fmt((performance.now() - t0) / 1000);
   }, 250) };
   el.classList.add('recording');
-  btn.textContent = '■ Arrêter';
+  btn.querySelector('span').textContent = 'Arrêter';
+  btn.querySelector('svg').outerHTML = icon('plain-square');
   recorder.start(1000);
 }
 
