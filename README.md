@@ -137,6 +137,16 @@ closest to the year shown on the map; the year buttons go through the place's hi
 postcard over today's photo; drag the handle (mouse, finger, or ← → when focused). Picking a year in
 the story row compares that year with today. Best pairs are taken from the same viewpoint, e.g. les Halles.
 
+**Period images and film.** Events before photography get period pictures from Wikimedia Commons
+(`public/archives/commons-*.jpg`): Cuvier's portrait, prince Frédéric-Eugène, two views of the Lizaine
+battle, the 1895 Peugeot bicycle poster, the TVH tramway, André Boulloche. The Liberation (1944) opens
+on real newsreel footage of the French army in Montbéliard (Actualités olympiques n°212, NFB/ONF
+stock shot 42), streamed from the NFB archive: an image entry with
+`"video": { "src", "start", "end" }` plays that excerpt (muted, with controls) then moves on; its
+`src` is the poster frame. Events with a film get a projector badge on their bubble.
+Most events are too old to have been filmed (cinema starts in 1895); INA and British Pathé have
+nothing indexed for Montbéliard itself.
+
 ## Performance notes
 
 - Only the two map layers actually on screen are loaded and drawn (the others are hidden under
@@ -151,5 +161,8 @@ the story row compares that year with today. Best pairs are taken from the same 
 - Archives municipales de Montbéliard images (20Fi…) are marked "Tous droits réservés": local prototype only,
   cote always shown, ask the Archives before any public display.
 - Racines Comtoises postcards belong to the association's collection: ask them before public use.
+- Wikimedia Commons images: public domain, except Cuvier's portrait (Wellcome Collection, CC BY 4.0).
+- The 1944 newsreel is the NFB's viewing copy (burnt-in timecode), streamed, not copied: for public
+  use, license a clean copy from the NFB stock-shot library (archives.nfb.ca).
 - These images are committed and published on the Netlify site at the team's decision; remove them
   from `public/archives/` if the Archives or Racines Comtoises ask.

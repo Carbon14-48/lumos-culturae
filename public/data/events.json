@@ -66,7 +66,16 @@
         }
       ],
       "place": null,
-      "highlight": true
+      "highlight": true,
+      "images": [
+        {
+          "src": "/archives/commons-cuvier.jpg",
+          "caption": "Georges Cuvier",
+          "desc": "Portrait gravé du naturaliste né à Montbéliard (« Baron Cuvier »).",
+          "credit": "Wellcome Collection, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Portrait_of_Georges_Cuvier_Wellcome_L0018482.jpg"
+        }
+      ]
     },
     {
       "id": "hotel-de-ville",
@@ -114,7 +123,18 @@
           "url": "https://www.montbeliard.fr/content/uploads/2024/11/La_Revolution_francaise_et_le_rattachement_du_comte_de_Montbeliard_a_la_France_-_PH15-1.pdf"
         }
       ],
-      "place": null
+      "place": null,
+      "images": [
+        {
+          "src": "/archives/commons-frederic-eugene.jpg",
+          "caption": "Frédéric-Eugène de Wurtemberg",
+          "year": 1792,
+          "approx": true,
+          "desc": "Le prince de Montbéliard, peint vers 1791-1794, peu avant son départ.",
+          "credit": "Domaine public, via Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Friedrich_Eugen_of_W%C3%BCrttemberg.jpg"
+        }
+      ]
     },
     {
       "id": "prise-possession",
@@ -343,7 +363,25 @@
       ],
       "placeVerified": false,
       "placeNote": "Placé aux Batteries du Parc ; les combats se sont étendus le long de la Lizaine.",
-      "highlight": true
+      "highlight": true,
+      "images": [
+        {
+          "src": "/archives/commons-lizaine-bombled.jpg",
+          "caption": "Les chasseurs dans la Lizaine glacée",
+          "year": 1895,
+          "desc": "Le 15e bataillon de marche de chasseurs combat à mi-corps dans la Lizaine, le 16 janvier 1871. Illustration de Louis Bombled (1895).",
+          "credit": "Domaine public, via Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Bataille_d%27H%C3%A9ricourt_(16_janvier_1871),_le_15e_bataillon_de_marche_de_chasseurs_combattant_dans_la_Lizaine.jpg"
+        },
+        {
+          "src": "/archives/commons-lizaine-werder.jpg",
+          "caption": "Le camp allemand du général von Werder",
+          "year": 1871,
+          "desc": "Vue allemande de la bataille : la Landwehr prussienne près d'Héricourt, 16 janvier 1871 (gravure d'après R. Knötel).",
+          "credit": "Domaine public, via Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Bataille_de_la_Lizaine_(1870-1871)_-_02.jpg"
+        }
+      ]
     },
     {
       "id": "stand-de-tir",
@@ -371,7 +409,17 @@
           "url": "https://www.montbeliard.fr/content/uploads/2024/11/Frise_VD.pdf"
         }
       ],
-      "place": null
+      "place": null,
+      "images": [
+        {
+          "src": "/archives/commons-peugeot-1895.jpg",
+          "caption": "Affiche des cycles Peugeot",
+          "year": 1895,
+          "desc": "« Succès sans précédent : Paris-Nantes, les 5 premiers sur bicyclettes Peugeot » — usine de Valentigney. Affiche d'Albert Guillaume.",
+          "credit": "Domaine public (BnF), via Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Peugeot_succ%C3%A8s_sans_pr%C3%A9c%C3%A9dent_Paris_Nantes_1025_kilom%C3%A8tres_sur_route,_les_5_premiers_sur_bicyclette_Peugeot..._-_affiche_-_Albert_Guillaume_-_btv1b90110605.jpg"
+        }
+      ]
     },
     {
       "id": "hopital",
@@ -428,7 +476,27 @@
           "url": "https://www.montbeliard.fr/content/uploads/2024/11/11_web.pdf"
         }
       ],
-      "place": null
+      "place": null,
+      "images": [
+        {
+          "src": "/archives/commons-tvh-ligne.jpg",
+          "caption": "Le TVH sur la ligne Audincourt-Hérimoncourt",
+          "year": 1910,
+          "approx": true,
+          "desc": "La petite locomotive à vapeur et ses voitures longent la route.",
+          "credit": "Domaine public, via Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Tramway_de_la_Vall%C3%A9e_d%E2%80%99H%C3%A9rimoncourt._Ligne_Audincourt-H%C3%A9rimoncourt.jpg"
+        },
+        {
+          "src": "/archives/commons-tvh-arret.jpg",
+          "caption": "L'arrêt du tramway à Hérimoncourt",
+          "year": 1910,
+          "approx": true,
+          "desc": "Carte postale ancienne : les rails au milieu de la rue.",
+          "credit": "Domaine public, via Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Tramway_de_la_Vall%C3%A9e_d%E2%80%99H%C3%A9rimoncourt._H%C3%A9rimoncourt._Arret_du_Tramway.jpg"
+        }
+      ]
     },
     {
       "id": "chasseurs-1907",
@@ -961,6 +1029,19 @@
       "highlight": true,
       "images": [
         {
+          "src": "/archives/onf-liberation-1944.jpg",
+          "video": {
+            "src": "https://archives.nfb.ca/stockshots/videos/DB-216/NFB1940-WW11-33-FG-01/42/DB-216_NFB1940-WW11-33-FG-01_42_WorkingCopy.mov",
+            "start": 3,
+            "end": 33
+          },
+          "caption": "Film : la 1re armée française entre dans Montbéliard",
+          "year": 1944,
+          "desc": "Actualités filmées de novembre 1944 : soldats dans les rues de Montbéliard, foule aux balcons, le général Béthouart en jeep.",
+          "credit": "Les Actualités olympiques n°212 — archives de l'Office national du film du Canada (ONF)",
+          "url": "https://archives.nfb.ca/stockshot/42/"
+        },
+        {
           "src": "/archives/20Fi619.jpg",
           "caption": "Libération de Montbéliard",
           "desc": "Libération de Montbéliard - Place Denfert Rochereau.",
@@ -1089,7 +1170,18 @@
         6.79828,
         47.51024
       ],
-      "placeVerified": true
+      "placeVerified": true,
+      "images": [
+        {
+          "src": "/archives/commons-boulloche.jpg",
+          "caption": "André Boulloche jeune",
+          "year": 1935,
+          "approx": true,
+          "desc": "Étudiant à Polytechnique dans les années 1930, avant la Résistance et la déportation.",
+          "credit": "Domaine public, via Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Andr%C3%A9_Boulloche_polytechnicien.jpg"
+        }
+      ]
     },
     {
       "id": "pont-petite-hollande",

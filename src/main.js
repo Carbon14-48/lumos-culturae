@@ -193,6 +193,12 @@ function makeMarker(item, className, label) {
     img.src = thumbOf(item.images[0].src);
     el.append(img);
     item.bubbleImg = img;
+    if (item.images.some((i) => i.video)) {
+      const badge = document.createElement('i');
+      badge.title = "Film d'archives";
+      badge.innerHTML = icon('film-projector');
+      el.append(badge);
+    }
     if (label) {
       const tag = document.createElement('span');
       tag.textContent = label;

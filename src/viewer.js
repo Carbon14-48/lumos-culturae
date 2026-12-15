@@ -73,6 +73,7 @@ export function openViewer(item, opts = {}) {
 }
 
 export function closeViewer() {
+  stopVideo();
   current = null;
   comparing = false;
   clearTimeout(slideTimer);
@@ -80,14 +81,46 @@ export function closeViewer() {
   stopSpeaking();
 }
 
+// Archive films: an excerpt (start → end, in seconds) streamed from the archive.
+const video = $('v-video');
+let clipEnd = Infinity;
+function stopVideo() {
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  video.hidden = true;
+}
+function showVideo(img) {
+  const { src, start = 0, end = Infinity } = img.video;
+  clipEnd = end;
+  video.hidden = false;
+  video.poster = img.src;
+  video.src = src;
+  video.preload = 'metadata';
+  video.addEventListener('loadedmetadata', () => { video.currentTime = start; }, { once: true });
+  // Starts muted (the narration may be speaking); the controls unmute it.
+  if (!reducedMotion) video.play().catch(() => {});
+}
+video.addEventListener('timeupdate', () => {
+  if (video.currentTime < clipEnd) return;
+  video.pause();
+  if (playing && (current?.images?.length ?? 0) > 1) go(1);
+});
+
 function showImage() {
   const imgs = current.images ?? [];
   const img = imgs[index];
-  $('v-img').hidden = $('v-bg').hidden = !img;
+  if (!img?.video) stopVideo();
+  $('v-img').hidden = !img || !!img.video;
+  $('v-bg').hidden = !img;
   $('v-missing').hidden = !!img;
   $('v-prev').hidden = $('v-next').hidden = $('v-play').hidden = imgs.length < 2;
   $('v-count').textContent = imgs.length > 1 ? `${index + 1} / ${imgs.length}` : '';
-  if (img) {
+  $('viewer').classList.toggle('has-video', !!img?.video);
+  if (img?.video) {
+    $('v-bg').src = img.src;
+    showVideo(img);
+  } else if (img) {
     const el = $('v-img');
     el.src = $('v-bg').src = img.src;
     el.alt = img.caption ?? current.title;
@@ -100,7 +133,7 @@ function showImage() {
   }
   $('v-caption').textContent = img?.caption ?? '';
   $('v-desc').textContent = img?.desc ?? '';
-  $('v-year').textContent = img ? yearLabel(img) : '';
+  $('v-year').innerHTML = !img ? '' : img.video ? `${icon('film-projector')} Film · ${yearLabel(img)}` : yearLabel(img);
   [...$('v-strip').children].forEach((b, i) => b.classList.toggle('on', i === index));
   $('v-strip').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   const credit = img ? [img.credit, img.cote && `cote ${img.cote}`].filter(Boolean).join(', ') : '';
@@ -188,6 +221,8 @@ function scheduleSlide() {
   clearTimeout(slideTimer);
   $('v-play').innerHTML = icon(playing ? 'pause-button' : 'play-button');
   $('v-play').setAttribute('aria-label', playing ? 'Pause du diaporama' : 'Lire le diaporama');
+  // A film moves on by itself when its excerpt ends (see timeupdate).
+  if (current?.images?.[index]?.video) return;
   if (playing && !comparing && (current?.images?.length ?? 0) > 1) slideTimer = setTimeout(() => go(1), SLIDE_MS);
 }
 

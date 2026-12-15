@@ -416,6 +416,19 @@ body:has(#viewer:not([hidden])) #era-card {
   position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px);
   object-fit: cover; filter: blur(18px) brightness(0.45) sepia(0.3);
 }
+#v-video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: transparent;
+}
+/* The native player has its own controls at the bottom */
+#viewer.has-video :is(#v-play, #v-count) { display: none; }
+/* Events with a film get a small projector badge on their bubble */
+.bubble > i {
+  position: absolute; right: -5px; top: -5px; width: 22px; height: 22px; display: grid; place-items: center;
+  border-radius: 50%; border: 2px solid var(--cream); background: var(--c, var(--accent)); color: var(--cream);
+}
+.bubble > i .ico { width: 13px; height: 13px; }
+#v-video[hidden] { display: none; }
+#v-year:has(.ico) { display: inline-flex; align-items: center; gap: 5px; }
 #v-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 #v-img.kb { animation: kenburns 9s ease-out forwards, fade 0.8s ease both; }
 @keyframes kenburns { to { transform: scale(1.14) translate(var(--kx, 0), var(--ky, 0)); } }

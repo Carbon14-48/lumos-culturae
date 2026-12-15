@@ -119,6 +119,8 @@ export const ATTRIBUTION =
   + '(Cassini © BnF/IGN, État-major, SCAN 50 1950, cartes et photographies aériennes historiques 1951–2023, Plan IGN) · Relief : Terrain Tiles (AWS) · '
   + 'Bâtiments : <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> '
   + '© OpenMapTiles © contributeurs OpenStreetMap · Archives municipales de Montbéliard · '
+  + 'Gravures et affiches : Wikimedia Commons (domaine public ; Cuvier : Wellcome Collection, CC BY 4.0) · '
+  + 'Film de la Libération : Les Actualités olympiques n°212, archives de l’<a href="https://archives.nfb.ca/stockshot/42/" target="_blank" rel="noopener">ONF</a> · '
   + 'Narration : voix de synthèse (Microsoft, Rémy et Vivienne), en attendant des voix enregistrées · '
   + 'Icônes : <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (CC BY 3.0)';
 
