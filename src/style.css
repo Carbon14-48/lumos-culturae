@@ -477,6 +477,7 @@ figcaption {
 #v-sources { margin: 0 0 12px; font-size: 12px; color: var(--muted); clear: both; }
 #v-sources a { color: inherit; }
 #v-speak { border-radius: 999px; padding: 7px 16px; background: var(--paper); }
+#v-voice { margin-left: 10px; font-size: 12px; color: var(--muted); font-style: italic; }
 
 /* ---------- credits */
 #credits {

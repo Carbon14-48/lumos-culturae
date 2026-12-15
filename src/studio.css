@@ -53,6 +53,7 @@ article.recording { border-left-color: var(--accent); box-shadow: 0 0 0 2px var(
 .date { margin: 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
 h2 { margin: 0; font-family: var(--display); font-size: 26px; line-height: 1.1; }
 .online { margin-left: auto; font-size: 13px; color: #2f6b2e; font-weight: 600; white-space: nowrap; }
+.online.synthetic { color: var(--muted); font-weight: 400; }
 .script { font-size: 19px; line-height: 1.6; margin: 12px 0; }
 .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .rec { background: var(--accent); color: var(--cream); border: 0; font-weight: 600; }

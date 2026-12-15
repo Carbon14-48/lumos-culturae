@@ -136,6 +136,11 @@ window.addEventListener('keydown', (ev) => {
 // When there is none, the browser's French voice reads the text instead.
 let audio = null;
 
+// Which recordings are synthetic (made by scripts/generate-voices.py).
+let generated = null;
+const loadGenerated = () => (generated ??= fetch('/audio/generated.json')
+  .then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+
 export function stopSpeaking() {
   window.speechSynthesis?.cancel();
   if (audio) {
@@ -165,7 +170,13 @@ export function speak(item, onEnd, opts = {}) {
   };
   a.onerror = fallback;
   a.onended = () => { if (audio === a) { audio = null; done(); } };
-  a.onloadedmetadata = () => { if (audio === a) opts.onAudio?.(a.duration); };
+  a.onloadedmetadata = () => {
+    if (audio !== a) return;
+    opts.onAudio?.(a.duration);
+    loadGenerated().then((g) => {
+      if (audio === a) $('v-voice').textContent = g[item.id] ? 'voix de synthèse' : 'voix enregistrée';
+    });
+  };
   a.play().catch(fallback);
 }
 
@@ -179,6 +190,7 @@ function speakWithBrowserVoice(item, onEnd) {
   const fr = synth.getVoices().find((v) => v.lang?.startsWith('fr'));
   if (fr) u.voice = fr;
   u.onend = u.onerror = () => onEnd();
+  $('v-voice').textContent = 'voix du navigateur';
   synth.speak(u);
 }
 
@@ -186,6 +198,7 @@ let speaking = false;
 function setSpeakButton(on) {
   speaking = on;
   $('v-speak').textContent = on ? '⏹ Arrêter' : '🔊 Écouter';
+  if (!on) $('v-voice').textContent = '';
 }
 
 $('v-speak').addEventListener('click', () => {

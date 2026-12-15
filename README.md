@@ -79,6 +79,13 @@ Without a camera: `lumos.hands.feed('Open_Palm', 0.5, 0.5)` in the console simul
    the browser. Then **⬇ Tout télécharger**: files are named `<id>.webm` (or `.m4a` on Safari).
 2. Convert and add them: `scripts/add-voices.sh ~/Downloads/*.webm` → `public/audio/<id>.mp3`
    (mono 64 kbit/s, volume normalised, silences trimmed). Commit and push.
+Synthetic narration (until real voices exist): `scripts/generate-voices.py` makes
+`public/audio/<id>.mp3` for every event (voice Rémy) and place (Vivienne) with Microsoft's neural
+voices via `edge-tts` (`pip install edge-tts`; unofficial access to Edge's read-aloud service: fine
+for a prototype, use an Azure Speech account for a real installation). It only regenerates changed
+texts, and never overwrites team recordings (those are not listed in `public/audio/generated.json`;
+`add-voices.sh` removes an id from that list). The viewer labels which kind of voice is playing.
+
 3. The site plays `/audio/<id>.mp3` for the tour and the 🔊 button, and falls back to the computer
    voice when a recording is missing. The tour waits for the whole recording before moving on.
 

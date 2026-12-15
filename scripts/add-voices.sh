@@ -10,4 +10,6 @@ for f in "$@"; do
     -af "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5:LRA=11" \
     -codec:a libmp3lame -b:a 64k "public/audio/$id.mp3"
   echo "✓ public/audio/$id.mp3 ($(du -h "public/audio/$id.mp3" | cut -f1))"
+  # A real voice now: take it off the generated list so generate-voices.py never overwrites it.
+  python3 -I -c "import json,sys; p='public/audio/generated.json'; d=json.load(open(p)); d.pop(sys.argv[1],None); json.dump(d,open(p,'w'),ensure_ascii=False,indent=1,sort_keys=True)" "$id" 2>/dev/null || true
 done

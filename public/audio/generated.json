@@ -1,0 +1,218 @@
+{
+ "biens-nationaux": {
+  "hash": "47459db3646b",
+  "voice": "Remy"
+ },
+ "boulloche": {
+  "hash": "de56463ca83d",
+  "voice": "Remy"
+ },
+ "canal-rhone-rhin": {
+  "hash": "8a83eed4bd77",
+  "voice": "Remy"
+ },
+ "centenaire-cuvier-1911": {
+  "hash": "e8c7ee767856",
+  "voice": "Remy"
+ },
+ "chasseurs-1907": {
+  "hash": "da80d1dfa122",
+  "voice": "Remy"
+ },
+ "chateau": {
+  "hash": "9170ae8a1666",
+  "voice": "Vivienne"
+ },
+ "chemin-de-fer": {
+  "hash": "ebef727e7ffb",
+  "voice": "Remy"
+ },
+ "chiffogne": {
+  "hash": "04e46f7867d4",
+  "voice": "Remy"
+ },
+ "cles-de-la-ville": {
+  "hash": "73182d1410e3",
+  "voice": "Remy"
+ },
+ "couverture-lizaine": {
+  "hash": "a9dd72b9d30c",
+  "voice": "Remy"
+ },
+ "crue-1910": {
+  "hash": "a45b42abe557",
+  "voice": "Remy"
+ },
+ "crue-1913": {
+  "hash": "5dee3e8a7fd2",
+  "voice": "Remy"
+ },
+ "cuvier": {
+  "hash": "77f465ec760e",
+  "voice": "Vivienne"
+ },
+ "depart-prince": {
+  "hash": "9d4cdf545fad",
+  "voice": "Remy"
+ },
+ "enclos": {
+  "hash": "847edf08d8d3",
+  "voice": "Vivienne"
+ },
+ "fete-du-franc-1926": {
+  "hash": "f9cfd788beb5",
+  "voice": "Remy"
+ },
+ "fevres": {
+  "hash": "a6659095af4d",
+  "voice": "Vivienne"
+ },
+ "fin-vogt-goguel": {
+  "hash": "2c7607c8b668",
+  "voice": "Remy"
+ },
+ "fonderie-sahler": {
+  "hash": "2c3efb178808",
+  "voice": "Remy"
+ },
+ "fosses": {
+  "hash": "9a1030a88a6c",
+  "voice": "Vivienne"
+ },
+ "gare": {
+  "hash": "d09ea98d7236",
+  "voice": "Vivienne"
+ },
+ "halles": {
+  "hash": "b0549e01b374",
+  "voice": "Vivienne"
+ },
+ "hiver-1788": {
+  "hash": "acfae955c27b",
+  "voice": "Remy"
+ },
+ "hopital": {
+  "hash": "b8a4f09cba0e",
+  "voice": "Remy"
+ },
+ "horlogerie-marti": {
+  "hash": "e3b40dfb7ab6",
+  "voice": "Remy"
+ },
+ "horlogerie-roux": {
+  "hash": "5a440ed10a47",
+  "voice": "Remy"
+ },
+ "hotel-de-ville": {
+  "hash": "7c1395ffaa5e",
+  "voice": "Remy"
+ },
+ "jules-andre-peugeot": {
+  "hash": "54793fea9095",
+  "voice": "Remy"
+ },
+ "jumelage-ludwigsburg": {
+  "hash": "43c234c4d546",
+  "voice": "Remy"
+ },
+ "kermesse-1921": {
+  "hash": "e8252edea275",
+  "voice": "Remy"
+ },
+ "liberation-1944": {
+  "hash": "f69bd66a2eaf",
+  "voice": "Remy"
+ },
+ "lizaine-1871": {
+  "hash": "fed80067243e",
+  "voice": "Remy"
+ },
+ "loup-grand-jardin": {
+  "hash": "fe2a81c4beff",
+  "voice": "Remy"
+ },
+ "luzine": {
+  "hash": "e18a3dd095bf",
+  "voice": "Vivienne"
+ },
+ "maimboeuf": {
+  "hash": "7ef5ada2014c",
+  "voice": "Vivienne"
+ },
+ "monument-aux-morts": {
+  "hash": "c46bb1f98653",
+  "voice": "Remy"
+ },
+ "naissance-cuvier": {
+  "hash": "3a96bd6c489b",
+  "voice": "Remy"
+ },
+ "occupation-1940": {
+  "hash": "c4ceb3480228",
+  "voice": "Remy"
+ },
+ "parc-des-princes": {
+  "hash": "8cf7a7361f21",
+  "voice": "Remy"
+ },
+ "parc-pres-la-rose": {
+  "hash": "decff80f93a9",
+  "voice": "Remy"
+ },
+ "peugeot-cycles": {
+  "hash": "4d90eeb82f3b",
+  "voice": "Remy"
+ },
+ "peugeot-prairie": {
+  "hash": "8cbe0c839962",
+  "voice": "Remy"
+ },
+ "pietonnisation": {
+  "hash": "7e1e96918b96",
+  "voice": "Remy"
+ },
+ "pont-petite-hollande": {
+  "hash": "973bac775e8b",
+  "voice": "Remy"
+ },
+ "population-1724": {
+  "hash": "e29449a6bf19",
+  "voice": "Remy"
+ },
+ "population-1866": {
+  "hash": "e08f2a4cbfb6",
+  "voice": "Remy"
+ },
+ "prise-possession": {
+  "hash": "31d39abe61bc",
+  "voice": "Remy"
+ },
+ "rattachement": {
+  "hash": "9ffef2bf4675",
+  "voice": "Remy"
+ },
+ "saint-martin": {
+  "hash": "6e9fbc5e7309",
+  "voice": "Vivienne"
+ },
+ "schliffe": {
+  "hash": "1ca636bd3a2d",
+  "voice": "Remy"
+ },
+ "stand-de-tir": {
+  "hash": "2ae8e2a221c3",
+  "voice": "Remy"
+ },
+ "toboggan": {
+  "hash": "656452b4c80c",
+  "voice": "Remy"
+ },
+ "tramway-tvh": {
+  "hash": "212466d80987",
+  "voice": "Remy"
+ },
+ "velodrome": {
+  "hash": "5cc1a6ba6e17",
+  "voice": "Remy"
+ }
+}

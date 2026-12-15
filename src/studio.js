@@ -79,13 +79,17 @@ let takes = await loadTakes();
 
 // A recording already on the site? (Vite's dev server answers missing files
 // with index.html, so check the content type, not just the status.)
+// 'synthetic' (generated voice, waiting for a real one), 'recorded', or null.
 const online = {};
+const generated = fetch('/audio/generated.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 async function checkOnline(id) {
   if (id in online) return online[id];
+  let ok = false;
   try {
     const r = await fetch(`/audio/${id}.mp3`, { method: 'HEAD' });
-    online[id] = r.ok && (r.headers.get('content-type') ?? '').startsWith('audio');
-  } catch { online[id] = false; }
+    ok = r.ok && (r.headers.get('content-type') ?? '').startsWith('audio');
+  } catch { /* offline */ }
+  online[id] = ok ? ((await generated)[id] ? 'synthetic' : 'recorded') : null;
   return online[id];
 }
 
@@ -99,9 +103,12 @@ const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(
 function render() {
   const list = LISTS[tab];
   $('list').replaceChildren(...list.map((item, n) => card(item, n)));
-  list.forEach((item) => checkOnline(item.id).then((ok) => {
+  list.forEach((item) => checkOnline(item.id).then((st) => {
     const el = document.querySelector(`[data-id="${item.id}"] .online`);
-    if (el) el.hidden = !ok;
+    if (!el) return;
+    el.hidden = !st;
+    el.classList.toggle('synthetic', st === 'synthetic');
+    el.textContent = st === 'synthetic' ? '🤖 voix de synthèse en ligne' : '✓ voix enregistrée en ligne';
   }));
   summary();
 }
