@@ -731,3 +731,42 @@ body.table #map { cursor: none; }
   #viewer.just-won #v-seal { animation: stamp 2.4s 0.8s ease both; }
 }
 @keyframes focus-in { from { opacity: 0; scale: 0.96; } }
+
+/* ---------- larger type, so the story reads from a distance (team request) */
+#v-body h2 { font-size: 34px; }
+#v-text { font-size: 19px; }
+#v-date { font-size: 15px; }
+#v-sources { font-size: 14px; }
+#v-caption { font-size: 19px; }
+#v-desc { font-size: 15px; }
+#v-speak, #v-card { font-size: 16px; }
+.quiz-q { font-size: 26px; }
+.quiz-choices button { font-size: 18px; padding: 11px 14px; }
+.quiz-choices button span { width: 30px; height: 30px; font-size: 15px; }
+.quiz-feedback { font-size: 16px; }
+.v-quiz-head { font-size: 14px; }
+.pc-text { font-size: 21px; }
+@media (min-width: 900px) {
+  #v-body { grid-template-columns: minmax(0, 2.1fr) minmax(220px, 1fr); }
+  #v-main { padding: 40px 48px 32px; }
+  #v-date { font-size: 18px; }
+  #v-body h2 { font-size: 56px; margin-bottom: 20px; }
+  #v-text { font-size: 30px; line-height: 1.42; }
+  #v-note { font-size: 17px; }
+  #v-sources { font-size: 16px; }
+  #v-speak, #v-card { font-size: 18px; padding: 10px 22px; }
+  #v-voice { font-size: 15px; }
+  #v-caption { font-size: 24px; }
+  #v-desc { font-size: 17px; }
+  #v-credit { font-size: 15px; }
+  #v-year { font-size: 30px; }
+  #v-turn, #v-turn-back { font-size: 18px; padding: 11px 22px; }
+  figcaption { padding-right: 240px; }
+  #viewer.has-quiz #v-figure { grid-template-columns: minmax(0, 1fr) clamp(360px, 32vw, 480px); }
+  #v-quiz .quiz-q { font-size: 32px; }
+  #v-quiz .quiz-choices button { font-size: 20px; }
+  .v-quiz-head { font-size: 15px; }
+  #v-skip { font-size: 16px; }
+  #v-postmark { font-size: 14px; }
+  #v-postmark b { font-size: 26px; }
+}
