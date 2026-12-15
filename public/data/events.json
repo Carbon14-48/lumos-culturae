@@ -603,6 +603,19 @@
       "text": "Les 4 et 5 juin 1911, la ville fête les cent ans du collège Cuvier (1811-1911). Cortège historique, chars des tonneliers et de l'horlogerie, enfants en costumes traditionnels, voitures décorées pesées sur le pont à bascule : toute la ville défile, drapeaux aux fenêtres.",
       "images": [
         {
+          "src": "/archives/ia-mammouth-1911.jpg",
+          "video": {
+            "src": "/videos/ia-mammouth-1911.mp4",
+            "repeat": 2
+          },
+          "ai": true,
+          "caption": "Le Mammouth défile",
+          "year": 1911,
+          "approx": true,
+          "desc": "Le char du mammouth, clin d'œil au paléontologue Cuvier, remonte la rue de la Sous-Préfecture pavoisée.",
+          "credit": "Animation générée par IA (Kling) à partir d'une carte postale ancienne — ce n'est pas un film d'époque (carte 20Fi644, Archives municipales)"
+        },
+        {
           "src": "/archives/20Fi646.jpg",
           "caption": "Centenaire collège Cuvier  1811-1911 - Souvenir des fêtes des 4 et 5 juin 1911",
           "year": 1911,

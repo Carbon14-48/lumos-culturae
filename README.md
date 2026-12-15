@@ -144,6 +144,11 @@ on real newsreel footage of the French army in Montbéliard (Actualités olympiq
 stock shot 42), streamed from the NFB archive: an image entry with
 `"video": { "src", "start", "end" }` plays that excerpt (muted, with controls) then moves on; its
 `src` is the poster frame. Events with a film get a projector badge on their bubble.
+**Animated postcards (AI).** Three team clips made with Kling from archive postcards
+(`public/videos/ia-*.mp4`, re-encoded with faststart, ~600 KB each; originals `kling_*.mp4` are
+gitignored): the 1911 Cuvier mammoth float, la Passerelle (Saint-Maimbœuf), a carriage at the station.
+Entries carry `"ai": true`: the badge reads "Animation IA" and the credit says it is not period footage.
+`"repeat": 2` plays a 5 s clip twice before the slideshow moves on.
 Most events are too old to have been filmed (cinema starts in 1895); INA and British Pathé have
 nothing indexed for Montbéliard itself.
 

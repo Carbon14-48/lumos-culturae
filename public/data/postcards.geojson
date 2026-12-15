@@ -338,6 +338,19 @@
             "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi576/ILUMP31734"
           },
           {
+            "src": "/archives/ia-gare.jpg",
+            "video": {
+              "src": "/videos/ia-gare.mp4",
+              "repeat": 2
+            },
+            "ai": true,
+            "caption": "Une calèche devant la gare",
+            "year": 1908,
+            "approx": true,
+            "desc": "La gare de Montbéliard au début du XXe siècle, colorisée et animée : calèche et voyageurs sur la place.",
+            "credit": "Animation générée par IA (Kling) à partir d'une carte postale ancienne — ce n'est pas un film d'époque (carte postale de la gare)"
+          },
+          {
             "src": "/archives/20Fi470.jpg",
             "caption": "La gare de Montbéliard",
             "desc": "La gare, place de la gare (actuelle place du Général de Gaulle), avenue des Alliés, café de la gare, le café de Mulhouse, le bureau de l'octroi, des calèches garée, carte postale animée.",
@@ -860,6 +873,19 @@
             "cote": "20Fi588",
             "credit": "Archives municipales de Montbéliard",
             "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi588/ILUMP31734"
+          },
+          {
+            "src": "/archives/ia-passerelle.jpg",
+            "video": {
+              "src": "/videos/ia-passerelle.mp4",
+              "repeat": 2
+            },
+            "ai": true,
+            "caption": "La Passerelle sur l’Allan",
+            "year": 1910,
+            "approx": true,
+            "desc": "L'Allan, la passerelle du chemin de la Passerelle et la cheminée d'usine (carte L. Tallat, éditeur).",
+            "credit": "Animation générée par IA (Kling) à partir d'une carte postale ancienne — ce n'est pas un film d'époque (carte « La Passerelle », L. Tallat éd.)"
           },
           {
             "src": "/archives/20Fi591.jpg",

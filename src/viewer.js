@@ -19,7 +19,7 @@ let comparing = false;
 
 // Today's photo of a place (the Wikimedia ones live in /photos/).
 const modernOf = (item) => (item?.images ?? []).find((i) => i.src.startsWith('/photos/'));
-const isOld = (img) => img && !img.src.startsWith('/photos/') && img.year != null;
+const isOld = (img) => img && !img.video && !img.src.startsWith('/photos/') && img.year != null;
 
 export const isOpen = () => !$('viewer').hidden;
 
@@ -81,9 +81,12 @@ export function closeViewer() {
   stopSpeaking();
 }
 
-// Archive films: an excerpt (start → end, in seconds) streamed from the archive.
+// Videos: archive films (an excerpt, start → end in seconds) or short clips
+// played `repeat` times. Then the slideshow moves on.
 const video = $('v-video');
 let clipEnd = Infinity;
+let clipStart = 0;
+let plays = 1;
 function stopVideo() {
   video.pause();
   video.removeAttribute('src');
@@ -91,8 +94,10 @@ function stopVideo() {
   video.hidden = true;
 }
 function showVideo(img) {
-  const { src, start = 0, end = Infinity } = img.video;
+  const { src, start = 0, end = Infinity, repeat = 1 } = img.video;
   clipEnd = end;
+  clipStart = start;
+  plays = repeat;
   video.hidden = false;
   video.poster = img.src;
   video.src = src;
@@ -101,11 +106,14 @@ function showVideo(img) {
   // Starts muted (the narration may be speaking); the controls unmute it.
   if (!reducedMotion) video.play().catch(() => {});
 }
-video.addEventListener('timeupdate', () => {
-  if (video.currentTime < clipEnd) return;
+function clipDone() {
+  if (plays <= 0) return;   // already finished (a late timeupdate)
+  if (--plays > 0) { video.currentTime = clipStart; video.play().catch(() => {}); return; }
   video.pause();
   if (playing && (current?.images?.length ?? 0) > 1) go(1);
-});
+}
+video.addEventListener('timeupdate', () => { if (video.currentTime >= clipEnd) clipDone(); });
+video.addEventListener('ended', clipDone);
 
 function showImage() {
   const imgs = current.images ?? [];
@@ -133,7 +141,7 @@ function showImage() {
   }
   $('v-caption').textContent = img?.caption ?? '';
   $('v-desc').textContent = img?.desc ?? '';
-  $('v-year').innerHTML = !img ? '' : img.video ? `${icon('film-projector')} Film · ${yearLabel(img)}` : yearLabel(img);
+  $('v-year').innerHTML = !img ? '' : img.video ? `${icon('film-projector')} ${img.ai ? 'Animation IA' : 'Film'} · ${yearLabel(img)}` : yearLabel(img);
   [...$('v-strip').children].forEach((b, i) => b.classList.toggle('on', i === index));
   $('v-strip').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   const credit = img ? [img.credit, img.cote && `cote ${img.cote}`].filter(Boolean).join(', ') : '';

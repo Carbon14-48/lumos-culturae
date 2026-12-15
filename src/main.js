@@ -195,7 +195,7 @@ function makeMarker(item, className, label) {
     item.bubbleImg = img;
     if (item.images.some((i) => i.video)) {
       const badge = document.createElement('i');
-      badge.title = "Film d'archives";
+      badge.title = item.images.some((i) => i.video && !i.ai) ? "Film d'archives" : 'Carte postale animée';
       badge.innerHTML = icon('film-projector');
       el.append(badge);
     }
