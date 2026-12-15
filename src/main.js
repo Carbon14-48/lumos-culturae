@@ -325,12 +325,11 @@ function applyYear(year) {
   // layer f+1; every other layer is invisible (faded out, or hidden under an
   // opaque one) and must NOT be drawn or downloaded. Fades are gradual, so
   // the next layer has time to load while the current one fades.
-  // Outside a fade (most years) only the current map is drawn: the next one
-  // would be entirely hidden under it.
+  // The next map stays loaded under the current one, so it's ready the moment
+  // the fade starts.
   const f = Math.floor(t);
-  const fading = t - f > 1e-3;
   for (let i = 0; i <= LAST; i++) {
-    setLayer(`epoch-${i}`, i === f || (fading && i === f + 1), i === LAST ? 1 : clamp01(i + 1 - t));
+    setLayer(`epoch-${i}`, i === f || i === f + 1, i === LAST ? 1 : clamp01(i + 1 - t));
   }
   // Modern buildings rise only as we reach today.
   const b = is3D ? clamp01(t - (LAST - 1)) : 0;
