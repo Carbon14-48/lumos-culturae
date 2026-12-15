@@ -4,3 +4,4 @@ public/mediapipe/wasm/
 montbeliard-site.zip
 __pycache__/
 kling_*.mp4
+.admin-data/

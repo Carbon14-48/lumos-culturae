@@ -165,6 +165,27 @@ Small screens keep the side panel (quiz under the photo, no turning).
 The team's texts (`cards.json` backs) are also the descriptions and narration of la Gare, les Halles,
 le Château, the 1910 flood and the Cuvier centenary.
 
+## Admin panel (`/admin.html`)
+
+For the team: add, modify and delete events, with photos, videos or no media, a position picked on a map
+(or none: timeline only), sources, and the guided-tour flag. Protected by a password.
+
+- **Setup on Netlify (once):** Site configuration → Environment variables → add `ADMIN_PASSWORD`
+  (choose a strong one), then redeploy. Without it the panel answers "mot de passe non configuré".
+- **How it works:** `netlify/functions/` (Netlify Functions) + Netlify Blobs storage.
+  `/api/events` returns the edited list, or `public/data/events.json` until the first save;
+  "Revenir à la liste d'origine" forgets the edits. Saves send the whole list with a version number:
+  if two people save at once, the second is asked to reload instead of overwriting.
+- **Media:** photos are shrunk in the browser (1600 px, JPEG) before upload; videos MP4/WebM up to 5.8 MB
+  (Netlify's request limit), with a poster frame taken automatically. Served from `/api/media/<id>`.
+- Changing an event's text sets `audio: false`: the site then reads the new text with the browser's
+  voice instead of the old recording. Regenerate voices with `scripts/generate-voices.py` if needed
+  (it reads `public/data/events.json`, so copy the edited list there first).
+- Everything is validated on the server (known fields only, http(s) links, plain text); the site
+  escapes texts before display.
+- **Locally:** `npm run dev` serves the same API, storing in `.admin-data/` (gitignored);
+  password `admin` unless `ADMIN_PASSWORD` is set.
+
 ## Collectible postcards (quiz)
 
 `public/data/cards.json` (texts and quizzes by the team). Each card: an archive picture on the front,

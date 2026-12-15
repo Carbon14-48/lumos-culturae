@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Administration — Lumos Culturae</title>
+    <meta name="robots" content="noindex, nofollow" />
+  </head>
+  <body>
+    <!-- Login -->
+    <section id="login" hidden>
+      <form id="login-form">
+        <p class="kicker">Lumos Culturae · équipe</p>
+        <h1>Administration</h1>
+        <label>Mot de passe <input id="password" type="password" autocomplete="current-password" required /></label>
+        <button type="submit">Entrer</button>
+        <p id="login-error" class="error" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- Editor -->
+    <div id="app" hidden>
+      <header>
+        <div><p class="kicker">Lumos Culturae</p><h1>Événements</h1></div>
+        <p id="status"></p>
+        <div class="header-actions">
+          <a href="/" target="_blank" rel="noopener">Voir le site</a>
+          <button id="logout" class="ghost">Se déconnecter</button>
+        </div>
+      </header>
+      <main>
+        <aside id="list-pane">
+          <div class="list-tools">
+            <input id="search" type="search" placeholder="Rechercher…" />
+            <button id="new-event">+ Nouvel événement</button>
+          </div>
+          <ul id="list"></ul>
+          <details class="danger-zone">
+            <summary>Options avancées</summary>
+            <p>Revenir à la liste d'origine (celle du fichier du site) : toutes les modifications faites ici seront perdues.</p>
+            <button id="reset-all" class="danger">Revenir à la liste d'origine</button>
+          </details>
+        </aside>
+
+        <section id="editor">
+          <p id="empty-editor">Choisissez un événement à gauche, ou créez-en un nouveau.</p>
+          <form id="form" hidden>
+            <div class="form-head">
+              <h2 id="form-title"></h2>
+              <span id="form-id"></span>
+            </div>
+
+            <fieldset>
+              <legend>L'événement</legend>
+              <label class="wide">Titre <input name="title" required maxlength="200" /></label>
+              <div class="row">
+                <label>Année <input name="year" type="number" step="any" min="1000" max="2100" required />
+                  <small>Utilisée pour la frise. Décimales possibles pour ordonner deux événements de la même année (1944.88).</small></label>
+                <label>Date affichée <input name="date" maxlength="120" placeholder="ex. 4 et 5 juin 1911" /></label>
+              </div>
+              <label class="wide">Texte <textarea name="text" rows="7" maxlength="6000"></textarea>
+                <small>Le texte du dos de la carte, lu par la narration.</small></label>
+              <label class="check"><input name="highlight" type="checkbox" /> Inclure dans la visite guidée</label>
+            </fieldset>
+
+            <fieldset>
+              <legend>Position sur la carte</legend>
+              <div class="choice">
+                <label><input type="radio" name="placeMode" value="map" /> Sur la carte</label>
+                <label><input type="radio" name="placeMode" value="none" /> Sans position (seulement sur la frise)</label>
+              </div>
+              <div id="place-box">
+                <p class="hint">Cliquez sur la carte pour placer l'événement.</p>
+                <div id="picker"></div>
+                <p id="coords"></p>
+                <label class="check"><input name="approx" type="checkbox" /> Position approximative</label>
+                <label class="wide">Note sur la position <input name="placeNote" maxlength="300" /></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Photos et vidéos</legend>
+              <p class="hint">Aucune, une ou plusieurs. Photos : JPEG, PNG ou WebP (réduites automatiquement).
+                Vidéos : MP4 ou WebM, 5,8 Mo maximum.</p>
+              <div id="media"></div>
+              <div class="media-add">
+                <label class="button">+ Ajouter une photo <input id="add-photo" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden /></label>
+                <label class="button">+ Ajouter une vidéo <input id="add-video" type="file" accept="video/mp4,video/webm" hidden /></label>
+              </div>
+              <p id="upload-status" aria-live="polite"></p>
+            </fieldset>
+
+            <fieldset>
+              <legend>Sources</legend>
+              <div id="sources"></div>
+              <button type="button" id="add-source" class="ghost">+ Ajouter une source</button>
+            </fieldset>
+
+            <div class="form-actions">
+              <button type="submit" class="primary">Enregistrer</button>
+              <button type="button" id="cancel" class="ghost">Annuler les changements</button>
+              <button type="button" id="delete" class="danger">Supprimer l'événement</button>
+            </div>
+            <p id="form-error" class="error" aria-live="polite"></p>
+          </form>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/admin.js"></script>
+  </body>
+</html>

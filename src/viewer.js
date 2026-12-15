@@ -6,6 +6,9 @@ import { eraAt } from './eras.js';
 import { icon } from './icons.js';
 import { cardFor, buildQuiz, isCollected } from './cards.js';
 
+// Event texts can come from the admin panel: escape them before building HTML.
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
 const thumbOf = (src) => src.replace(/^\/(archives|photos)\//, '/thumbs/');
 
 const $ = (id) => document.getElementById(id);
@@ -56,7 +59,7 @@ export function openViewer(item, opts = {}) {
   const years = new Set(imgs.map((i) => i.year));
   $('v-strip').hidden = item.kind !== 'place' || years.size < 2;
   $('v-strip').innerHTML = $('v-strip').hidden ? '' : imgs.map((img, i) =>
-    `<button data-i="${i}" aria-label="${img.caption ?? ''}"${img.video ? ' class="vid"' : ''}><img src="${thumbOf(img.src)}" alt="" loading="lazy">`
+    `<button data-i="${i}" aria-label="${esc(img.caption)}"${img.video ? ' class="vid"' : ''}><img src="${esc(thumbOf(img.src))}" alt="" loading="lazy">`
     + (img.video ? `<i>${icon('play-button')}</i>` : '')
     + `<span>${img.year == null ? '—' : img.year >= 2026 ? 'Auj.' : img.year}</span></button>`).join('');
   $('v-date').textContent = item.date ?? '';
@@ -72,7 +75,7 @@ export function openViewer(item, opts = {}) {
   const src = item.sources ?? [];
   $('v-sources').innerHTML = src.length
     ? 'Source' + (src.length > 1 ? 's' : '') + ' : ' + src.map((x) =>
-      `<a href="${x.url}" target="_blank" rel="noopener">${x.label}</a>`).join(' · ')
+      (x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>` : esc(x.label))).join(' · ')
     : '';
   // Replay the entrance animation for each new item.
   v.hidden = false;
@@ -219,12 +222,12 @@ function showImage() {
   $('v-caption').textContent = img?.caption ?? '';
   $('v-desc').textContent = img?.desc ?? '';
   if (img) $('v-stamp').querySelector('img').src = thumbOf(img.src);
-  $('v-year').innerHTML = !img ? '' : img.video ? `${icon('film-projector')} ${img.ai ? 'Animation IA' : 'Film'} · ${yearLabel(img)}` : yearLabel(img);
+  $('v-year').innerHTML = !img ? '' : img.video ? `${icon('film-projector')} ${img.ai ? 'Animation IA' : 'Film'}${img.year != null ? ` · ${yearLabel(img)}` : ''}` : yearLabel(img);
   [...$('v-strip').children].forEach((b, i) => b.classList.toggle('on', i === index));
   $('v-strip').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   const credit = img ? [img.credit, img.cote && `cote ${img.cote}`].filter(Boolean).join(', ') : '';
   $('v-credit').innerHTML = credit
-    ? (img.url ? `<a href="${img.url}" target="_blank" rel="noopener">${credit}</a>` : credit) : '';
+    ? (img.url ? `<a href="${esc(img.url)}" target="_blank" rel="noopener">${esc(credit)}</a>` : esc(credit)) : '';
   // Avant / Après is offered on places that have a photo of today.
   $('v-compare-btn').hidden = current.kind !== 'place' || !modernOf(current)
     || !imgs.some(isOld);
@@ -250,7 +253,7 @@ function showCompare() {
   $('v-desc').textContent = 'Faites glisser la poignée pour passer d\u2019une époque à l\u2019autre.';
   const link = (img) => {
     const text = [img.credit, img.cote && `cote ${img.cote}`].filter(Boolean).join(', ');
-    return img.url ? `<a href="${img.url}" target="_blank" rel="noopener">${text}</a>` : text;
+    return img.url ? `<a href="${esc(img.url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
   };
   $('v-credit').innerHTML = `Avant : ${link(before)} · Après : ${link(after)}`;
 }
@@ -368,6 +371,9 @@ export function speak(item, onEnd, opts = {}) {
   stopSpeaking();
   setSpeakButton(true);
   const done = () => { setSpeakButton(false); onEnd?.(); };
+  // audio: false — the text was changed in the admin panel, so the recorded
+  // voice no longer matches it: read it with the browser's voice.
+  if (item.audio === false) { speakWithBrowserVoice(item, done); return; }
   const a = new Audio(`/audio/${item.id}.mp3`);
   audio = a;
   let fellBack = false;

@@ -69,7 +69,8 @@ async function mic() {
 
 // ---------------------------------------------------------------- data
 const [events, places] = await Promise.all([
-  fetch('/data/events.json').then((r) => r.json()).then((d) => d.events),
+  fetch('/api/events').then((r) => (r.ok ? r.json() : Promise.reject()))
+    .catch(() => fetch('/data/events.json').then((r) => r.json())).then((d) => d.events),
   fetch('/data/postcards.geojson').then((r) => r.json())
     .then((d) => d.features.map((f) => f.properties)),
 ]);

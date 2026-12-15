@@ -219,9 +219,19 @@ function makeMarker(item, className, label) {
   item.marker = new maplibregl.Marker({ element: wrap }).setLngLat(item.place).addTo(map);
 }
 
+// Events come from the admin panel's API (Netlify). If it isn't there (plain
+// static hosting, offline), the file shipped with the site is used.
+async function loadEvents() {
+  try {
+    const r = await fetch('/api/events');
+    if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) return await r.json();
+  } catch { /* fall back */ }
+  return fetch('/data/events.json').then((r) => r.json());
+}
+
 async function loadContent() {
   const [ev, pc] = await Promise.all([
-    fetch('/data/events.json').then((r) => r.json()),
+    loadEvents(),
     fetch('/data/postcards.geojson').then((r) => r.json()),
   ]);
   events = ev.events.map((e) => ({ kind: 'event', ...e })).sort((a, b) => a.year - b.year);
