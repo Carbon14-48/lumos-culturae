@@ -1,0 +1,429 @@
+import maplibregl from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import './style.css';
+
+import {
+  EPOCHS, ATTRIBUTION, TERRAIN_SOURCE, TERRAIN_EXAGGERATION, BUILDINGS_SOURCE,
+  YEAR_MIN, YEAR_MAX, yearToT,
+} from './epochs.js';
+import { state, set, subscribe } from './state.js';
+import { connectTracker } from './tracker.js';
+import { openViewer, closeViewer, isOpen } from './viewer.js';
+
+const $ = (id) => document.getElementById(id);
+const LAST = EPOCHS.length - 1;
+const LENS_RADIUS = 140;     // px
+const TOKEN_SNAP = 60;       // px: how close the token must be to a pin
+const EVENT_WINDOW = 12;     // years: an event pin is visible within ± this of its year
+const EVENT_NEAR = 3;        // years: "nearby event" chip in the timebar
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+// ---------------------------------------------------------------- styles
+// Main map: every epoch stacked, oldest on top, so fading an old map out
+// reveals the next one underneath. Today is the bottom layer, always opaque.
+const epochLayer = (i) => ({
+  id: `epoch-${i}`,
+  type: 'raster',
+  source: `epoch-${i}`,
+  paint: { 'raster-fade-duration': 0, 'raster-opacity': 1 },
+});
+
+const mainStyle = {
+  version: 8,
+  sources: {
+    ...Object.fromEntries(EPOCHS.map((e, i) => [`epoch-${i}`, e.source])),
+    dem: TERRAIN_SOURCE,
+    'dem-shade': TERRAIN_SOURCE,
+    buildings: BUILDINGS_SOURCE,
+  },
+  layers: [
+    { id: 'bg', type: 'background', paint: { 'background-color': '#ece2cf' } },
+    // Start on "today": old epochs hidden until the state says otherwise.
+    ...EPOCHS.map((_, i) => (i === LAST ? epochLayer(i)
+      : { ...epochLayer(i), layout: { visibility: 'none' } })).reverse(),
+    {
+      id: 'hillshade',
+      type: 'hillshade',
+      source: 'dem-shade',
+      paint: { 'hillshade-exaggeration': 0.25, 'hillshade-shadow-color': '#3b2a1a' },
+    },
+    {
+      id: 'buildings',
+      type: 'fill-extrusion',
+      source: 'buildings',
+      'source-layer': 'building',
+      minzoom: 14,
+      paint: {
+        'fill-extrusion-color': '#e9dfcc',
+        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
+        'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+        'fill-extrusion-opacity': 0.85,
+        'fill-extrusion-vertical-gradient': true,
+      },
+    },
+  ],
+};
+
+// Lens map: only the old epochs (one visible at a time) on the same terrain,
+// so it lines up pixel for pixel with the main map underneath.
+const lensStyle = {
+  version: 8,
+  sources: {
+    ...Object.fromEntries(EPOCHS.slice(0, LAST).map((e, i) => [`epoch-${i}`, e.source])),
+    dem: TERRAIN_SOURCE,
+  },
+  layers: [
+    { id: 'bg', type: 'background', paint: { 'background-color': '#ece2cf' } },
+    ...EPOCHS.slice(0, LAST).map((_, i) => ({ ...epochLayer(i), layout: { visibility: 'none' } })),
+  ],
+};
+
+// ---------------------------------------------------------------- maps
+const start = EPOCHS[LAST].view;
+const map = new maplibregl.Map({
+  container: 'map',
+  style: mainStyle,
+  ...start,
+  minZoom: 12,
+  maxZoom: 19,
+  maxPitch: 75,
+  attributionControl: false,
+  canvasContextAttributes: { antialias: true },
+});
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+
+const lensMap = new maplibregl.Map({
+  container: 'lens-map',
+  style: lensStyle,
+  ...start,
+  maxPitch: 75,
+  interactive: false,
+  attributionControl: false,
+});
+
+// MapLibre's isStyleLoaded() is false while any tile is loading, so track readiness ourselves.
+let mapReady = false;
+let lensReady = false;
+const lensQueue = [];
+lensMap.on('load', () => { lensReady = true; lensQueue.splice(0).forEach((fn) => fn()); });
+
+const syncLens = () => lensMap.jumpTo({
+  center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(),
+});
+map.on('move', syncLens);
+
+// ---------------------------------------------------------------- 3D on/off
+let is3D = true;
+function apply3D() {
+  const terrain = is3D ? { source: 'dem', exaggeration: TERRAIN_EXAGGERATION } : null;
+  map.setTerrain(terrain);
+  lensMap.setTerrain(terrain);
+  if (!is3D) map.easeTo({ pitch: 0, bearing: 0, duration: 800 });
+  applyYear(state.year);
+  $('btn-3d').classList.toggle('on', is3D);
+}
+$('btn-3d').addEventListener('click', () => { is3D = !is3D; apply3D(); });
+
+$('credits').innerHTML = ATTRIBUTION;
+
+// ---------------------------------------------------------------- content
+let events = [];   // { kind, id, year, date, title, place, images, ..., el, marker }
+let places = [];   // postcards / places, always visible
+
+const pct = (y) => ((y - YEAR_MIN) / (YEAR_MAX - YEAR_MIN)) * 100;
+// Keep tick positions in line with the range thumb (16px wide).
+const trackPos = (y) => `calc(${pct(y)}% + ${8 - (pct(y) * 16) / 100}px)`;
+
+function makeMarker(item, className, label) {
+  const el = document.createElement('button');
+  el.className = className + (item.placeVerified === false ? ' unverified' : '');
+  el.title = item.title;
+  if (label) el.textContent = label;
+  el.addEventListener('click', (ev) => { ev.stopPropagation(); showItem(item); });
+  item.el = el;
+  item.marker = new maplibregl.Marker({ element: el }).setLngLat(item.place).addTo(map);
+}
+
+async function loadContent() {
+  const [ev, pc] = await Promise.all([
+    fetch('/data/events.json').then((r) => r.json()),
+    fetch('/data/postcards.geojson').then((r) => r.json()),
+  ]);
+  events = ev.events.map((e) => ({ kind: 'event', ...e })).sort((a, b) => a.year - b.year);
+  places = pc.features.map((f) => ({ kind: 'place', ...f.properties, place: f.geometry.coordinates }));
+
+  events.forEach((e) => makeMarker(e, 'ev-marker', String(e.year)));
+  places.forEach((p) => makeMarker(p, 'pc-marker'));
+
+  $('event-ticks').innerHTML = events.map((e) =>
+    `<button data-id="${e.id}" style="left:${trackPos(e.year)}" title="${e.year} — ${e.title}"></button>`).join('');
+  applyEvents(state.year);
+}
+
+$('event-ticks').addEventListener('click', (ev) => {
+  const e = events.find((x) => x.id === ev.target.dataset.id);
+  if (e) goToEvent(e);
+});
+
+function showItem(item) {
+  openViewer(item);
+  if (item.kind === 'event' && Math.abs(state.year - item.year) > 1) animateYearTo(item.year);
+}
+
+// Event pins fade in around their year; the chip offers the nearest one.
+function applyEvents(year) {
+  let near = null;
+  for (const e of events) {
+    const d = Math.abs(year - e.year);
+    const o = clamp01((EVENT_WINDOW - d) / 4);
+    e.el.style.opacity = o;
+    e.el.style.pointerEvents = o > 0.3 ? 'auto' : 'none';
+    if (d <= EVENT_NEAR && (!near || d < Math.abs(year - near.year))) near = e;
+  }
+  const chip = $('event-chip');
+  chip.hidden = !near;
+  if (near) {
+    chip.textContent = `▶ ${near.title} (${near.date})`;
+    chip.onclick = () => goToEvent(near);
+  }
+}
+
+// ---------------------------------------------------------------- time
+function applyYear(year) {
+  const t = yearToT(year);
+  const dominant = EPOCHS[Math.round(t)];
+  const y = Math.round(year);
+  $('year').textContent = y >= YEAR_MAX ? "Aujourd'hui" : y;
+  $('map-name').textContent = dominant.name;
+  $('epoch-label').title = dominant.placeholder ?? '';
+  $('epoch-label').classList.toggle('placeholder', !!dominant.placeholder);
+  $('time').value = year;
+  if (events.length) applyEvents(year);
+
+  if (!mapReady) return;
+  for (let i = 0; i < LAST; i++) {
+    const o = clamp01(i + 1 - t);
+    map.setPaintProperty(`epoch-${i}`, 'raster-opacity', o);
+    map.setLayoutProperty(`epoch-${i}`, 'visibility', o === 0 ? 'none' : 'visible');
+  }
+  // Modern buildings rise only as we reach today.
+  const b = is3D ? clamp01(t - (LAST - 1)) : 0;
+  map.setPaintProperty('buildings', 'fill-extrusion-opacity', 0.85 * b);
+  map.setLayoutProperty('buildings', 'visibility', b === 0 ? 'none' : 'visible');
+}
+
+$('time').min = YEAR_MIN;
+$('time').max = YEAR_MAX;
+$('ticks').innerHTML = EPOCHS.map((e, i) =>
+  `<button data-i="${i}" style="left:${trackPos(e.from)}">${e.year}</button>`).join('');
+$('ticks').addEventListener('click', (ev) => {
+  const i = ev.target.dataset.i;
+  if (i !== undefined) goToEpoch(Number(i));
+});
+$('time').addEventListener('input', (ev) => set({ year: Number(ev.target.value) }));
+
+let anim = null;
+function animateYearTo(target) {
+  cancelAnimationFrame(anim);
+  const from = state.year, t0 = performance.now();
+  const dur = Math.min(2500, 700 + Math.abs(target - from) * 8);
+  const frame = (now) => {
+    const k = Math.min(1, (now - t0) / dur);
+    const ease = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    set({ year: from + (target - from) * ease });
+    if (k < 1) anim = requestAnimationFrame(frame);
+  };
+  anim = requestAnimationFrame(frame);
+}
+
+// Keep the focus point clear of the viewer panel on the right.
+const viewerPadding = () => ($('viewer').hidden || innerWidth < 700 ? 0
+  : $('viewer').offsetWidth + 16);
+
+function flyTo(view) {
+  if (state.tableMode) return;           // on the table the view stays fixed
+  map.flyTo({
+    padding: { right: viewerPadding(), left: 0, top: 0, bottom: 0 },
+    ...view,
+    pitch: is3D ? view.pitch ?? 60 : 0,
+    bearing: is3D ? view.bearing ?? map.getBearing() : 0,
+    duration: 2200,
+    essential: true,
+  });
+}
+
+function goToEpoch(i) {
+  closeViewer();
+  map.setPadding({ left: 0, right: 0, top: 0, bottom: 0 });
+  animateYearTo(EPOCHS[i].from);
+  flyTo(EPOCHS[i].view);
+}
+
+// Old maps only go to zoom ~15, so events stay a bit further out.
+const EVENT_VIEW = { zoom: 15.8, pitch: 58 };
+
+function goToEvent(e) {
+  animateYearTo(e.year);
+  openViewer(e);
+  flyTo({ center: e.place, ...EVENT_VIEW });
+}
+
+// Arrow keys step through every stop on the timeline: maps and events.
+function stops() {
+  return [
+    ...EPOCHS.map((e, i) => ({ year: e.from, go: () => goToEpoch(i) })),
+    ...events.map((e) => ({ year: e.year, go: () => goToEvent(e) })),
+  ].sort((a, b) => a.year - b.year);
+}
+function step(dir) {
+  const y = Math.round(state.year);
+  const list = stops();
+  const next = dir > 0 ? list.find((s) => s.year > y) : list.reverse().find((s) => s.year < y);
+  next?.go();
+}
+
+// ---------------------------------------------------------------- lens
+const lensEl = $('lens-map');
+const lensRing = $('lens-ring');
+lensRing.style.setProperty('--r', `${LENS_RADIUS}px`);
+
+function applyLens() {
+  if (!state.lens) {
+    lensEl.classList.remove('on');
+    lensRing.style.display = 'none';
+    return;
+  }
+  const { x, y } = state.lens;
+  lensEl.classList.add('on');
+  lensEl.style.clipPath = `circle(${LENS_RADIUS}px at ${x}px ${y}px)`;
+  lensRing.style.display = 'block';
+  lensRing.style.transform = `translate(${x}px, ${y}px)`;
+  lensRing.dataset.year = EPOCHS[state.lensEpoch].year;
+}
+
+function applyLensEpoch() {
+  const show = () => {
+    for (let i = 0; i < LAST; i++) {
+      lensMap.setLayoutProperty(`epoch-${i}`, 'visibility', i === state.lensEpoch ? 'visible' : 'none');
+    }
+  };
+  lensReady ? show() : lensQueue.push(show);
+  $('btn-lens-epoch').textContent = `Loupe : ${EPOCHS[state.lensEpoch].year}`;
+  lensRing.dataset.year = EPOCHS[state.lensEpoch].year;
+}
+
+let lensFollowsMouse = false;
+map.getContainer().addEventListener('mousemove', (ev) => {
+  if (!lensFollowsMouse) return;
+  const r = map.getContainer().getBoundingClientRect();
+  set({ lens: { x: ev.clientX - r.left, y: ev.clientY - r.top } });
+});
+function toggleLens() {
+  lensFollowsMouse = !lensFollowsMouse;
+  if (!lensFollowsMouse) set({ lens: null });
+  $('btn-lens').classList.toggle('on', lensFollowsMouse);
+}
+const cycleLensEpoch = () => set({ lensEpoch: (state.lensEpoch + 1) % LAST });
+$('btn-lens').addEventListener('click', toggleLens);
+$('btn-lens-epoch').addEventListener('click', cycleLensEpoch);
+
+// ---------------------------------------------------------------- token
+// Token placed on the table → open the nearest visible pin if close enough.
+const tokenDot = $('token-dot');
+let tokenOpened = null;
+function applyToken() {
+  if (!state.token) {
+    tokenDot.style.display = 'none';
+    tokenOpened = null;
+    return;
+  }
+  tokenDot.style.display = 'block';
+  tokenDot.style.transform = `translate(${state.token.x}px, ${state.token.y}px)`;
+  let best = null, bestD = TOKEN_SNAP;
+  const visible = [...places, ...events.filter((e) => Number(e.el.style.opacity) > 0.3)];
+  for (const item of visible) {
+    const pt = map.project(item.place);
+    const d = Math.hypot(pt.x - state.token.x, pt.y - state.token.y);
+    if (d < bestD) { best = item; bestD = d; }
+  }
+  if (best && best !== tokenOpened) { tokenOpened = best; openViewer(best); }
+}
+
+// ---------------------------------------------------------------- table mode
+const handlers = ['dragPan', 'scrollZoom', 'boxZoom', 'dragRotate', 'keyboard', 'doubleClickZoom', 'touchZoomRotate'];
+function setTableMode(on) {
+  set({ tableMode: on });
+  document.body.classList.toggle('table', on);
+  handlers.forEach((h) => (on ? map[h].disable() : map[h].enable()));
+  if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  if (!on && document.fullscreenElement) document.exitFullscreen?.();
+}
+$('btn-table').addEventListener('click', () => setTableMode(!state.tableMode));
+
+// ---------------------------------------------------------------- keyboard
+// ← → step through the timeline; Shift+← → browse photos in the viewer.
+window.addEventListener('keydown', (ev) => {
+  if (ev.target.tagName === 'INPUT' && ev.key.startsWith('Arrow')) return;
+  if (ev.shiftKey && isOpen()) return;
+  switch (ev.key) {
+    case 'ArrowLeft': step(-1); break;
+    case 'ArrowRight': step(1); break;
+    case 'l': case 'L': toggleLens(); break;
+    case 'e': case 'E': cycleLensEpoch(); break;
+    case 't': case 'T': setTableMode(!state.tableMode); break;
+    case '3': is3D = !is3D; apply3D(); break;
+    case 'Escape': closeViewer(); break;
+  }
+});
+
+// ---------------------------------------------------------------- wiring
+// Show the labels immediately; the map catches up on 'load'.
+applyYear(state.year);
+applyLensEpoch();
+const contentReady = loadContent();
+
+map.on('load', () => {
+  mapReady = true;
+  syncLens();
+  apply3D();
+  subscribe((s, patch) => {
+    if ('year' in patch) applyYear(s.year);
+    if ('lens' in patch) applyLens();
+    if ('lensEpoch' in patch) applyLensEpoch();
+    if ('token' in patch) applyToken();
+  });
+  map.on('move', () => { if (state.token) applyToken(); });
+
+  connectTracker(map.getContainer(), (status) => { $('ws-status').textContent = `caméra : ${status}`; });
+
+  // URL shortcuts for testing/demo:
+  //   ?y=1911  ?epoch=1  ?event=centenaire-cuvier-1911  ?lens=640,330&le=0  ?token=700,200  ?flat
+  const q = new URLSearchParams(location.search);
+  const xy = (v) => { const [x, y] = v.split(',').map(Number); return { x, y }; };
+  if (q.has('flat')) { is3D = false; apply3D(); }
+  if (q.has('y')) set({ year: Number(q.get('y')) });
+  if (q.has('epoch')) {
+    const i = Number(q.get('epoch'));
+    set({ year: EPOCHS[i].from });
+    map.jumpTo(is3D ? EPOCHS[i].view : { ...EPOCHS[i].view, pitch: 0, bearing: 0 });
+  }
+  if (q.has('event')) {
+    contentReady.then(() => {
+      const e = events.find((x) => x.id === q.get('event'));
+      if (!e) return;
+      set({ year: e.year });
+      openViewer(e);
+      map.jumpTo({ center: e.place, ...EVENT_VIEW, pitch: is3D ? EVENT_VIEW.pitch : 0,
+        padding: { right: viewerPadding(), left: 0, top: 0, bottom: 0 } });
+    });
+  }
+  if (q.has('le')) set({ lensEpoch: Number(q.get('le')) });
+  if (q.has('lens')) set({ lens: xy(q.get('lens')) });
+  if (q.has('token')) setTimeout(() => set({ token: xy(q.get('token')) }), 1500);
+});
+
+// Handy in the browser console while developing: lumos.set({ year: 1911 })
+window.lumos = {
+  map, lensMap, state, set, goToEpoch,
+  goToEvent: (id) => goToEvent(events.find((e) => e.id === id)),
+};

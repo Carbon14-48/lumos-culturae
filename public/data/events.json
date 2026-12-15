@@ -1,0 +1,112 @@
+{
+  "_comment": "Événements datés. Légendes et cotes recopiées des Archives municipales. Les textes marqués « à compléter » et les lieux placeVerified=false doivent être vérifiés par l'équipe.",
+  "events": [
+    {
+      "id": "centenaire-cuvier-1911",
+      "year": 1911,
+      "date": "1911",
+      "title": "Centenaire du collège Cuvier",
+      "place": [
+        6.80418,
+        47.51521
+      ],
+      "placeVerified": false,
+      "placeNote": "Placé au lycée Georges-Cuvier actuel : lieu des photos à confirmer.",
+      "text": "En 1911, Montbéliard célèbre le centenaire du collège Cuvier. Les photographies montrent des chars, dont le Mammouth et le char des Tonneliers, des enfants en costumes et des voitures décorées présentées sur un pont à bascule. (Texte à compléter avec les sources.)",
+      "images": [
+        {
+          "src": "/archives/20Fi644.jpg",
+          "caption": "Le Mammouth",
+          "cote": "20Fi644",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi644/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi647.jpg",
+          "caption": "Char des Tonneliers",
+          "cote": "20Fi647",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi647/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi645.jpg",
+          "caption": "Centenaire collège Cuvier 1911",
+          "cote": "20Fi645",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi645/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi649.jpg",
+          "caption": "Centenaire collège Cuvier 1911",
+          "cote": "20Fi649",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi649/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi654.jpg",
+          "caption": "Char décoré, enfants en costumes",
+          "cote": "20Fi654",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi654/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi655.jpg",
+          "caption": "Voiture décorée sur un pont à bascule",
+          "cote": "20Fi655",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi655/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi656.jpg",
+          "caption": "Voiture sur pont à bascule",
+          "cote": "20Fi656",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi656/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi657.jpg",
+          "caption": "Voiture décorée sur un pont à bascule",
+          "cote": "20Fi657",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi657/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi659.jpg",
+          "caption": "Voiture décorée sur un pont à bascule",
+          "cote": "20Fi659",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi659/ILUMP31734"
+        },
+        {
+          "src": "/archives/20Fi660.jpg",
+          "caption": "Voiture sur un pont à bascule",
+          "cote": "20Fi660",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi660/ILUMP31734"
+        }
+      ]
+    },
+    {
+      "id": "fete-du-franc-1926",
+      "year": 1926,
+      "date": "18 juillet 1926",
+      "title": "Fête du Franc",
+      "place": [
+        6.7985,
+        47.5097
+      ],
+      "placeVerified": false,
+      "placeNote": "Placé au centre-ville : lieu à confirmer.",
+      "text": "Le 18 juillet 1926, la Fête du Franc. Sur la photographie, le char de la maison Balaguère. (Texte à compléter : origine de la fête, parcours du défilé.)",
+      "images": [
+        {
+          "src": "/archives/20Fi615.jpg",
+          "caption": "Char maison Balaguère",
+          "cote": "20Fi615",
+          "credit": "Archives municipales de Montbéliard",
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi615/ILUMP31734"
+        }
+      ]
+    }
+  ]
+}

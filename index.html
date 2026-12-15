@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Lumos Culturae — Montbéliard 1716 → aujourd'hui</title>
+  </head>
+  <body>
+    <div id="map"></div>
+    <div id="lens-map"></div>
+    <div id="lens-ring"></div>
+    <div id="token-dot"></div>
+
+    <!-- Timeline: on the table this is driven by a block or by the hand -->
+    <div id="timebar" class="ui">
+      <div id="epoch-label">
+        <span id="year"></span>
+        <span id="map-name"></span>
+        <button id="event-chip" hidden></button>
+      </div>
+      <div id="track">
+        <input id="time" type="range" step="1" aria-label="Année" />
+        <div id="event-ticks"></div>
+      </div>
+      <div id="ticks"></div>
+    </div>
+
+    <!-- Tool buttons (hidden in table mode) -->
+    <div id="tools" class="ui">
+      <button id="btn-lens" title="Loupe (L)">🔍 Loupe</button>
+      <button id="btn-lens-epoch" title="Époque dans la loupe (E)"></button>
+      <button id="btn-3d" title="Relief et bâtiments 3D (3)">⛰ 3D</button>
+      <button id="btn-table" title="Mode table (T)">⬛ Mode table</button>
+      <span id="ws-status" title="Connexion au suivi caméra">caméra : —</span>
+    </div>
+
+    <!-- Viewer for events and postcards -->
+    <aside id="viewer" hidden>
+      <button id="v-close" aria-label="Fermer">×</button>
+      <figure id="v-figure">
+        <div id="v-stage">
+          <img id="v-img" alt="" />
+          <div id="v-missing">Image à ajouter</div>
+          <button id="v-prev" aria-label="Image précédente">‹</button>
+          <button id="v-next" aria-label="Image suivante">›</button>
+          <span id="v-count"></span>
+        </div>
+        <figcaption>
+          <span id="v-caption"></span>
+          <span id="v-credit"></span>
+        </figcaption>
+      </figure>
+      <div id="v-body">
+        <p id="v-date"></p>
+        <h2 id="v-title"></h2>
+        <p id="v-note"></p>
+        <p id="v-text"></p>
+        <button id="v-speak">🔊 Écouter</button>
+      </div>
+    </aside>
+
+    <div id="credits" class="ui"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

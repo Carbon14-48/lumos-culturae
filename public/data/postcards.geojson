@@ -1,0 +1,75 @@
+{
+  "type": "FeatureCollection",
+  "_comment": "Lieux et cartes postales, visibles à toutes les époques. placeVerified=false : position approximative.",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.79539,
+          47.50944
+        ]
+      },
+      "properties": {
+        "id": "halles",
+        "title": "Les Halles, place Denfert-Rochereau",
+        "date": "Cartes postales anciennes (date à préciser)",
+        "placeVerified": true,
+        "text": "« Le Bâtiment des Halles, construit de 1536 à 1624 », d'après la légende imprimée sur la carte postale. (Texte à compléter.)",
+        "images": [
+          {
+            "src": "/archives/racines-83734.jpg",
+            "caption": "Doubs — 6 — Montbéliard, Place Denfert. Le Bâtiment des Halles, construit de 1536 à 1624",
+            "credit": "Racines Comtoises",
+            "url": "https://racinescomtoises.net/picture?/83734/category/519-cartes_postales_anciennes_de_montbeliard_25"
+          },
+          {
+            "src": "/archives/racines-43352.jpg",
+            "caption": "34719 — Montbéliard, Doubs. Place Denfert-Rochereau",
+            "credit": "Racines Comtoises",
+            "url": "https://racinescomtoises.net/picture?/43352/category/519-cartes_postales_anciennes_de_montbeliard_25"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.80054,
+          47.50922
+        ]
+      },
+      "properties": {
+        "id": "chateau",
+        "title": "Le château des ducs de Wurtemberg",
+        "date": "",
+        "cote": "",
+        "text": "Exemple : texte de médiation à rédiger à partir de la notice de la carte postale.",
+        "images": [],
+        "placeVerified": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.79818,
+          47.51017
+        ]
+      },
+      "properties": {
+        "id": "temple-saint-martin",
+        "title": "Le temple Saint-Martin",
+        "date": "",
+        "cote": "",
+        "text": "Exemple : texte de médiation à rédiger à partir de la notice de la carte postale.",
+        "images": [],
+        "placeVerified": false
+      }
+    }
+  ]
+}
