@@ -492,6 +492,50 @@ $('tour-prev').addEventListener('click', () => tourGo(tour.i - 1));
 $('tour-stop').addEventListener('click', tourEnd);
 $('btn-tour').addEventListener('click', () => contentReady.then(tourStart));
 
+// ---------------------------------------------------------------- hands
+// Webcam gestures (MediaPipe), loaded only when switched on.
+let hands = null;
+const handActions = {
+  pan: (dx, dy) => { tourPause(); map.panBy([dx, dy], { duration: 0 }); },
+  time: (d) => {
+    tourPause();
+    cancelAnimationFrame(anim);
+    set({ year: Math.min(YEAR_MAX, Math.max(YEAR_MIN, state.year + d)) });
+  },
+  zoom: (d) => { tourPause(); map.setZoom(map.getZoom() + d); },
+  open: () => { if (!$('event-chip').hidden) $('event-chip').click(); },
+  close: () => { tourEnd(); closeViewer(); },
+  tour: () => (tour.active ? tourEnd() : contentReady.then(tourStart)),
+};
+async function toggleHands() {
+  const btn = $('btn-hands');
+  if (hands) {
+    hands.stop();
+    hands = null;
+    window.lumos.hands = null;
+    btn.classList.remove('on');
+    btn.textContent = '✋ Mains';
+    return;
+  }
+  closeIntro();
+  btn.disabled = true;
+  btn.textContent = '✋ Chargement…';
+  try {
+    const { startHands } = await import('./hands.js');
+    hands = await startHands(handActions);
+    window.lumos.hands = hands;
+    btn.classList.add('on');
+    btn.textContent = '✋ Mains : actif';
+  } catch (err) {
+    console.warn('Hand control unavailable:', err);
+    btn.textContent = '✋ Mains';
+    setTimeout(() => document.getElementById('hands')?.remove(), 6000);
+  } finally {
+    btn.disabled = false;
+  }
+}
+$('btn-hands').addEventListener('click', toggleHands);
+
 // ---------------------------------------------------------------- intro
 // Opening screen over the 18th-century map, turning slowly.
 let spin = null;
@@ -611,6 +655,7 @@ window.addEventListener('keydown', (ev) => {
     case 'ArrowLeft': step(-1); break;
     case 'ArrowRight': step(1); break;
     case 'l': case 'L': toggleLens(); break;
+    case 'h': case 'H': toggleHands(); break;
     case 'e': case 'E': cycleLensEpoch(); break;
     case 't': case 'T': setTableMode(!state.tableMode); break;
     case '3': is3D = !is3D; apply3D(); break;

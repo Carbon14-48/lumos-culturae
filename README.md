@@ -51,6 +51,27 @@ Test URLs: `?event=centenaire-cuvier-1911`, `?y=1926`, `?epoch=1&lens=640,330&le
 Copy an entry in `events.json`. For each photo give `src`, `caption`, `cote`, `credit` and the source `url`.
 Set `placeVerified: false` (dashed pin + warning) until someone confirms the location.
 
+## Hand control (webcam, MediaPipe)
+
+Press **✋ Mains** (or `H`) and allow the camera. MediaPipe's pretrained Gesture Recognizer
+runs in the browser; the video never leaves the computer. Hold your hand 40–80 cm from the webcam.
+
+| Gesture | Action |
+|---|---|
+| ✋ open hand, moving | move the map |
+| ☝ index up, left / right | travel in time (whole arm ≈ 300 years) |
+| ✌ victory, up / down | zoom in / out |
+| ✊ fist | rest: reposition your hand without moving anything |
+| 👍 thumb up (hold ~0.7 s) | open the nearest event |
+| 👎 thumb down (hold) | close the panel |
+| 🤟 "I love you" (hold) | start / stop the guided tour |
+
+Typical use: ☝ to move in time, ✊ to bring the hand back, ☝ again, like turning a crank.
+Tuning constants (sensitivity, hold time) are at the top of `src/hands.js`.
+The model (`public/mediapipe/gesture_recognizer.task`) is committed; the WASM runtime is copied
+from `node_modules` by `scripts/copy-mediapipe.mjs` on `npm run dev` / `npm run build`.
+Without a camera: `lumos.hands.feed('Open_Palm', 0.5, 0.5)` in the console simulates a gesture.
+
 ## Design
 
 - Opening screen over the 18th-century map; skipped for links with parameters (`?event=…`).
