@@ -182,6 +182,12 @@ Several questions per card are allowed: one is picked at random.
 
 ## Performance notes
 
+- **Maps only cover Montbéliard** (`AREA` in `src/epochs.js`, ~8 × 7 km): every IGN layer and the relief
+  carry `bounds`, so a tilted 3D view no longer downloads tiles to the horizon; outside is plain paper.
+  The camera is kept nearby (`CAMERA_BOUNDS`, `minZoom` 12.5, `maxPitch` 70).
+- Outside a crossfade only the current map is drawn; the next one is fetched only while it fades in.
+- `netlify.toml` sets cache headers: hashed `/assets/` forever, photos/voices/videos for a day.
+
 - Only the two map layers actually on screen are loaded and drawn (the others are hidden under
   them or faded out). This alone cut a page load from ~700 tiles / 45 MB to ~190 tiles.
 - The magnifier's second map is created on first use and only follows the main map while visible.

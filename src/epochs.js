@@ -16,8 +16,16 @@
 const IGN = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0'
   + '&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
 
+// The project is about Montbéliard: maps are only fetched inside this box
+// (the town and its edges, about 8 × 7 km). A tilted 3D view would otherwise
+// download tiles all the way to the horizon, tens of km away.
+export const AREA = [6.745, 47.478, 6.855, 47.540];          // west, south, east, north
+// The camera can't wander much further than the maps go.
+export const CAMERA_BOUNDS = [[6.715, 47.462], [6.885, 47.556]];
+
 const ign = (layer, format, maxzoom, style = 'normal') => ({
   type: 'raster',
+  bounds: AREA,
   tiles: [`${IGN}&LAYER=${layer}&STYLE=${style}&FORMAT=${format}`],
   tileSize: 256,
   maxzoom,
@@ -102,6 +110,7 @@ export const TERRAIN_SOURCE = {
   tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
   encoding: 'terrarium',
   tileSize: 256,
+  bounds: AREA,
   // Montbéliard's relief is gentle: zoom-13 elevation is plenty and needs
   // 16× fewer tiles than zoom 15.
   maxzoom: 13,
