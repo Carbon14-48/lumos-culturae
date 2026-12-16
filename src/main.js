@@ -214,6 +214,15 @@ function makeMarker(item, className, label) {
       badge.innerHTML = icon('play-button');
       el.append(badge);
     }
+    // Places with an Avant / Après pair: a time-portal badge, bottom left.
+    if (item.compare) {
+      el.classList.add('has-compare');
+      el.title += ' — Avant / Après';
+      const portal = document.createElement('b');
+      portal.className = 'portal';
+      portal.innerHTML = icon('vortex');
+      el.append(portal);
+    }
     if (label) {
       const tag = document.createElement('span');
       tag.textContent = label;

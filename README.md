@@ -139,7 +139,9 @@ la gare (1927 / 2009), rue des Febvres (1905 / 2026), rue des Halles (1916 / 202
 (1911 / 2019). Modern photos from Wikimedia Commons (credits in the viewer and in
 `postcards.geojson` → `compare`). Each postcard was scaled and moved (homography for the château)
 onto the modern photo using matching points (clock, windows, towers, the street's vanishing point),
-then both were cropped to the same frame, so buildings line up under the handle. To add a pair:
+then both were cropped to the same frame, so buildings line up under the handle.
+On the map these places carry a spinning blue time-portal badge (bottom left of the bubble);
+the same vortex icon is on the Avant / Après button. To add a pair:
 find a modern photo from the postcard's viewpoint, align it the same way, add
 `compare: {from, before, after, afterYear, credit, url}` to the place.
 
