@@ -3,6 +3,7 @@ import { addCollected, buildQuiz, isCollected } from './cards.js';
 import { keepTabIn } from './keyboard.js';
 import { comparisonPair } from './comparison.js';
 import { mediaLayout } from './media-layout.js';
+import { hasQuiz, readDescription, splitSpoilers } from './memory-description.js';
 import { clipPlayer } from './clip.js';
 import './memory.css';
 
@@ -25,6 +26,26 @@ export const setMemoryMapHook = (show) => { showOnMap = show; };
 
 function yearLabel(media) {
   return Number.isFinite(media?.year) ? String(Math.floor(media.year)) : '';
+}
+
+const spoilersLocked = (memory) => hasQuiz(memory) && !isCollected(memory);
+
+export function narrationText(memory) {
+  return readDescription(memory.text, spoilersLocked(memory) ? 'passage masqué' : null);
+}
+
+function renderDescription(memory) {
+  const parts = splitSpoilers(memory.text);
+  const masked = parts.length > 1 && spoilersLocked(memory);
+  $('v-text').replaceChildren(...parts.map((part, index) => {
+    if (!masked || index % 2 === 0) return part;
+    const mask = document.createElement('span');
+    mask.className = 'memory-spoiler';
+    mask.setAttribute('role', 'img');
+    mask.setAttribute('aria-label', 'Passage masqué');
+    return mask;
+  }));
+  $('v-spoiler-help').hidden = !masked;
 }
 
 function sourceLink(text, url) {
@@ -174,7 +195,7 @@ export function openViewer(memory, { question } = {}) {
   const cover = main ?? annexes[0];
   $('v-date').textContent = memory.date ?? yearLabel(memory);
   $('v-title').textContent = memory.title;
-  $('v-text').textContent = memory.text ?? '';
+  renderDescription(memory);
   const note = memory.placeVerified === false ? (memory.placeNote ?? 'Position approximative, à vérifier.') : '';
   $('v-note').innerHTML = note ? icon('compass') : '';
   if (note) $('v-note').append(note);
@@ -189,11 +210,11 @@ export function openViewer(memory, { question } = {}) {
   $('v-map').hidden = !memory.place;
   $('v-speak').hidden = !memory.text;
   const collected = isCollected(memory);
-  const hasQuiz = memory.quizEnabled !== false && !!memory.quiz?.length;
-  const showQuiz = hasQuiz && (!collected || question !== undefined);
+  const quizAvailable = hasQuiz(memory);
+  const showQuiz = quizAvailable && (!collected || question !== undefined);
   $('v-quiz').replaceChildren(...(showQuiz ? [buildQuiz(memory, question, updateCollection)] : []));
   $('v-quiz').hidden = !showQuiz;
-  $('v-collect').hidden = collected || hasQuiz;
+  $('v-collect').hidden = collected || quizAvailable;
   $('v-seal').hidden = !collected;
   viewer.hidden = false;
   viewer.classList.add('instant');
@@ -218,6 +239,7 @@ $('v-turn-back').onclick = () => flip(false, true);
 
 function updateCollection() {
   addCollected(current);
+  renderDescription(current);
   $('v-collect').hidden = true;
   $('v-seal').hidden = false;
 }
@@ -342,9 +364,13 @@ export function speak(item, onEnd, opts = {}) {
   stopSpeaking();
   setSpeakButton(true);
   const done = () => { setSpeakButton(false); onEnd?.(); };
-  // audio: false — the text was changed in the admin panel, so the recorded
-  // voice no longer matches it: read it with the browser's voice.
-  if (item.audio === false) { speakWithBrowserVoice(item, done); return; }
+  const text = narrationText(item);
+  const narration = { ...item, text };
+  // Recordings can include a passage that is still locked or use an older version of the text.
+  if (item.audio === false || (spoilersLocked(item) && text !== (item.text ?? ''))) {
+    speakWithBrowserVoice(narration, done);
+    return;
+  }
   const voiceId = item.voiceId ?? item.id;
   const a = new Audio(`/audio/${voiceId}.mp3`);
   audio = a;
@@ -353,7 +379,7 @@ export function speak(item, onEnd, opts = {}) {
     if (audio !== a || fellBack) return;
     fellBack = true;
     audio = null;
-    speakWithBrowserVoice(item, done);
+    speakWithBrowserVoice(narration, done);
   };
   a.onerror = fallback;
   a.onended = () => { if (audio === a) { audio = null; done(); } };

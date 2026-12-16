@@ -151,7 +151,6 @@ body:has(#viewer:not([hidden])) #era-card {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #map-name { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#epoch-label.placeholder #map-name::after { content: ' · date approximative'; color: var(--accent); }
 #event-chip {
   margin-left: auto; flex: none; max-width: 46%;
   background: var(--era); color: var(--cream); border: 0;
@@ -160,6 +159,7 @@ body:has(#viewer:not([hidden])) #era-card {
   box-shadow: 0 0 0 0 var(--era);
   animation: pulse 2.4s ease-out 3;
 }
+#event-chip[hidden] { display: none; }
 #event-chip:hover { filter: brightness(1.12); background: var(--era); }
 @keyframes pulse {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--era) 55%, transparent); }
@@ -399,9 +399,18 @@ body:has(#viewer:not([hidden])) #era-card {
 #ev-preview em { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-style: normal; font-size: 12px; font-weight: 600; color: #f2b630; }
 #ev-preview em .ico { width: 13px; height: 13px; }
 /* ---------- credits */
-#credits {
-  position: absolute; right: 8px; bottom: 4px; z-index: 900; max-width: 60%;
-  font-size: 10px; color: var(--paper); text-shadow: 0 1px 2px #000; text-align: right;
+#credits { position: absolute; right: 8px; bottom: 0; z-index: 1010; font-size: 12px; }
+#credits summary {
+  display: flex; align-items: center; gap: 5px;
+  min-height: 22px; padding: 1px 7px; cursor: pointer; list-style: none;
+  border-radius: 6px 6px 0 0; background: var(--cream); color: var(--ink);
+}
+#credits summary::-webkit-details-marker { display: none; }
+#credits:not([open]) #credits-content { display: none; }
+#credits-content {
+  position: absolute; right: 0; bottom: calc(100% + 5px); margin: 0; padding: 12px;
+  width: min(440px, calc(100vw - 16px)); max-height: 65dvh; overflow: auto;
+  border-radius: 8px; background: var(--cream); color: var(--ink); box-shadow: var(--shadow);
 }
 #credits a { color: inherit; }
 
@@ -417,7 +426,6 @@ body.table #map { cursor: none; }
   #epoch-label { flex-wrap: wrap; }
   #event-chip { margin-left: 0; max-width: 100%; }
   #brand { display: none; }
-  #credits { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -430,7 +438,7 @@ body.table #map { cursor: none; }
 :root { --ui-zoom: 1; }
 @media (min-width: 1100px) { :root { --ui-zoom: 1.25; } }
 @media (min-width: 1700px) and (min-height: 950px) { :root { --ui-zoom: 1.4; } }
-#tools, #timebar, #tour, #era-card, #hands, .intro-inner, #credits, .bubble, .pc-marker,
+#tools, #timebar, #tour, #era-card, #hands, .intro-inner, .bubble, .pc-marker,
 .maplibregl-ctrl-top-right {
   zoom: var(--ui-zoom);
 }

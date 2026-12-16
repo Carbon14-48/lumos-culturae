@@ -13,7 +13,7 @@ import {
 } from './epochs.js';
 import { state, set, subscribe } from './state.js';
 import { connectTracker } from './tracker.js';
-import { openViewer, closeViewer, handleViewerKey, isOpen, speak, stopSpeaking, setMemoryMapHook, viewerOverlayOpen } from './viewer.js';
+import { openViewer, closeViewer, handleViewerKey, isOpen, speak, narrationText, stopSpeaking, setMemoryMapHook, viewerOverlayOpen } from './viewer.js';
 import { initAlbum, isAlbumOpen } from './cards.js';
 import { ERAS, eraAt } from './eras.js';
 import { icon, decorate } from './icons.js';
@@ -29,7 +29,7 @@ const $ = (id) => document.getElementById(id);
 const LAST = EPOCHS.length - 1;
 const LENS_RADIUS = 140;     // px
 const TOKEN_SNAP = 60;       // px: how close the token must be to a pin
-const EVENT_NEAR = 3;        // years: "nearby event" chip in the timebar
+const EVENT_NEAR = 5;        // years: "nearby event" chip in the timebar
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Skip the opening screen for demo/test links (?event=…, ?y=…) and on the table.
@@ -160,7 +160,7 @@ function apply3D() {
 }
 $('btn-3d').addEventListener('click', () => { is3D = !is3D; apply3D(); });
 
-$('credits').innerHTML = ATTRIBUTION;
+$('credits-content').innerHTML = ATTRIBUTION;
 
 // ---------------------------------------------------------------- content
 let memories = [];
@@ -302,11 +302,13 @@ function applyMarkerVisibility(year) {
 
 // The timeline chip offers the nearest event, regardless of its marker setting.
 function applyEvents(year) {
+  const calendarYear = Math.floor(year + 1e-6);
   let near = null;
   for (const e of events) {
     const d = Math.abs(year - e.year);
     e.tick?.classList.toggle('near', d <= 1);
-    if (d <= EVENT_NEAR && (!near || d < Math.abs(year - near.year))) near = e;
+    const yearDistance = Math.abs(calendarYear - Math.floor(e.year));
+    if (yearDistance <= EVENT_NEAR && (!near || d < Math.abs(year - near.year))) near = e;
   }
   const chip = $('event-chip');
   chip.hidden = !near;
@@ -350,7 +352,6 @@ function applyYear(year) {
   $('map-name').textContent = dominant.name.includes(dominant.year) || y >= YEAR_MAX
     ? dominant.name : `${dominant.name} (${dominant.year})`;
   $('epoch-label').title = dominant.placeholder ?? '';
-  $('epoch-label').classList.toggle('placeholder', !!dominant.placeholder);
   $('time').value = year;
   $('time').style.setProperty('--p', `${pct(year)}%`);
   if (events.length) applyEvents(year);
@@ -361,7 +362,9 @@ function applyYear(year) {
 
   if (!map.getLayer('buildings')) return;
   switchBaseMap(aerial ? `satellite-${satelliteIndex}` : `epoch-${mapIndex}`);
-  const buildings = is3D && !aerial && mapIndex === LAST ? 'visible' : 'none';
+  const showBuildings = is3D && !aerial && mapIndex === LAST;
+  $('osm-credit').hidden = !showBuildings;
+  const buildings = showBuildings ? 'visible' : 'none';
   if (map.getLayoutProperty('buildings', 'visibility') !== buildings) {
     map.setLayoutProperty('buildings', 'visibility', buildings);
   }
@@ -593,7 +596,7 @@ function tourNarrate(delay) {
   stopSpeaking();
   const e = tour.list[tour.i];
   const t0 = performance.now();
-  const words = `${e.title} ${e.text ?? ''}`.split(/\s+/).length;
+  const words = `${e.title} ${narrationText(e)}`.split(/\s+/).length;
   // Whichever comes first: the narration ends, or a reading-time estimate.
   const next = () => {
     if (token !== tour.token) return;

@@ -85,8 +85,12 @@
                   <small>Facultative. Une année permet de situer le souvenir sur la frise.</small></label>
                 <label id="date-field">Date affichée <input name="date" maxlength="120" placeholder="ex. 4 et 5 juin 1911" /></label>
               </div>
-              <label class="wide">Texte <textarea name="text" rows="7" maxlength="12002"></textarea>
-                <small>Le texte du dos de la carte, lu par la narration.</small></label>
+              <label class="wide">Texte <textarea name="text" rows="7" maxlength="12002" aria-describedby="spoiler-help"></textarea></label>
+              <div class="inline-actions">
+                <button type="button" class="ghost" id="toggle-spoiler">Ajouter / retirer un spoiler</button>
+                <span id="spoiler-status" class="hint" role="status"></span>
+              </div>
+              <small id="spoiler-help">Sélectionnez un passage et utilisez le bouton pour le masquer jusqu’à une bonne réponse. Les passages entourés de <code>||</code> sont masqués quand la carte propose un quiz.</small>
               <label id="audio-field" class="check"><input name="audio" type="checkbox" /> Utiliser le MP3 publié s’il est disponible</label>
               <label class="check"><input name="timeline" type="checkbox" /> Afficher sur la frise chronologique</label>
               <label id="highlight-field" class="check"><input name="highlight" type="checkbox" /> Inclure dans la visite guidée</label>

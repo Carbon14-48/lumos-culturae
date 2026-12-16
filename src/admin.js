@@ -6,6 +6,7 @@ import './admin.css';
 import { adaptCatalog, shippedContent } from './content.js';
 import { CATALOG_FORMAT } from './catalog-format.js';
 import { comparisonPair } from './comparison.js';
+import { findSpoilers, spoilerMarker } from './memory-description.js';
 import { icon } from './icons.js';
 import { mediaLayout } from './media-layout.js';
 import { createMediaEditor } from './admin-media.js';
@@ -261,6 +262,7 @@ function edit(id) {
   field('year').value = draft.year ?? '';
   field('date').value = draft.date ?? '';
   field('text').value = draft.text ?? '';
+  $('spoiler-status').textContent = '';
   field('audio').checked = draft.audio !== false;
   field('timeline').checked = draft.timeline !== false;
   field('highlight').checked = !!draft.highlight;
@@ -287,6 +289,47 @@ $('cancel').addEventListener('click', () => {
 form.addEventListener('input', (event) => {
   if (!event.target.matches('[type=file]')) setDirty();
   if (event.target.matches('[name=title], [name=date], [name=text]')) field('audio').checked = false;
+  if (event.target === field('text')) $('spoiler-status').textContent = '';
+});
+
+$('toggle-spoiler').addEventListener('click', () => {
+  const text = field('text');
+  const { value, selectionStart: start, selectionEnd: end } = text;
+  const status = $('spoiler-status');
+  const existing = [...findSpoilers(value)].filter((match) => start < match.index + match[0].length && end > match.index);
+  let replacement;
+  let from;
+  let to;
+
+  if (existing.length) {
+    const [match] = existing;
+    from = match.index;
+    to = from + match[0].length;
+    if (existing.length > 1 || start < from || end > to) {
+      status.textContent = 'Sélectionnez un seul passage à la fois pour modifier son masquage.';
+      return;
+    }
+    replacement = match[1];
+  } else {
+    const selection = value.slice(start, end);
+    const passage = selection.trim();
+    if (!passage) {
+      status.textContent = 'Sélectionnez le passage à masquer dans le texte.';
+      return;
+    }
+    if (value.length + spoilerMarker.length * 2 > text.maxLength) {
+      status.textContent = 'Le texte est trop long pour ajouter les marques de spoiler.';
+      return;
+    }
+    from = start + selection.indexOf(passage);
+    to = from + passage.length;
+    replacement = spoilerMarker + passage + spoilerMarker;
+  }
+
+  text.focus();
+  text.setRangeText(replacement, from, to, 'select');
+  text.dispatchEvent(new Event('input', { bubbles: true }));
+  status.textContent = existing.length ? 'Masquage retiré.' : 'Passage marqué comme spoiler.';
 });
 
 function showPosition() {

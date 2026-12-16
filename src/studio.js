@@ -9,6 +9,7 @@ import '@fontsource/source-sans-3/600.css';
 import './studio.css';
 import { icon, decorate } from './icons.js';
 import { loadContent } from './content.js';
+import { readDescription } from './memory-description.js';
 
 decorate();
 
@@ -97,7 +98,7 @@ async function checkOnline(id) {
 let tab = 'tour';
 let recording = null;   // { id, recorder, chunks, t0, timer }
 
-const script = (item) => [item.title, item.date, item.text].filter(Boolean).join('. ');
+const script = (item) => [item.title, item.date, readDescription(item.text)].filter(Boolean).join('. ');
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function render() {

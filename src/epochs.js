@@ -122,7 +122,7 @@ export const ATTRIBUTION =
   'Fonds : <a href="https://geoservices.ign.fr/" target="_blank" rel="noopener">IGN Géoplateforme</a> '
   + '(Cassini © BnF/IGN, État-major, SCAN 50 1950, cartes et photographies aériennes historiques 1951–2023, Plan IGN) · Relief : Terrain Tiles (AWS) · '
   + 'Bâtiments : <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> '
-  + '© OpenMapTiles © contributeurs OpenStreetMap · Archives municipales de Montbéliard · '
+  + '© OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Archives municipales de Montbéliard · '
   + 'Gravures et affiches : Wikimedia Commons (domaine public ; Cuvier : Wellcome Collection, CC BY 4.0) · '
   + 'Film de la Libération : Les Actualités olympiques n°212, archives de l’<a href="https://archives.nfb.ca/stockshot/42/" target="_blank" rel="noopener">ONF</a> · '
   + 'Narration : voix de synthèse (Microsoft, Rémy et Vivienne), en attendant des voix enregistrées · '

@@ -11,6 +11,7 @@ import './print.css';
 import QRCode from 'qrcode';
 import { loadContent } from './content.js';
 import { mediaLayout } from './media-layout.js';
+import { hasQuiz, readDescription } from './memory-description.js';
 
 const base = location.origin;
 if (['localhost', '127.0.0.1'].includes(location.hostname)) {
@@ -30,14 +31,14 @@ const front = (c) => `<div class="card front">
 </div>`;
 
 async function back(c) {
-  const q = c.quizEnabled === false ? undefined : c.quiz?.[0];
+  const q = hasQuiz(c) ? c.quiz[0] : undefined;
   const qr = await QRCode.toString(`${base}/?souvenir=${encodeURIComponent(c.id)}${q ? '&q=0' : ''}`, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
   return `<div class="card back">
     <div class="left">
       <p class="kicker">${esc(c.title)}${c.year == null ? '' : ` · ${Math.floor(c.year)}`}</p>
       ${q ? `${q.intro ? `<p class="intro">${esc(q.intro)}</p>` : ''}
       <p class="q">${esc(q.question)}</p>
-      <ol>${q.choices.map((choice) => `<li>${esc(choice)}</li>`).join('')}</ol>` : `<p class="intro">${esc(c.text)}</p>`}
+      <ol>${q.choices.map((choice) => `<li>${esc(choice)}</li>`).join('')}</ol>` : `<p class="intro">${esc(readDescription(c.text))}</p>`}
     </div>
     <div class="right">
       <div class="stamp"><img src="${esc(c.media.src)}" alt="" /></div>

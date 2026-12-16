@@ -24,10 +24,9 @@
           cartes postales et événements tirés des archives de la ville&nbsp;: faites glisser le temps
           et regardez la ville changer sous vos yeux.</p>
         <div class="intro-actions">
-          <button id="btn-explore" class="primary">Explorer librement</button>
-          <button id="btn-intro-tour" data-icon="scroll-unfurled">Visite guidée</button>
+          <button id="btn-explore" class="primary">Explorer</button>
+          <button style="display: none;" id="btn-intro-tour" data-icon="scroll-unfurled">Visite guidée</button>
         </div>
-        <p class="hint">Molette sur la frise : une année à la fois · ← → : d'un événement à l'autre</p>
       </div>
     </section>
 
@@ -118,6 +117,7 @@
         <h2 id="v-title" tabindex="-1"></h2>
         <p id="v-note"></p>
         <p id="v-text"></p>
+        <p id="v-spoiler-help" hidden>Répondez au quiz pour révéler les passages masqués.</p>
         <p id="v-sources"></p>
         </div>
         <div id="v-side" aria-hidden="true">
@@ -165,7 +165,12 @@
       <button id="v-fullscreen-close" autofocus>Quitter le plein écran</button>
     </dialog>
 
-    <div id="credits" class="ui"></div>
+    <details id="credits" class="ui">
+      <summary aria-label="Sources et crédits" title="Sources et crédits">
+        <span aria-hidden="true">ⓘ</span><span id="osm-credit" hidden>© OpenStreetMap</span>
+      </summary>
+      <p id="credits-content"></p>
+    </details>
 
     <script type="module" src="/src/main.js"></script>
   </body>
