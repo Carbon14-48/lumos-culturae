@@ -307,23 +307,41 @@ body:has(#viewer:not([hidden])) #era-card {
 }
 #lens-map.on { visibility: visible; }
 #lens-ring {
+  --lens-c: #c9a45c;
   position: absolute; left: 0; top: 0; z-index: 500; pointer-events: none; display: none;
   width: 0; height: 0;
 }
+/* The brass rim, tinted with the lens's era, with a glass highlight */
 #lens-ring::before {
   content: ''; position: absolute;
   left: calc(-1 * var(--r)); top: calc(-1 * var(--r));
   width: calc(2 * var(--r)); height: calc(2 * var(--r));
   border-radius: 50%;
-  border: 7px solid #3a2c1e;
-  box-shadow: 0 0 0 2px #c9a45c, inset 0 0 30px rgb(60 40 15 / 0.45), var(--shadow);
+  border: 8px solid #3a2c1e;
+  box-shadow: 0 0 0 3px var(--lens-c), 0 0 0 5px #3a2c1e, inset 0 0 34px rgb(60 40 15 / 0.5),
+    inset 18px 22px 40px -20px rgb(255 255 255 / 0.35), var(--shadow);
+  transition: box-shadow 0.4s;
 }
-#lens-ring::after {
-  content: attr(data-year); position: absolute;
-  top: calc(var(--r) + 10px); left: 0; transform: translateX(-50%);
-  background: #3a2c1e; color: var(--cream); padding: 2px 12px; border-radius: 10px;
-  font-family: var(--display); font-size: 18px; font-weight: 700; white-space: nowrap;
+/* Dial: one notch per map along the top of the rim */
+.lens-dial { position: absolute; left: 50%; top: 50%; translate: -50% -50%; overflow: visible; }
+.lens-dial .arc { fill: none; stroke: #3a2c1e; stroke-width: 9; stroke-linecap: round; opacity: 0.85; }
+.lens-dial circle { fill: #d9c7a6; transition: r 0.25s; }
+.lens-dial circle.on { fill: var(--lens-c); stroke: var(--cream); stroke-width: 2.5; }
+.lens-label {
+  position: absolute; top: calc(var(--r) + 12px); left: 0; translate: -50% 0;
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+  padding: 3px 16px 4px; border-radius: 12px; background: #3a2c1e; color: var(--cream);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.4); white-space: nowrap;
+  border-bottom: 3px solid var(--lens-c);
 }
+.lens-label b { font-family: var(--display); font-size: 24px; line-height: 1.1; }
+.lens-label small { font-size: 12px; color: #d9c7a6; }
+.lens-hint {
+  position: absolute; bottom: calc(var(--r) + 34px); left: 0; translate: -50% 0;
+  font-size: 12px; font-weight: 600; color: var(--cream); white-space: nowrap;
+  text-shadow: 0 1px 3px #000; opacity: 0.85;
+}
+body.table .lens-hint { display: none; }
 
 /* ---------- token */
 #token-dot {

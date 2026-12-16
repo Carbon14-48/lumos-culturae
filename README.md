@@ -186,6 +186,17 @@ For the team: add, modify and delete events, with photos, videos or no media, a 
 - **Locally:** `npm run dev` serves the same API, storing in `.admin-data/` (gitignored);
   password `admin` unless `ADMIN_PASSWORD` is set.
 
+## The lens (loupe)
+
+`L` or the Loupe button. A magnifying glass that shows another time over the map:
+- **Both ways**: over an old map it opens on today; over today's map, on the 18th century.
+- **Wheel over the lens** travels through time inside it (one map per notch, crossfade); a dial of
+  notches along the rim shows where it is between 1716 and today, the label gives year and map.
+  `E` / `Shift+E` do the same from the keyboard.
+- **Size**: Shift + wheel over the lens, or `[` `]` (90–320 px radius).
+- Follows the mouse, a **finger** on touch screens (drag it; the map stays put), and the **hand**
+  in camera mode.
+
 ## Collectible postcards (quiz)
 
 `public/data/cards.json` (texts and quizzes by the team). Each card: an archive picture on the front,

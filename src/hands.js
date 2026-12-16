@@ -39,7 +39,7 @@ const HOLD_MS = 650;         // hold time for thumb up / down and the OK sign
 const COOLDOWN_MS = 1500;
 
 /**
- * @param actions { pan(dxPx, dyPx), time(dYears), zoom(dz), open(), close(), tour() }
+ * @param actions { pan(dxPx, dyPx), time(dYears), zoom(dz), open(), close(), tour(), cursor?(x, y) }
  * @returns { stop(), feed(gestureId, x, y, now) }
  */
 export async function startHands(actions) {
@@ -139,7 +139,10 @@ export async function startHands(actions) {
 
   function showCursor(p) {
     ui.cursor.hidden = !p;
-    if (p) ui.cursor.style.transform = `translate(${p.x * innerWidth}px, ${p.y * innerHeight}px)`;
+    if (p) {
+      ui.cursor.style.transform = `translate(${p.x * innerWidth}px, ${p.y * innerHeight}px)`;
+      actions.cursor?.(p.x * innerWidth, p.y * innerHeight);
+    }
   }
 
   // ------------------------------------------------------------ camera loop

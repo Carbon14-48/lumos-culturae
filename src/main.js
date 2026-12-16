@@ -22,7 +22,8 @@ decorate();
 
 const $ = (id) => document.getElementById(id);
 const LAST = EPOCHS.length - 1;
-const LENS_RADIUS = 140;     // px
+const LENS_MIN_RADIUS = 90;  // px
+const LENS_MAX_RADIUS = 320;
 const TOKEN_SNAP = 60;       // px: how close the token must be to a pin
 const EVENT_WINDOW = 12;     // years: an event pin is visible within ± this of its year
 const EVENT_NEAR = 3;        // years: "nearby event" chip in the timebar
@@ -71,17 +72,23 @@ const mainStyle = {
   ],
 };
 
-// Lens map: only the old epochs (one visible at a time) on the same terrain,
-// so it lines up pixel for pixel with the main map underneath.
+// Lens map: every epoch, today included (one visible at a time, crossfading
+// when the lens changes time), on the same terrain, so it lines up pixel for
+// pixel with the main map underneath. Past → today or today → past.
+const LENS_FADE_MS = 450;
 const lensStyle = {
   version: 8,
   sources: {
-    ...Object.fromEntries(EPOCHS.slice(0, LAST).map((e, i) => [`epoch-${i}`, e.source])),
+    ...Object.fromEntries(EPOCHS.map((e, i) => [`epoch-${i}`, e.source])),
     dem: TERRAIN_SOURCE,
   },
   layers: [
     { id: 'bg', type: 'background', paint: { 'background-color': '#ece2cf' } },
-    ...EPOCHS.slice(0, LAST).map((_, i) => ({ ...epochLayer(i), layout: { visibility: 'none' } })),
+    ...EPOCHS.map((_, i) => ({
+      ...epochLayer(i),
+      layout: { visibility: 'none' },
+      paint: { 'raster-fade-duration': 0, 'raster-opacity': 0, 'raster-opacity-transition': { duration: LENS_FADE_MS, delay: 0 } },
+    })),
   ],
 };
 
@@ -616,6 +623,8 @@ const handActions = {
   },
   zoom: (d) => { tourPause(); map.setZoom(map.getZoom() + d); },
   open: () => { if (!$('event-chip').hidden) $('event-chip').click(); },
+  // The lens, when on, sits under the hand.
+  cursor: (x, y) => { if (lensOn) moveLens(x, y); },
   close: () => { tourEnd(); closeViewer(); },
   tour: () => (tour.active ? tourEnd() : contentReady.then(tourStart)),
 };
@@ -677,9 +686,37 @@ $('btn-explore').addEventListener('click', () => {
 $('btn-intro-tour').addEventListener('click', () => contentReady.then(tourStart));
 
 // ---------------------------------------------------------------- lens
+// A magnifying glass that shows another time: the past over today's map, or
+// today over an old one. The wheel over the lens travels through time inside
+// it (Shift + wheel or [ ] resize it); it follows the mouse, a finger on a
+// touch screen, or the hand in camera mode.
 const lensEl = $('lens-map');
 const lensRing = $('lens-ring');
-lensRing.style.setProperty('--r', `${LENS_RADIUS}px`);
+const lensYear = (i) => (i === LAST ? "Aujourd'hui" : String(EPOCHS[i].year));
+
+// Dial around the ring: one notch per map, the lens's map highlighted.
+const DIAL_FROM = -150, DIAL_TO = -30;   // degrees, along the top of the ring
+lensRing.innerHTML = `<svg class="lens-dial" aria-hidden="true"></svg>
+  <span class="lens-label"><b></b><small></small></span>
+  <span class="lens-hint">molette : changer d'époque</span>`;
+function drawDial() {
+  const r = state.lensRadius;
+  const R = r + 16;
+  const svg = lensRing.querySelector('.lens-dial');
+  svg.setAttribute('viewBox', `${-R - 14} ${-R - 14} ${2 * R + 28} ${2 * R + 28}`);
+  svg.style.width = svg.style.height = `${2 * R + 28}px`;
+  const at = (i) => {
+    const a = ((DIAL_FROM + (DIAL_TO - DIAL_FROM) * (i / LAST)) * Math.PI) / 180;
+    return [R * Math.cos(a), R * Math.sin(a)];
+  };
+  const [x0, y0] = at(0);
+  const [x1, y1] = at(LAST);
+  svg.innerHTML = `<path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}" class="arc"/>`
+    + EPOCHS.map((e, i) => {
+      const [x, y] = at(i);
+      return `<circle cx="${x}" cy="${y}" r="${i === state.lensEpoch ? 7 : 3.5}" class="${i === state.lensEpoch ? 'on' : ''}"/>`;
+    }).join('');
+}
 
 function applyLens() {
   if (!state.lens) {
@@ -690,38 +727,115 @@ function applyLens() {
   ensureLensMap();
   if (!lensEl.classList.contains('on')) syncLens();
   const { x, y } = state.lens;
+  const r = state.lensRadius;
   lensEl.classList.add('on');
-  lensEl.style.clipPath = `circle(${LENS_RADIUS}px at ${x}px ${y}px)`;
+  lensEl.style.clipPath = `circle(${r}px at ${x}px ${y}px)`;
   lensRing.style.display = 'block';
+  lensRing.style.setProperty('--r', `${r}px`);
   lensRing.style.transform = `translate(${x}px, ${y}px)`;
-  lensRing.dataset.year = EPOCHS[state.lensEpoch].year;
 }
 
+let lensShown = null;
 function applyLensEpoch() {
+  const cur = state.lensEpoch;
   const show = () => {
-    for (let i = 0; i < LAST; i++) {
-      lensMap.setLayoutProperty(`epoch-${i}`, 'visibility', i === state.lensEpoch ? 'visible' : 'none');
+    const prev = lensShown;
+    lensShown = cur;
+    for (let i = 0; i <= LAST; i++) {
+      const id = `epoch-${i}`;
+      if (i === cur) {
+        lensMap.setLayoutProperty(id, 'visibility', 'visible');
+        lensMap.setPaintProperty(id, 'raster-opacity', 1);
+      } else if (i === prev) {
+        lensMap.setPaintProperty(id, 'raster-opacity', 0);   // fades out, then hidden
+        setTimeout(() => { if (lensShown !== i) lensMap.setLayoutProperty(id, 'visibility', 'none'); }, LENS_FADE_MS + 50);
+      } else {
+        lensMap.setPaintProperty(id, 'raster-opacity', 0);
+        lensMap.setLayoutProperty(id, 'visibility', 'none');
+      }
     }
   };
   if (lensMap) lensReady ? show() : lensQueue.push(show);
-  $('btn-lens-epoch').querySelector('span').textContent = `Loupe : ${EPOCHS[state.lensEpoch].year}`;
-  lensRing.dataset.year = EPOCHS[state.lensEpoch].year;
+  $('btn-lens-epoch').querySelector('span').textContent = `Loupe : ${lensYear(cur)}`;
+  lensRing.querySelector('.lens-label b').textContent = lensYear(cur);
+  lensRing.querySelector('.lens-label small').textContent = EPOCHS[cur].name;
+  lensRing.style.setProperty('--lens-c', eraAt(cur === LAST ? YEAR_MAX : EPOCHS[cur].year).color);
+  drawDial();
 }
 
-let lensFollowsMouse = false;
-map.getContainer().addEventListener('mousemove', (ev) => {
-  if (!lensFollowsMouse) return;
-  const r = map.getContainer().getBoundingClientRect();
-  set({ lens: { x: ev.clientX - r.left, y: ev.clientY - r.top } });
-});
-function toggleLens() {
-  lensFollowsMouse = !lensFollowsMouse;
-  if (!lensFollowsMouse) set({ lens: null });
-  $('btn-lens').classList.toggle('on', lensFollowsMouse);
+let lensOn = false;
+const mapBox = () => map.getContainer().getBoundingClientRect();
+function moveLens(clientX, clientY) {
+  const r = mapBox();
+  set({ lens: { x: clientX - r.left, y: clientY - r.top } });
 }
-const cycleLensEpoch = () => set({ lensEpoch: (state.lensEpoch + 1) % LAST });
+function toggleLens() {
+  lensOn = !lensOn;
+  $('btn-lens').classList.toggle('on', lensOn);
+  if (!lensOn) { set({ lens: null }); return; }
+  // Show the other side of time: today over an old map, the past over today.
+  const RECENT = 1990;
+  const mainIsPast = state.year < RECENT;
+  if (mainIsPast && state.lensEpoch !== LAST) set({ lensEpoch: LAST });
+  if (!mainIsPast && EPOCHS[state.lensEpoch].year >= RECENT) set({ lensEpoch: 0 });
+  const r = mapBox();
+  set({ lens: state.lens ?? { x: r.width / 2, y: r.height / 2 } });
+}
+const stepLensEpoch = (d) => set({ lensEpoch: (state.lensEpoch + d + EPOCHS.length) % EPOCHS.length });
+const cycleLensEpoch = () => stepLensEpoch(1);
+const resizeLens = (d) => {
+  set({ lensRadius: Math.min(LENS_MAX_RADIUS, Math.max(LENS_MIN_RADIUS, state.lensRadius + d)) });
+  drawDial();
+};
 $('btn-lens').addEventListener('click', toggleLens);
 $('btn-lens-epoch').addEventListener('click', cycleLensEpoch);
+applyLensEpoch();   // button label and dial
+
+const inLens = (clientX, clientY) => {
+  if (!state.lens) return false;
+  const r = mapBox();
+  return Math.hypot(clientX - r.left - state.lens.x, clientY - r.top - state.lens.y) <= state.lensRadius + 24;
+};
+// Mouse: the lens follows the pointer.
+map.getContainer().addEventListener('mousemove', (ev) => { if (lensOn) moveLens(ev.clientX, ev.clientY); });
+// Wheel over the lens: its time (or its size with Shift), not the map's zoom.
+let lastLensWheel = 0;
+map.getContainer().addEventListener('wheel', (ev) => {
+  if (!lensOn || !inLens(ev.clientX, ev.clientY)) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  if (ev.shiftKey) { resizeLens(ev.deltaY < 0 || ev.deltaX < 0 ? 12 : -12); return; }
+  const now = performance.now();
+  if (now - lastLensWheel < 160) return;     // one map per notch, even on touchpads
+  lastLensWheel = now;
+  stepLensEpoch(ev.deltaY > 0 ? 1 : -1);
+}, { capture: true, passive: false });
+// Touch / pen: drag the lens with a finger (the map stays put).
+map.getContainer().addEventListener('pointerdown', (ev) => {
+  if (!lensOn || ev.pointerType === 'mouse' || !inLens(ev.clientX, ev.clientY)) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  const target = ev.currentTarget;
+  const id = ev.pointerId;
+  const move = (e) => { if (e.pointerId === id) { e.stopPropagation(); moveLens(e.clientX, e.clientY); } };
+  const up = (e) => {
+    if (e.pointerId !== id) return;
+    target.removeEventListener('pointermove', move, true);
+    target.removeEventListener('pointerup', up, true);
+    target.removeEventListener('pointercancel', up, true);
+  };
+  target.addEventListener('pointermove', move, true);
+  target.addEventListener('pointerup', up, true);
+  target.addEventListener('pointercancel', up, true);
+}, { capture: true });
+map.getContainer().addEventListener('touchstart', (ev) => {
+  if (lensOn && [...ev.touches].some((t) => inLens(t.clientX, t.clientY))) ev.stopPropagation();
+}, { capture: true });
+map.getContainer().addEventListener('touchmove', (ev) => {
+  if (!lensOn) return;
+  const t = [...ev.touches].find((x) => inLens(x.clientX, x.clientY));
+  if (t) { ev.stopPropagation(); ev.preventDefault(); moveLens(t.clientX, t.clientY); }
+}, { capture: true, passive: false });
 
 // ---------------------------------------------------------------- token
 // Token placed on the table → open the nearest visible pin if close enough.
@@ -772,7 +886,10 @@ window.addEventListener('keydown', (ev) => {
     case 'ArrowRight': step(1); break;
     case 'l': case 'L': toggleLens(); break;
     case 'h': case 'H': toggleHands(); break;
-    case 'e': case 'E': cycleLensEpoch(); break;
+    case 'e': stepLensEpoch(1); break;
+    case 'E': stepLensEpoch(-1); break;
+    case ']': resizeLens(20); break;
+    case '[': resizeLens(-20); break;
     case 't': case 'T': setTableMode(!state.tableMode); break;
     case '3': is3D = !is3D; apply3D(); break;
     case 'Escape': tourEnd(); closeViewer(); break;
@@ -791,7 +908,7 @@ map.on('load', () => {
   apply3D();
   subscribe((s, patch) => {
     if ('year' in patch) applyYear(s.year);
-    if ('lens' in patch) applyLens();
+    if ('lens' in patch || 'lensRadius' in patch) applyLens();
     if ('lensEpoch' in patch) applyLensEpoch();
     if ('token' in patch) applyToken();
   });
