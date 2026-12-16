@@ -3,9 +3,8 @@ import '@fontsource/source-sans-3/400.css';
 import '@fontsource/source-sans-3/600.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './admin.css';
-import { EPOCHS } from './epochs.js';
 import { adaptCatalog, shippedContent } from './content.js';
-import { CATALOG_FORMAT, COLLECTIONS } from './catalog-format.js';
+import { CATALOG_FORMAT } from './catalog-format.js';
 import { comparisonPair } from './comparison.js';
 import { icon } from './icons.js';
 import { mediaLayout } from './media-layout.js';
@@ -15,28 +14,17 @@ import { DEFAULT_YEAR_RADIUS } from './map-visibility.js';
 
 const $ = (id) => document.getElementById(id);
 const PW_KEY = 'lumos-admin-password';
-const SECTIONS = {
-  events: { add: 'Nouvel événement', singular: 'Événement' },
-  places: { add: 'Nouveau lieu', singular: 'Lieu' },
-  cards: { add: 'Nouvelle carte', singular: 'Carte à collectionner' },
-};
-
-let content = { events: [], places: [], cards: [] };
-let writable = new Set();
+let memories = [];
+let writable = false;
 let version = 0;
-let section = 'events';
 let selected = null;   // null when the editor is closed, '' for a new entry
 let draft = null;
 let dirty = false;
 let busy = false;
 const form = $('form');
 const field = (name) => form.elements[name];
-const isCard = () => section === 'cards';
-const itemKind = () => section === 'places' ? 'place' : 'event';
-const items = (kind) => content[kind === 'place' ? 'places' : 'events'];
-const linkedItem = (target) => target && items(target.kind).find((entry) => entry.id === target.id);
 const mediaEditor = createMediaEditor({
-  layout: () => draft.layout, isCard, api, run, changed: setDirty, report: uploadStatus, usedFiles,
+  layout: () => draft.layout, api, run, changed: setDirty, report: uploadStatus, usedFiles,
 });
 
 function usedFiles() {
@@ -49,11 +37,7 @@ function usedFiles() {
     addFile(image?.video?.src, 'video', image?.caption);
     addFile(image?.after?.src, 'photo', image?.after?.caption);
   };
-  for (const entry of [...content.events, ...content.places]) (entry.images ?? []).forEach(add);
-  for (const card of content.cards) {
-    add(card.media);
-    card.annexes?.forEach(add);
-  }
+  for (const memory of memories) memory.images?.forEach(add);
   if (draft?.layout) {
     const { main, annexes } = draft.layout;
     [main, ...annexes].forEach(add);
@@ -122,16 +106,16 @@ async function start() {
 }
 
 async function reload() {
-  writable = new Set();
+  writable = false;
   try {
     const r = await api('/api/events?view=admin');
-    if (!Array.isArray(r.events) || !Number.isInteger(r.version)) {
+    if (!Number.isInteger(r.version)) {
       throw new Error('Le catalogue renvoyé par le serveur est incomplet.');
     }
     version = r.version;
-    content = await adaptCatalog(r);
-    if (r.format === CATALOG_FORMAT && COLLECTIONS.every((key) => Array.isArray(r[key]))) {
-      writable = new Set(Object.keys(SECTIONS));
+    ({ memories } = await adaptCatalog(r));
+    if (r.format === CATALOG_FORMAT && Array.isArray(r.memories)) {
+      writable = true;
       status(r.source === 'admin' && r.updated
         ? `Dernière publication le ${new Date(r.updated).toLocaleString('fr-FR')}`
         : 'Contenus d’origine du site');
@@ -140,14 +124,14 @@ async function reload() {
     }
   } catch (error) {
     try {
-      content = await shippedContent();
+      ({ memories } = await shippedContent());
       status(`Le serveur de publication est indisponible. Le catalogue d’origine est en consultation. ${error.message}`);
     } catch {
       status(`Le catalogue est indisponible. ${error.message}`);
     }
   }
-  $('retry-catalog').hidden = writable.size === 3;
-  $('reset-all').disabled = writable.size !== 3;
+  $('retry-catalog').hidden = writable;
+  $('reset-all').disabled = !writable;
   renderList();
 }
 
@@ -162,39 +146,29 @@ $('retry-catalog').addEventListener('click', () => {
 const searchable = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 $('sort-items').value = 'oldest';
 
-function isHidden(item) {
-  if (item.hidden) return true;
-  if (!isCard() || !item.target) return false;
-  const linked = linkedItem(item.target);
-  return !linked || !!linked.hidden;
-}
-
 function renderList() {
-  $('new-item').disabled = !writable.has(section);
+  $('new-item').disabled = !writable;
   const words = searchable($('search').value.trim()).split(/\s+/).filter(Boolean);
   const filter = $('visibility-filter').value;
   const mediaFilter = $('media-filter').value;
   const order = $('sort-items').value;
-  const sorted = [...content[section]].sort((a, b) => {
+  const sorted = [...memories].sort((a, b) => {
     const title = a.title.localeCompare(b.title, 'fr');
     if (order === 'az') return title;
     if (a.year == null || b.year == null) return Number(a.year == null) - Number(b.year == null) || title;
     return (order === 'newest' ? b.year - a.year : a.year - b.year) || title;
   });
   const list = sorted
-    .map((entry) => {
-      const target = entry.target && items(entry.target.kind).find((item) => item.id === entry.target.id);
-      const item = target ?? entry;
-      const photos = isCard() ? [entry.media, ...(entry.annexes ?? [])] : item.images ?? [];
-      const hasVideo = photos.some((image) => image?.video);
-      const hasComparison = photos.some((image) => comparisonPair(image, { includeDisabled: true }));
-      return { entry, target, hasVideo, hasComparison };
-    })
-    .filter(({ entry: e, target, hasVideo, hasComparison }) => {
-      if (filter !== 'all' && isHidden(e) !== (filter === 'hidden')) return false;
+    .map((entry) => ({
+      entry,
+      hasVideo: entry.images?.some((image) => image.video),
+      hasComparison: entry.images?.some((image) => comparisonPair(image, { includeDisabled: true })),
+    }))
+    .filter(({ entry: e, hasVideo, hasComparison }) => {
+      if (filter !== 'all' && !!e.hidden !== (filter === 'hidden')) return false;
       if (mediaFilter === 'video' && !hasVideo) return false;
       if (mediaFilter === 'comparison' && !hasComparison) return false;
-      const index = searchable([e.title, e.id, e.date, e.year, target?.title,
+      const index = searchable([e.title, e.id, e.date, e.year,
         ...(e.images ?? []).flatMap((image) => [image.caption, image.year, image.cote])].join(' '));
       return words.every((word) => index.includes(word));
     })
@@ -210,18 +184,17 @@ function renderList() {
         </span><span class="badges"></span>`;
       b.querySelector('.y').textContent = e.year == null ? '—' : Math.floor(e.year);
       b.querySelector('.t').textContent = e.title;
-      const questions = e.quiz?.length ?? 0;
-      const details = isCard() ? [questions ? (e.quizEnabled === false ? 'Quiz masqué' : `${questions} question(s)`) : 'Sans quiz'] : [
-        photos && `${photos} photo${photos > 1 ? 's' : ''}`,
-        videos && `${videos} vidéo${videos > 1 ? 's' : ''}`,
-        section === 'events' && !e.place && 'sur la frise',
+      const details = [
+        e.hidden && 'Masqué',
+        photos && photos + ' photo' + (photos > 1 ? 's' : ''),
+        videos && videos + ' vidéo' + (videos > 1 ? 's' : ''),
+        e.timeline && 'frise',
         e.highlight && 'visite',
       ];
-      if (isHidden(e)) details.unshift(e.hidden ? 'Masqué' : 'Fiche liée masquée');
       b.querySelector('.badges').textContent = details.filter(Boolean).join(' · ');
       b.addEventListener('click', () => { if (selected !== e.id && canLeave()) edit(e.id); });
       li.append(b);
-      if (writable.has(section)) {
+      if (writable) {
         const toggle = document.createElement('button');
         toggle.className = 'entry-visibility ghost';
         toggle.textContent = e.hidden ? 'Réafficher' : 'Masquer';
@@ -235,7 +208,7 @@ function renderList() {
   if (!list.length) {
     const empty = document.createElement('li');
     empty.className = 'empty-list';
-    empty.textContent = sorted.length ? 'Aucun résultat.' : 'Aucun contenu dans cette rubrique.';
+    empty.textContent = sorted.length ? 'Aucun résultat.' : 'Aucun souvenir.';
     list.push(empty);
   }
   $('list').replaceChildren(...list);
@@ -243,15 +216,10 @@ function renderList() {
 $('search').addEventListener('input', renderList);
 for (const name of ['visibility-filter', 'media-filter', 'sort-items']) $(name).addEventListener('change', renderList);
 $('new-item').addEventListener('click', () => { if (canLeave()) edit(''); });
-$('sections').addEventListener('click', (event) => {
-  const name = event.target.closest('button')?.dataset.section;
-  if (name && name !== section && canLeave()) openSection(name);
-});
-
 // ---------------------------------------------------------------- form
 function setDirty(value = true) {
   dirty = value;
-  $('save').disabled = busy || !value || !writable.has(section);
+  $('save').disabled = busy || !value || !writable;
 }
 
 function canLeave() {
@@ -264,80 +232,49 @@ window.addEventListener('beforeunload', (event) => {
   event.returnValue = '';
 });
 
-function openSection(name) {
-  section = name;
-  $('search').value = '';
-  $('visibility-filter').value = 'all';
-  $('media-filter').value = 'all';
-  $('sort-items').value = name === 'events' ? 'oldest' : 'az';
-  $('sections').querySelectorAll('button').forEach((button) => {
-    button.setAttribute('aria-pressed', button.dataset.section === section);
-  });
-  $('new-item').textContent = `+ ${SECTIONS[section].add}`;
-  closeEditor();
-}
-
 function closeEditor() {
   selected = null;
   draft = null;
   setDirty(false);
   form.hidden = true;
   $('empty-editor').hidden = false;
-  $('empty-editor').textContent = 'Sélectionnez une fiche dans la liste ou créez-en une.';
+  $('empty-editor').textContent = 'Sélectionnez un souvenir ou créez-en un.';
   renderList();
 }
 
-function edit(id, seed) {
+function edit(id) {
   selected = id;
-  const original = content[section].find((item) => item.id === id);
-  draft = structuredClone(original ?? seed ?? (isCard()
-    ? { quiz: [], back: '', front: '' }
-    : { images: [], sources: [], place: null }));
-  draft.layout = structuredClone(isCard()
-    ? { main: draft.media, annexes: draft.annexes ?? [] }
-    : mediaLayout(draft));
+  const original = memories.find((memory) => memory.id === id);
+  draft = structuredClone(original ?? { images: [], sources: [], place: null, timeline: true });
+  draft.layout = structuredClone(mediaLayout(draft));
   $('empty-editor').hidden = true;
   form.hidden = false;
   $('form-error').textContent = '';
   $('refresh').hidden = true;
   uploadStatus('');
-  $('form-title').textContent = original?.title ?? SECTIONS[section].add;
+  $('form-title').textContent = original?.title ?? 'Nouveau souvenir';
   $('form-id').textContent = original?.id ?? '';
-  $('identity-label').textContent = SECTIONS[section].singular;
   $('delete').hidden = !original;
-  $('delete').disabled = !writable.has(section);
-  form.querySelectorAll(':scope > fieldset').forEach((set) => { set.disabled = !writable.has(section); });
-  ['source-fields', 'linked-card-fields']
-    .forEach((key) => { $(key).hidden = isCard(); });
-  $('quiz-fields').hidden = !isCard();
-  $('date-field').hidden = isCard();
-  $('highlight-field').hidden = section !== 'events';
-  $('year-hint').textContent = section === 'events' ? 'Une décimale permet d’ordonner deux événements la même année.'
-    : section === 'places' ? 'Facultative. Les photos ont chacune leur propre année.' : 'Année affichée sur la carte.';
-  field('year').required = section !== 'places';
+  $('delete').disabled = !writable;
+  form.querySelectorAll(':scope > fieldset').forEach((set) => { set.disabled = !writable; });
   field('title').value = draft.title ?? '';
   field('year').value = draft.year ?? '';
   field('date').value = draft.date ?? '';
-  field('text').value = (isCard() ? draft.back : draft.text) ?? '';
+  field('text').value = draft.text ?? '';
   field('audio').checked = draft.audio !== false;
-  $('audio-field').hidden = isCard();
+  field('timeline').checked = draft.timeline !== false;
   field('highlight').checked = !!draft.highlight;
   field('published').checked = !draft.hidden;
   field('approx').checked = draft.placeVerified === false;
   field('placeNote').value = draft.placeNote ?? '';
-  field('mapVisibility').value = draft.mapVisibility ?? (section === 'places' ? 'always' : 'around');
+  field('mapVisibility').value = draft.mapVisibility ?? 'always';
   field('mapYearRadius').value = draft.mapYearRadius ?? DEFAULT_YEAR_RADIUS;
   showPosition();
-  if (isCard()) {
-    $('quiz-enabled').checked = !!draft.quiz?.length && draft.quizEnabled !== false;
-    renderQuestions();
-  }
-  else {
-    renderSources();
-    renderLinkedCard();
-  }
+  renderSources();
+  $('quiz-enabled').checked = draft.quizEnabled !== false && !!draft.quiz?.length;
+  renderQuestions();
   mediaEditor.render();
-  setDirty(!original && writable.has(section));
+  setDirty(!original && writable);
   renderList();
   form.scrollIntoView({ block: 'start' });
 }
@@ -349,17 +286,13 @@ $('cancel').addEventListener('click', () => {
 });
 form.addEventListener('input', (event) => {
   if (!event.target.matches('[type=file]')) setDirty();
-  if (!isCard() && event.target.matches('[name=title], [name=date], [name=text]')) field('audio').checked = false;
+  if (event.target.matches('[name=title], [name=date], [name=text]')) field('audio').checked = false;
 });
 
 function showPosition() {
-  const linked = linkedItem(draft.target);
   const own = draft.place;
-  $('open-position').textContent = own || linked ? 'Modifier sur la carte' : 'Choisir sur la carte';
-  $('position-summary').textContent = [
-    own ? `${own[1].toFixed(5)}, ${own[0].toFixed(5)}` : '',
-    linked ? `${own || !linked.place ? 'Associé à' : 'Repère partagé avec'} ${linked.title}` : '',
-  ].filter(Boolean).join(' · ') || (section === 'events' ? 'Frise uniquement' : 'Aucun repère sur la carte');
+  $('open-position').textContent = own ? 'Modifier sur la carte' : 'Choisir sur la carte';
+  $('position-summary').textContent = own ? own[1].toFixed(5) + ', ' + own[0].toFixed(5) : 'Aucun repère sur la carte';
   $('position-details').hidden = !own;
   $('map-visibility').hidden = !own;
   showVisibility();
@@ -380,34 +313,12 @@ for (const name of ['year', 'mapVisibility', 'mapYearRadius']) field(name).addEv
 
 $('open-position').addEventListener('click', async () => {
   if (!draft || busy) return;
-  const used = new Set(content.cards.filter((card) => card.id !== selected && card.target)
-    .map((card) => `${card.target.kind}:${card.target.id}`));
-  const candidates = isCard() ? [
-    ...content.places.map((item) => ({ ...item, kind: 'place' })),
-    ...content.events.map((item) => ({ ...item, kind: 'event' })),
-  ].filter((item) => !used.has(`${item.kind}:${item.id}`)) : undefined;
-  const chosen = await choosePosition({ place: draft.place, required: section === 'places', target: draft.target, candidates });
+  const chosen = await choosePosition(draft.place);
   if (!chosen) return;
   draft.place = chosen.place;
-  if (isCard()) {
-    draft.target = chosen.target;
-    const item = linkedItem(chosen.target);
-    if (item) fillFromLinkedItem(item, chosen.target.kind);
-  }
   showPosition();
   setDirty();
 });
-
-function fillFromLinkedItem(item, kind) {
-  const { main } = mediaLayout(item);
-  field('title').value ||= item.title;
-  field('year').value ||= Math.floor(item.year ?? main?.year ?? EPOCHS.at(-1).from);
-  field('text').value ||= item.text ?? '';
-  if (!draft.layout.main && main?.src) {
-    draft.layout.main = structuredClone(main);
-    mediaEditor.render();
-  }
-}
 
 // ---------------------------------------------------------------- sources
 function renderSources() {
@@ -434,29 +345,6 @@ $('add-source').addEventListener('click', () => {
   (draft.sources ??= []).push({ label: '', url: '' });
   setDirty();
   renderSources();
-});
-
-// ---------------------------------------------------------------- cards and quizzes
-function renderLinkedCard() {
-  const card = content.cards.find((entry) => entry.target?.kind === itemKind() && entry.target.id === selected);
-  $('linked-card').disabled = !selected || !writable.has('cards');
-  $('linked-card').textContent = card ? 'Modifier la carte et son quiz' : 'Créer une carte ou un quiz';
-  $('linked-status').textContent = !selected ? 'Enregistrez d’abord cette fiche.'
-    : card?.quiz?.length ? (card.quizEnabled === false ? 'Quiz masqué' : `${card.quiz.length} question(s)`) : 'Sans quiz';
-}
-
-$('linked-card').addEventListener('click', () => {
-  if (!selected || !writable.has('cards') || !canLeave()) return;
-  const target = { kind: itemKind(), id: selected };
-  const item = items(target.kind).find((entry) => entry.id === selected);
-  const card = content.cards.find((entry) => entry.target?.kind === target.kind && entry.target.id === target.id);
-  const { main } = mediaLayout(item);
-  openSection('cards');
-  edit(card?.id ?? '', {
-    target, title: item.title, year: Math.floor(item.year ?? main?.year ?? EPOCHS.at(-1).from),
-    media: main?.src ? main : undefined,
-    back: item.text ?? '', quiz: [],
-  });
 });
 
 function addQuestion() {
@@ -551,7 +439,7 @@ function renderQuestions() {
 
 // ---------------------------------------------------------------- save / delete
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'evenement';
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'souvenir';
 
 function readForm() {
   const invalid = [...form.elements].find((input) => !input.closest('[hidden]') && input.validity && !input.validity.valid);
@@ -569,7 +457,6 @@ function readForm() {
   e.title = field('title').value.trim();
   if (!e.title) throw new Error('Saisissez un titre.');
   e.year = field('year').value === '' ? undefined : field('year').valueAsNumber;
-  if (section === 'places' && !e.place) throw new Error('Choisissez un emplacement sur la carte.');
   e.placeVerified = e.place && field('approx').checked ? false : undefined;
   e.placeNote = e.place ? field('placeNote').value.trim() || undefined : undefined;
   e.mapVisibility = e.place ? field('mapVisibility').value : undefined;
@@ -584,15 +471,7 @@ function readForm() {
   if (!selected) {
     const base = slug(`${e.title}${e.year == null ? '' : `-${Math.floor(e.year)}`}`);
     e.id = base;
-    for (let n = 2; content[section].some((item) => item.id === e.id); n++) e.id = `${base}-${n}`;
-  }
-  if (isCard()) {
-    if (!main?.src) throw new Error('Associez une photo principale à la carte postale.');
-    e.back = field('text').value.trim();
-    e.media = main;
-    e.annexes = annexes.length ? annexes : undefined;
-    e.quizEnabled = $('quiz-enabled').checked ? undefined : false;
-    return e;
+    for (let n = 2; memories.some((item) => item.id === e.id); n++) e.id = `${base}-${n}`;
   }
   e.images = [
     ...(main ? [{ ...main, role: 'primary' }] : []),
@@ -601,29 +480,34 @@ function readForm() {
   e.date = field('date').value.trim() || undefined;
   e.text = field('text').value.trim() || undefined;
   e.audio = field('audio').checked ? undefined : false;
-  e.highlight = section === 'events' && field('highlight').checked || undefined;
+  e.timeline = Number.isFinite(e.year) && field('timeline').checked;
+  if (field('highlight').checked && !Number.isFinite(e.year)) {
+    throw new Error('Renseignez une année pour inclure ce souvenir dans la visite.');
+  }
+  e.highlight = field('highlight').checked || undefined;
   e.sources = (e.sources ?? []).filter((s) => s.label?.trim() || s.url?.trim());
+  e.quizEnabled = $('quiz-enabled').checked ? undefined : false;
   return e;
 }
 
-async function saveAll(changes, message) {
+async function saveAll(next, message) {
   const r = await api('/api/events', {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ...changes, format: CATALOG_FORMAT, baseVersion: version }),
+    body: JSON.stringify({ memories: next, format: CATALOG_FORMAT, baseVersion: version }),
   });
-  Object.assign(content, changes);
+  memories = next;
   version = r.version;
   status(`${message} · ${new Date(r.updated).toLocaleTimeString('fr-FR')}`);
 }
 
 function toggleVisibility(entry) {
-  if (!writable.has(section) || !canLeave()) return;
+  if (!writable || !canLeave()) return;
   if (dirty) closeEditor();
   const hidden = entry.hidden ? undefined : true;
-  const changes = content[section].map((item) => item.id === entry.id ? { ...item, hidden } : item);
+  const changes = memories.map((item) => item.id === entry.id ? { ...item, hidden } : item);
   run(async () => {
-    await saveAll({ [section]: changes }, `« ${entry.title} » ${hidden ? 'masqué' : 'réaffiché'}`);
+    await saveAll(changes, `« ${entry.title} » ${hidden ? 'masqué' : 'réaffiché'}`);
     if (selected === entry.id) {
       draft.hidden = hidden;
       field('published').checked = !hidden;
@@ -651,39 +535,31 @@ async function run(action, uploading = false) {
     if (err.status === 409) $('retry-catalog').hidden = false;
   } finally {
     busy = false;
-    $('delete').disabled = !writable.has(section);
+    $('delete').disabled = !writable;
     $('cancel').disabled = false;
-    form.querySelectorAll(':scope > fieldset').forEach((set) => { set.disabled = !writable.has(section); });
+    form.querySelectorAll(':scope > fieldset').forEach((set) => { set.disabled = !writable; });
     setDirty(dirty);
   }
 }
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  if (busy || !dirty || !writable.has(section)) return;
+  if (busy || !dirty || !writable) return;
   let e;
   try { e = readForm(); }
   catch (error) { $('form-error').textContent = error.message; return; }
-  const list = content[section];
+  const list = memories;
   const next = selected ? list.map((item) => item.id === selected ? e : item) : [...list, e];
   run(async () => {
-    await saveAll({ [section]: next }, `« ${e.title} » ${e.hidden ? 'enregistré et masqué' : 'publié'}`);
+    await saveAll(next, `« ${e.title} » ${e.hidden ? 'enregistré et masqué' : 'publié'}`);
     edit(e.id);
   });
 });
 
 $('delete').addEventListener('click', () => {
-  const e = content[section].find((item) => item.id === selected);
-  if (busy || !e || !writable.has(section)) return;
-  const linked = isCard() ? null : content.cards.find((card) => card.target?.kind === itemKind() && card.target.id === e.id);
-  if (!confirm(linked
-    ? linked.place ? `Supprimer « ${e.title} » ? Sa carte gardera son repère propre.`
-      : `Supprimer « ${e.title} » et sa carte « ${linked.title} » du site ?`
-    : `Supprimer « ${e.title} » du site ?`)) return;
-  const changes = { [section]: content[section].filter((item) => item.id !== e.id) };
-  if (linked && writable.has('cards')) changes.cards = linked.place
-    ? content.cards.map((card) => card.id === linked.id ? { ...card, target: undefined } : card)
-    : content.cards.filter((card) => card.id !== linked.id);
+  const e = memories.find((item) => item.id === selected);
+  if (busy || !e || !writable || !confirm('Supprimer « ' + e.title + ' » du site ?')) return;
+  const changes = memories.filter((item) => item.id !== e.id);
   run(async () => {
     await saveAll(changes, `« ${e.title} » supprimé`);
     closeEditor();

@@ -32,11 +32,7 @@
       </header>
       <main>
         <aside id="list-pane">
-          <nav id="sections" aria-label="Contenus à gérer">
-            <button type="button" data-section="events" aria-pressed="true">Événements</button>
-            <button type="button" data-section="places" aria-pressed="false">Lieux</button>
-            <button type="button" data-section="cards" aria-pressed="false">Cartes</button>
-          </nav>
+          <h2>Souvenirs</h2>
           <div class="list-tools">
             <input id="search" type="search" placeholder="Titre, année, cote…" aria-label="Rechercher dans la liste" />
             <div class="list-filters">
@@ -62,19 +58,19 @@
                 <option value="comparison">Avec avant/après</option>
               </select>
             </label>
-            <button id="new-item" disabled>+ Nouvel événement</button>
+            <button id="new-item" disabled>+ Nouveau souvenir</button>
           </div>
           <p id="list-count" class="hint" role="status"></p>
           <ul id="list"></ul>
           <details class="danger-zone">
             <summary>Options avancées</summary>
-            <p>Rétablir les événements, les lieux et les cartes fournis avec le site.</p>
+            <p>Rétablir les souvenirs fournis avec le site.</p>
             <button id="reset-all" class="danger" disabled>Rétablir les contenus d’origine</button>
           </details>
         </aside>
 
         <section id="editor">
-          <p id="empty-editor">Choisissez un événement à gauche, ou créez-en un nouveau.</p>
+          <p id="empty-editor">Sélectionnez un souvenir ou créez-en un.</p>
           <form id="form" hidden novalidate>
             <div class="form-head">
               <h2 id="form-title"></h2>
@@ -82,16 +78,17 @@
             </div>
 
             <fieldset>
-              <legend id="identity-label">Informations</legend>
+              <legend>Souvenir</legend>
               <label class="wide">Titre <input name="title" required maxlength="200" /></label>
               <div class="row">
                 <label>Année <input name="year" type="number" step="any" min="1000" max="2100" />
-                  <small id="year-hint"></small></label>
+                  <small>Facultative. Une année permet de situer le souvenir sur la frise.</small></label>
                 <label id="date-field">Date affichée <input name="date" maxlength="120" placeholder="ex. 4 et 5 juin 1911" /></label>
               </div>
-              <label class="wide">Texte <textarea name="text" rows="7" maxlength="6000"></textarea>
+              <label class="wide">Texte <textarea name="text" rows="7" maxlength="12002"></textarea>
                 <small>Le texte du dos de la carte, lu par la narration.</small></label>
               <label id="audio-field" class="check"><input name="audio" type="checkbox" /> Utiliser le MP3 publié s’il est disponible</label>
+              <label class="check"><input name="timeline" type="checkbox" /> Afficher sur la frise chronologique</label>
               <label id="highlight-field" class="check"><input name="highlight" type="checkbox" /> Inclure dans la visite guidée</label>
               <label class="check"><input name="published" type="checkbox" /> Afficher sur le site</label>
             </fieldset>
@@ -128,31 +125,23 @@
               <button type="button" id="add-source" class="ghost">+ Ajouter une source</button>
             </fieldset>
 
-            <fieldset id="linked-card-fields">
-              <legend>Carte et quiz</legend>
-              <div class="inline-actions">
-                <button type="button" id="linked-card" class="ghost"></button>
-                <span id="linked-status" class="hint"></span>
-              </div>
-            </fieldset>
-
             <fieldset id="media-fields">
               <legend>Photo principale</legend>
               <div id="primary-media"></div>
             </fieldset>
 
             <fieldset id="annex-fields">
-              <legend>Annexes</legend>
+              <legend>Photos annexes</legend>
               <div id="annex-media"></div>
               <button type="button" id="add-annex" class="ghost">+ Ajouter une annexe</button>
               <p class="hint">Ouvrez « Avant / Après » sous une photo pour lui associer une deuxième image.</p>
             </fieldset>
 
-            <fieldset id="quiz-fields" hidden>
+            <fieldset>
               <legend>Quiz</legend>
               <label class="check"><input id="quiz-enabled" type="checkbox" /> Proposer un quiz</label>
               <div id="quiz-editor" hidden>
-                <p class="hint">Si la carte comporte plusieurs questions, une question est tirée au hasard. Le QR code de la version imprimée ouvre la première question.</p>
+                <p class="hint">Une question est tirée au hasard. Le QR code de la version imprimée ouvre la première question.</p>
                 <div id="questions"></div>
                 <button type="button" id="add-question" class="ghost">+ Ajouter une question</button>
               </div>
@@ -173,13 +162,7 @@
     <dialog id="position-dialog" aria-labelledby="position-title">
       <h2 id="position-title">Choisir un emplacement</h2>
       <p class="hint">Cliquez sur la carte pour poser le repère, puis déplacez-le si besoin.</p>
-      <div id="position-layout">
-        <div id="picker"></div>
-        <section id="position-links" hidden aria-label="Fiche associée">
-          <label>Associer une fiche <input id="position-search" type="search" placeholder="Nom d’un lieu ou événement…" /></label>
-          <div id="position-candidates"></div>
-        </section>
-      </div>
+      <div id="picker"></div>
       <details>
         <summary>Saisir les coordonnées</summary>
         <div class="row">
@@ -191,7 +174,6 @@
       <div class="inline-actions">
         <button type="button" id="apply-position" class="primary">Utiliser cet emplacement</button>
         <button type="button" id="clear-position" class="ghost">Retirer le repère</button>
-        <button type="button" id="unlink-position" class="ghost" hidden>Dissocier la fiche</button>
         <button type="button" id="cancel-position" class="ghost">Annuler</button>
       </div>
     </dialog>

@@ -2,7 +2,7 @@
 // All come from IGN's Géoplateforme (free, no key) and were checked to
 // actually contain Montbéliard (many yearly aerial campaigns skip the Doubs).
 //
-// `from`  year the layer stands for (crossfade happens just before it)
+// `from`  first year that uses this cartographic layer
 // `year`  label shown to visitors (a range when the layer is a mosaic)
 // `tick`  show its label under the slider (others are small marks)
 //
@@ -67,41 +67,36 @@ export const EPOCHS = [
     view: { ...TOWN_VIEW, zoom: 15.2 },
   },
   {
-    from: 1951, year: '1951',
-    name: 'Photographie aérienne Belfort-Montbéliard 1951',
-    source: ign('ORTHOIMAGERY.EDUGEO.BELFORT-MONTBELLIARD1951', 'image/png', 16),
-    view: TOWN_VIEW,
-  },
-  {
-    from: 1960, year: '1950–1965',
-    name: 'Photographies aériennes 1950–1965',
-    source: ign('ORTHOIMAGERY.ORTHOPHOTOS.1950-1965', 'image/png', 18),
-    view: TOWN_VIEW,
-  },
-  {
-    from: 1972, year: '1965–1980',
-    name: 'Photographies aériennes 1965–1980',
-    source: ign('ORTHOIMAGERY.ORTHOPHOTOS.1965-1980', 'image/png', 18, 'BDORTHOHISTORIQUE'),
-    view: TOWN_VIEW,
-  },
-  {
     from: 1973, year: '1973', tick: true,
     name: 'Carte Belfort-Montbéliard 1973',
     source: ign('GEOGRAPHICALGRIDSYSTEMS.EDUGEO.BELFORT-MONTBELLIARD1973', 'image/png', 16),
     view: TOWN_VIEW,
   },
-  ...[2001, 2006, 2010, 2013, 2017, 2020, 2023].map((y) => ({
-    from: y, year: String(y), tick: false,
-    name: `Photographie aérienne ${y}`,
-    source: photo(y),
-    view: TOWN_VIEW,
-  })),
   {
     from: 2026, year: "Aujourd'hui", tick: true,
     name: 'Plan IGN',
     source: ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png', 19),
     view: CLOSE_VIEW,
   },
+];
+
+export const SATELLITE_EPOCHS = [
+  {
+    from: 1951, until: 1960, year: '1951', name: 'Photographie aérienne Belfort-Montbéliard 1951',
+    source: ign('ORTHOIMAGERY.EDUGEO.BELFORT-MONTBELLIARD1951', 'image/png', 16),
+  },
+  {
+    from: 1960, until: 1972, year: '1950–1965', name: 'Photographies aériennes 1950–1965',
+    source: ign('ORTHOIMAGERY.ORTHOPHOTOS.1950-1965', 'image/png', 18),
+  },
+  {
+    from: 1972, until: 1981, year: '1965–1980', name: 'Photographies aériennes 1965–1980',
+    source: ign('ORTHOIMAGERY.ORTHOPHOTOS.1965-1980', 'image/png', 18, 'BDORTHOHISTORIQUE'),
+  },
+  ...[2001, 2013, 2023].map((year, i, years) => ({
+    from: year, until: years[i + 1] ?? 2027, year: String(year),
+    name: `Photographie aérienne ${year}`, source: photo(year),
+  })),
 ];
 
 // Relief (free, no key) — draped under every epoch.
@@ -135,20 +130,5 @@ export const ATTRIBUTION =
 
 export const YEAR_MIN = EPOCHS[0].from;
 export const YEAR_MAX = EPOCHS[EPOCHS.length - 1].from;
-const FADE_MAX_YEARS = 40;
-
-// Year → continuous epoch index (0 … LAST). Each map stays fully visible for
-// the first half of its period, then crossfades into the next one, so most
-// single-year steps visibly change the map.
-export function yearToT(year) {
-  const last = EPOCHS.length - 1;
-  if (year <= YEAR_MIN) return 0;
-  for (let i = 0; i < last; i++) {
-    const next = EPOCHS[i + 1].from;
-    if (year < next) {
-      const w = Math.min(FADE_MAX_YEARS, (next - EPOCHS[i].from) * 0.5);
-      return i + Math.min(1, Math.max(0, (year - (next - w)) / w));
-    }
-  }
-  return last;
-}
+export const mapEpochIndex = (year) => Math.max(0, EPOCHS.findLastIndex((epoch) => epoch.from <= year));
+export const satelliteEpochIndex = (year) => SATELLITE_EPOCHS.findIndex((epoch) => epoch.from <= year && year < epoch.until);

@@ -58,6 +58,13 @@
           <span id="map-name"></span>
         </div>
         <button id="event-chip" hidden></button>
+        <details id="map-layers" hidden>
+          <summary>Calque</summary>
+          <div class="map-layer-options">
+            <button type="button" data-layer="map" aria-pressed="true">Carte</button>
+            <button type="button" data-layer="satellite" aria-pressed="false">Photo satellite</button>
+          </div>
+        </details>
       </div>
       <div id="track">
         <input id="time" type="range" step="1" aria-label="Année" />
@@ -77,49 +84,32 @@
       <button id="btn-lens-epoch" title="Époque dans la loupe (E)" data-icon="treasure-map"><span></span></button>
       <button id="btn-3d" title="Relief et bâtiments 3D (3)" data-icon="mountains">3D</button>
       <button id="btn-table" title="Mode table (T)" data-icon="round-table">Table</button>
-      <button id="btn-album" title="Cartes postales à collectionner" data-icon="card-pick"><span>Collection</span></button>
+      <button id="btn-album" title="Ouvrir les souvenirs" data-icon="card-pick"><span>Souvenirs</span></button>
       <span id="ws-status" title="Connexion au suivi caméra">caméra : —</span>
     </div>
 
-    <!-- Viewer for events and postcards -->
     <div id="v-backdrop" class="ui" aria-hidden="true"></div>
-    <aside id="viewer" role="dialog" hidden>
+    <aside id="viewer" role="dialog" aria-modal="true" hidden>
       <button id="v-close" aria-label="Fermer">×</button>
-      <!-- On large screens the viewer is a postcard: photos on the front,
-           the story on the back. -->
+      <div id="v-scene">
       <div id="v-flip">
       <figure id="v-figure">
-        <div id="v-stage">
-          <img id="v-bg" alt="" aria-hidden="true" />
-          <img id="v-img" alt="" />
-          <video id="v-video" controls playsinline muted preload="none" tabindex="0" hidden></video>
-          <div id="v-missing">Image à ajouter</div>
-          <button id="v-prev" aria-label="Image précédente">‹</button>
-          <button id="v-next" aria-label="Image suivante">›</button>
-          <span id="v-count" role="status"></span>
-          <span id="v-year"></span>
+        <div id="v-stage" class="memory-stage">
+          <img id="v-img" class="memory-photo" alt="" />
+          <video id="v-video" class="memory-video" playsinline preload="none" tabindex="-1" hidden></video>
+          <button id="v-play" class="memory-play" aria-label="Lire la vidéo" data-icon="play-button" hidden></button>
+          <span id="v-year" class="memory-year"></span>
+          <span id="v-front-title" aria-hidden="true"></span>
           <!-- Avant / Après: old postcard over today's photo, split by a draggable handle -->
-          <div id="v-compare" hidden>
-            <img id="vc-after" alt="" />
-            <img id="vc-before" alt="" />
-            <div id="vc-handle" role="slider" tabindex="0" aria-label="Avant / Après" aria-valuemin="0" aria-valuemax="100">
+          <div id="v-compare" class="memory-comparison" hidden>
+            <img id="vc-after" class="memory-after" alt="" />
+            <img id="vc-before" class="memory-before" alt="" />
+            <div id="vc-handle" class="memory-split" role="slider" tabindex="0" aria-label="Avant / Après" aria-valuemin="0" aria-valuemax="100">
               <span></span>
             </div>
-            <span id="vc-label-before"></span>
-            <span id="vc-label-after">Aujourd'hui</span>
+            <span id="vc-label-before" class="memory-before-year"></span>
+            <span id="vc-label-after" class="memory-after-year"></span>
           </div>
-          <button id="v-compare-btn" data-icon="hourglass" hidden>Avant / Après</button>
-        </div>
-        <div id="v-strip"></div>
-        <figcaption>
-          <span id="v-caption"></span>
-          <span id="v-desc"></span>
-          <span id="v-credit"></span>
-        </figcaption>
-        <button id="v-turn" data-icon="vertical-flip">Lire le verso</button>
-        <div id="v-quiz" hidden>
-          <p class="v-quiz-head">Quiz de la carte</p>
-          <div class="v-quiz-slot"></div>
         </div>
       </figure>
       <div id="v-body">
@@ -129,20 +119,51 @@
         <p id="v-note"></p>
         <p id="v-text"></p>
         <p id="v-sources"></p>
-        <button id="v-speak"></button>
-        <button id="v-card" data-icon="post-stamp" hidden>Carte à collectionner</button>
-        <span id="v-voice"></span>
         </div>
         <div id="v-side" aria-hidden="true">
           <div id="v-stamp"><img alt="" /></div>
           <div id="v-postmark"><span>Montbéliard</span><b></b></div>
           <div class="v-lines"><i></i><i></i><i></i></div>
         </div>
-        <button id="v-turn-back" data-icon="vertical-flip">Revoir le recto</button>
-        <div id="v-seal" aria-hidden="true" data-icon="wax-seal"><span>Collectée</span></div>
+        <div id="v-seal" aria-hidden="true" hidden><span data-icon="wax-seal"></span><span>Collecté</span></div>
       </div>
+      </div>
+      </div>
+      <div id="v-panel">
+        <div id="v-quiz" hidden></div>
+        <div id="v-actions">
+          <button id="v-turn" data-icon="vertical-flip">Lire le verso</button>
+          <button id="v-annexes" hidden>Photos annexes</button>
+          <button id="v-compare-btn" aria-pressed="false" data-icon="hourglass" hidden>Avant / Après</button>
+          <button id="v-fullscreen-btn" hidden>Plein écran</button>
+        </div>
+        <div id="v-story-actions" hidden>
+          <button id="v-turn-back" data-icon="vertical-flip">Revoir le recto</button>
+          <button id="v-speak"></button>
+          <button id="v-collect" data-icon="wax-seal">Ajouter à ma collection</button>
+          <button id="v-map" data-icon="treasure-map" hidden>Voir sur la carte</button>
+          <span id="v-voice"></span>
+        </div>
       </div>
     </aside>
+    <dialog id="v-gallery" aria-labelledby="v-gallery-title">
+      <header><h2 id="v-gallery-title">Photos annexes</h2><button id="v-gallery-close" aria-label="Fermer les photos annexes" autofocus>×</button></header>
+      <div id="v-gallery-media"></div>
+      <footer>
+        <div class="gallery-navigation">
+          <button id="gallery-previous" type="button" aria-label="Annexe précédente">‹</button>
+          <span id="gallery-count" role="status"></span>
+          <button id="gallery-next" type="button" aria-label="Annexe suivante">›</button>
+        </div>
+        <div class="gallery-actions">
+          <button id="gallery-compare" type="button" aria-pressed="false" data-icon="hourglass" hidden>Avant / Après</button>
+          <button id="gallery-fullscreen" type="button" hidden>Plein écran</button>
+        </div>
+      </footer>
+    </dialog>
+    <dialog id="v-fullscreen" aria-label="Image en plein écran">
+      <button id="v-fullscreen-close" autofocus>Quitter le plein écran</button>
+    </dialog>
 
     <div id="credits" class="ui"></div>
 

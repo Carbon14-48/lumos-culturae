@@ -9,18 +9,19 @@ import './style.css';
 
 import {
   EPOCHS, ATTRIBUTION, TERRAIN_SOURCE, TERRAIN_EXAGGERATION, BUILDINGS_SOURCE,
-  YEAR_MIN, YEAR_MAX, yearToT, CAMERA_BOUNDS,
+  YEAR_MIN, YEAR_MAX, SATELLITE_EPOCHS, mapEpochIndex, satelliteEpochIndex, CAMERA_BOUNDS,
 } from './epochs.js';
 import { state, set, subscribe } from './state.js';
 import { connectTracker } from './tracker.js';
-import { openViewer, closeViewer, handleViewerKey, isOpen, speak, stopSpeaking, setCardHook } from './viewer.js';
-import { initCards, openCard, cardFor, cardById, handleCardsKey, ready as cardsReady } from './cards.js';
+import { openViewer, closeViewer, handleViewerKey, isOpen, speak, stopSpeaking, setMemoryMapHook, viewerOverlayOpen } from './viewer.js';
+import { initAlbum, isAlbumOpen } from './cards.js';
 import { ERAS, eraAt } from './eras.js';
 import { icon, decorate } from './icons.js';
 import { loadContent as loadCatalog } from './content.js';
 import { keepTabIn } from './keyboard.js';
 import { mediaLayout } from './media-layout.js';
 import { markerOpacity } from './map-visibility.js';
+import { findMemory } from './memories.js';
 
 decorate();
 
@@ -33,30 +34,36 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Skip the opening screen for demo/test links (?event=…, ?y=…) and on the table.
 const showIntro = location.search.length <= 1;
+const q = new URLSearchParams(location.search);
+const clampYear = (year) => Math.min(YEAR_MAX, Math.max(YEAR_MIN, year));
 if (showIntro) state.year = YEAR_MIN;
+else if (q.has('y') && Number.isFinite(Number(q.get('y')))) state.year = clampYear(Number(q.get('y')));
+const initialMap = mapEpochIndex(state.year);
 
 // ---------------------------------------------------------------- styles
-// Main map: every epoch stacked, oldest on top, so fading an old map out
-// reveals the next one underneath. Today is the bottom layer, always opaque.
-const epochLayer = (i) => ({
-  id: `epoch-${i}`,
+const baseLayer = (id, visible = true) => ({
+  id,
   type: 'raster',
-  source: `epoch-${i}`,
-  paint: { 'raster-fade-duration': 0, 'raster-opacity': 1 },
+  source: id,
+  layout: { visibility: visible ? 'visible' : 'none' },
+  paint: { 'raster-fade-duration': 0, 'raster-opacity': 1, 'raster-opacity-transition': { duration: 0 } },
 });
+const epochLayer = (i, visible) => baseLayer(`epoch-${i}`, visible);
+const baseMaps = [
+  ...EPOCHS.map((epoch, i) => [`epoch-${i}`, epoch.source]),
+  ...SATELLITE_EPOCHS.map((epoch, i) => [`satellite-${i}`, epoch.source]),
+];
 
 const mainStyle = {
   version: 8,
   sources: {
-    ...Object.fromEntries(EPOCHS.map((e, i) => [`epoch-${i}`, e.source])),
+    ...Object.fromEntries(baseMaps),
     dem: TERRAIN_SOURCE,
     buildings: BUILDINGS_SOURCE,
   },
   layers: [
     { id: 'bg', type: 'background', paint: { 'background-color': '#ece2cf' } },
-    // Start on "today": old epochs hidden until the state says otherwise.
-    ...EPOCHS.map((_, i) => (i === LAST ? epochLayer(i)
-      : { ...epochLayer(i), layout: { visibility: 'none' } })).reverse(),
+    ...baseMaps.map(([id]) => baseLayer(id, id === `epoch-${initialMap}`)),
     {
       id: 'buildings',
       type: 'fill-extrusion',
@@ -84,14 +91,14 @@ const lensStyle = {
   },
   layers: [
     { id: 'bg', type: 'background', paint: { 'background-color': '#ece2cf' } },
-    ...EPOCHS.slice(0, LAST).map((_, i) => ({ ...epochLayer(i), layout: { visibility: 'none' } })),
+    ...EPOCHS.slice(0, LAST).map((_, i) => epochLayer(i, false)),
   ],
 };
 
 // ---------------------------------------------------------------- maps
 const start = showIntro
   ? { ...EPOCHS[0].view, zoom: 13.8, pitch: 45 }
-  : EPOCHS[LAST].view;
+  : EPOCHS[initialMap].view;
 const map = new maplibregl.Map({
   container: 'map',
   style: mainStyle,
@@ -133,9 +140,6 @@ function ensureLensMap() {
   applyLensEpoch();
 }
 
-// MapLibre's isStyleLoaded() is false while any tile is loading, so track readiness ourselves.
-let mapReady = false;
-
 const syncLens = () => {
   if (!lensMap || !state.lens) return;
   lensMap.jumpTo({
@@ -159,8 +163,8 @@ $('btn-3d').addEventListener('click', () => { is3D = !is3D; apply3D(); });
 $('credits').innerHTML = ATTRIBUTION;
 
 // ---------------------------------------------------------------- content
-let events = [];   // { kind, id, year, date, title, place, images, ..., el, marker }
-let places = [];
+let memories = [];
+let events = [];
 const markers = [];
 
 const pct = (y) => ((y - YEAR_MIN) / (YEAR_MAX - YEAR_MIN)) * 100;
@@ -176,15 +180,17 @@ const videoKind = (item) => (!item.images?.some((i) => i.video) ? null
 // MapLibre sets the marker element's own opacity (terrain occlusion), so the
 // year fade goes on an inner button instead.
 // Items with photos become round "story" bubbles showing the photo itself.
-function makeMarker(item, className, label) {
+function makeMarker(item, label) {
   const wrap = document.createElement('div');
   const el = document.createElement('button');
-  const photo = item.kind === 'card' ? item.media : mediaLayout(item).main;
-  el.className = (photo ? `bubble ${item.kind}` : className)
+  const { main, annexes } = mediaLayout(item);
+  const photo = main ?? annexes[0];
+  el.className = (photo ? 'bubble' : 'pc-marker')
     + (item.placeVerified === false ? ' unverified' : '')
     + (item.highlight ? ' hl' : '');
-  el.style.setProperty('--c', item.kind === 'event' ? eraAt(item.year).color : 'var(--era)');
+  el.style.setProperty('--c', item.timeline ? eraAt(item.year).color : 'var(--era)');
   el.title = item.title;
+  el.setAttribute('aria-label', label ? `${item.title} · ${label}` : item.title);
   if (photo) {
     const img = document.createElement('img');
     img.alt = '';
@@ -194,7 +200,6 @@ function makeMarker(item, className, label) {
     el.classList.toggle('no-poster', img.hidden);
     if (src) img.src = src;
     el.append(img);
-    if (item.kind === 'place') el.dataset.year = photo.year == null ? '' : photo.year >= YEAR_MAX ? 'Auj.' : photo.year;
     // Items with a film or an animated photo: gold play badge + pulsing halo.
     const vk = videoKind(item);
     if (vk) {
@@ -202,11 +207,6 @@ function makeMarker(item, className, label) {
       el.title = `${item.title} — ${vk}`;
       const badge = document.createElement('i');
       badge.innerHTML = icon('play-button');
-      el.append(badge);
-    }
-    if (item.kind === 'card') {
-      const badge = document.createElement('i');
-      badge.innerHTML = icon('post-stamp');
       el.append(badge);
     }
     if (label) {
@@ -224,12 +224,13 @@ function makeMarker(item, className, label) {
 
 async function loadContent() {
   const content = await loadCatalog();
-  events = content.events.map((e) => ({ ...e, kind: 'event' })).sort((a, b) => a.year - b.year);
-  places = content.places.map((p) => ({ ...p, kind: 'place' }));
-
-  events.filter((e) => e.place).forEach((e) => makeMarker(e, 'ev-marker', String(Math.floor(e.year))));
-  places.forEach((p) => makeMarker(p, 'pc-marker'));
-  content.cards.filter((card) => card.place).forEach((card) => makeMarker({ ...card, kind: 'card' }, 'pc-marker'));
+  memories = content.memories.filter((memory) => !memory.hidden).map((memory) => ({
+    ...memory, images: memory.images?.filter((image) => !image.hidden),
+  }));
+  events = memories.filter((memory) => memory.timeline && Number.isFinite(memory.year)).sort((a, b) => a.year - b.year);
+  memories.filter((memory) => memory.place).forEach((memory) =>
+    makeMarker(memory, memory.timeline ? String(Math.floor(memory.year)) : ''));
+  initAlbum(memories, showItem);
 
   $('event-ticks').replaceChildren(...events.map((e) => {
     const button = document.createElement('button');
@@ -284,14 +285,9 @@ $('event-ticks').addEventListener('mouseover', (ev) => {
 $('event-ticks').addEventListener('mouseout', () => { preview.hidden = true; });
 
 function showItem(item) {
-  if (item.kind === 'card') {
-    tourPause();
-    closeViewer();
-    openCard(item.id);
-    return;
-  }
+  tourPause();
   openViewer(item);
-  if (item.kind === 'event' && Math.abs(state.year - item.year) > 1) animateYearTo(item.year);
+  if (item.timeline && Math.abs(state.year - item.year) > 1) animateYearTo(item.year);
 }
 
 function applyMarkerVisibility(year) {
@@ -316,15 +312,38 @@ function applyEvents(year) {
   chip.hidden = !near;
   if (near) {
     chip.innerHTML = icon('open-book');
-    chip.append(`${near.title} · ${near.date}`);
+    chip.append(`${near.title} · ${near.date ?? Math.floor(near.year)}`);
     chip.onclick = () => { tourPause(); goToEvent(near); };
   }
 }
 
 // ---------------------------------------------------------------- time
+const layerChooser = $('map-layers');
+let layerPreference = 'map';
+let currentLayer = `epoch-${initialMap}`;
+let fadeFrame;
+let fadeDeadline;
+
+layerChooser.addEventListener('click', (event) => {
+  const layer = event.target.closest('[data-layer]')?.dataset.layer;
+  if (!layer) return;
+  layerPreference = layer;
+  layerChooser.open = false;
+  layerChooser.querySelector('summary').focus();
+  applyYear(state.year);
+});
+
 function applyYear(year) {
-  const t = yearToT(year);
-  const dominant = EPOCHS[Math.round(t)];
+  const mapIndex = mapEpochIndex(year);
+  const satelliteIndex = satelliteEpochIndex(year);
+  const aerial = satelliteIndex >= 0 && layerPreference === 'satellite';
+  const dominant = aerial ? SATELLITE_EPOCHS[satelliteIndex] : EPOCHS[mapIndex];
+  layerChooser.hidden = satelliteIndex < 0;
+  if (layerChooser.hidden) layerChooser.open = false;
+  for (const button of layerChooser.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.layer === (aerial ? 'satellite' : 'map')));
+  }
+  renderTicks(aerial);
   // Floor, not round: an event on 17 Nov 1944 (1944.88) is still in 1944.
   const y = Math.floor(year + 1e-6);
   $('year').textContent = y >= YEAR_MAX ? "Aujourd'hui" : y;
@@ -340,32 +359,49 @@ function applyYear(year) {
   // Older years look like older paper.
   $('paper').style.setProperty('--age', (clamp01((YEAR_MAX - year) / 310) ** 0.7).toFixed(3));
 
-  if (!mapReady) return;
-  // Layers are stacked oldest on top. At t = f + k, layer f fades out over
-  // layer f+1; every other layer is invisible (faded out, or hidden under an
-  // opaque one) and must NOT be drawn or downloaded. Fades are gradual, so
-  // the next layer has time to load while the current one fades.
-  // The next map stays loaded under the current one, so it's ready the moment
-  // the fade starts.
-  const f = Math.floor(t);
-  for (let i = 0; i <= LAST; i++) {
-    setLayer(`epoch-${i}`, i === f || i === f + 1, i === LAST ? 1 : clamp01(i + 1 - t));
+  if (!map.getLayer('buildings')) return;
+  switchBaseMap(aerial ? `satellite-${satelliteIndex}` : `epoch-${mapIndex}`);
+  const buildings = is3D && !aerial && mapIndex === LAST ? 'visible' : 'none';
+  if (map.getLayoutProperty('buildings', 'visibility') !== buildings) {
+    map.setLayoutProperty('buildings', 'visibility', buildings);
   }
-  // Modern buildings rise only as we reach today.
-  const b = is3D ? clamp01(t - (LAST - 1)) : 0;
-  map.setPaintProperty('buildings', 'fill-extrusion-opacity', 0.85 * b);
-  map.setLayoutProperty('buildings', 'visibility', b === 0 ? 'none' : 'visible');
 }
 
-// Only touch the style when something changed: every set* call makes
-// MapLibre re-evaluate the style.
-const layerCache = {};
-function setLayer(id, visible, opacity) {
-  const c = layerCache[id] ?? (layerCache[id] = {});
-  const vis = visible ? 'visible' : 'none';
-  if (c.vis !== vis) { map.setLayoutProperty(id, 'visibility', vis); c.vis = vis; }
-  const o = Math.round(opacity * 1000) / 1000;
-  if (visible && c.o !== o) { map.setPaintProperty(id, 'raster-opacity', o); c.o = o; }
+function switchBaseMap(next) {
+  if (next === currentLayer) return;
+  cancelAnimationFrame(fadeFrame);
+  clearTimeout(fadeDeadline);
+  const previous = currentLayer;
+  currentLayer = next;
+  for (const [id] of baseMaps) {
+    const visibility = id === next || (!reducedMotion && id === previous) ? 'visible' : 'none';
+    if (map.getLayoutProperty(id, 'visibility') !== visibility) map.setLayoutProperty(id, 'visibility', visibility);
+  }
+  map.setPaintProperty(next, 'raster-opacity', 1);
+  if (reducedMotion) return;
+  map.setPaintProperty(previous, 'raster-opacity', 1);
+  map.moveLayer(previous, 'buildings');
+  const requested = performance.now();
+  const finish = () => {
+    cancelAnimationFrame(fadeFrame);
+    clearTimeout(fadeDeadline);
+    map.setLayoutProperty(previous, 'visibility', 'none');
+  };
+  let started;
+  const fade = (now) => {
+    // Let the new source request its tiles beneath the current map.
+    if (started == null && (now - requested < 70 || (now - requested < 950 && !map.isSourceLoaded(next)))) {
+      fadeFrame = requestAnimationFrame(fade);
+      return;
+    }
+    started ??= now;
+    const progress = clamp01((now - started) / 420);
+    map.setPaintProperty(previous, 'raster-opacity', 1 - progress);
+    if (progress < 1) fadeFrame = requestAnimationFrame(fade);
+    else finish();
+  };
+  fadeDeadline = setTimeout(finish, 1450);
+  fadeFrame = requestAnimationFrame(fade);
 }
 
 // ---------------------------------------------------------------- eras
@@ -417,13 +453,23 @@ function showEraCard(era) {
 
 $('time').min = YEAR_MIN;
 $('time').max = YEAR_MAX;
-// Main maps get a label; the others a small mark (all clickable).
-$('ticks').innerHTML = EPOCHS.map((e, i) => (e.tick
-  ? `<button data-i="${i}" style="left:${trackPos(e.from)}">${e.year}</button>`
-  : `<button data-i="${i}" class="mark" style="left:${trackPos(e.from)}" title="${e.year} — ${e.name}"></button>`)).join('');
+let ticksAerial;
+function renderTicks(aerial) {
+  if (ticksAerial === aerial) return;
+  ticksAerial = aerial;
+  $('ticks').innerHTML = EPOCHS.map((e, i) =>
+    `<button data-i="${i}" style="left:${trackPos(e.from)}">${e.year}</button>`).join('')
+    + (aerial ? SATELLITE_EPOCHS.map((e) =>
+      `<button data-year="${e.from}" class="mark" style="left:${trackPos(e.from)}" title="${e.name}" aria-label="${e.name}"></button>`).join('') : '');
+}
 $('ticks').addEventListener('click', (ev) => {
-  const i = ev.target.dataset.i;
+  const { i, year } = ev.target.dataset;
   if (i !== undefined) goToEpoch(Number(i));
+  if (year !== undefined) {
+    tourPause();
+    closeViewer();
+    animateYearTo(Number(year));
+  }
 });
 $('time').addEventListener('input', (ev) => {
   tourPause();
@@ -444,6 +490,11 @@ $('timebar').addEventListener('wheel', (ev) => {
 let anim = null;
 function animateYearTo(target) {
   cancelAnimationFrame(anim);
+  target = clampYear(target);
+  if (reducedMotion || target === state.year) {
+    set({ year: target });
+    return;
+  }
   const from = state.year, t0 = performance.now();
   const dur = Math.min(2500, 700 + Math.abs(target - from) * 8);
   const frame = (now) => {
@@ -455,15 +506,9 @@ function animateYearTo(target) {
   anim = requestAnimationFrame(frame);
 }
 
-// Keep the focus point clear of the viewer panel on the right.
-// On large screens the viewer is a centred focus window over a dimmed map: no padding.
-const viewerPadding = () => ($('viewer').hidden || innerWidth < 700 || innerWidth >= FOCUS_MIN_WIDTH ? 0
-  : $('viewer').offsetWidth + 16);
-
 function flyTo(view) {
   if (state.tableMode) return;           // on the table the view stays fixed
   map.flyTo({
-    padding: { right: viewerPadding(), left: 0, top: 0, bottom: 0 },
     ...view,
     pitch: is3D ? view.pitch ?? 60 : 0,
     bearing: is3D ? view.bearing ?? map.getBearing() : 0,
@@ -482,12 +527,12 @@ function goToEpoch(i) {
 
 // Old maps only go to zoom ~15, so events stay a bit further out.
 const EVENT_VIEW = { zoom: 15.8, pitch: 58 };
-const FOCUS_MIN_WIDTH = 900;   // keep in sync with the focus-window media query in style.css
 
 // Don't zoom past what the maps of that year can show (Cassini stops at 14).
-// Floor: during a crossfade the older, less detailed map is still visible.
 function eventView(e) {
-  const epoch = EPOCHS[Math.floor(yearToT(e.year))];
+  const year = e.year ?? state.year;
+  const satellite = layerPreference === 'satellite' && SATELLITE_EPOCHS[satelliteEpochIndex(year)];
+  const epoch = satellite || EPOCHS[mapEpochIndex(year)];
   return { ...EVENT_VIEW, zoom: Math.min(EVENT_VIEW.zoom, (epoch.source.maxzoom ?? 19) + 1) };
 }
 
@@ -501,6 +546,11 @@ function goToEvent(e) {
 function stops() {
   return [
     ...EPOCHS.map((e, i) => ({ year: e.from, go: () => goToEpoch(i) })),
+    ...(layerPreference === 'satellite' ? SATELLITE_EPOCHS.map((e) => ({ year: e.from, go: () => {
+      tourPause();
+      closeViewer();
+      animateYearTo(e.from);
+    } })) : []),
     ...events.map((e) => ({ year: e.year, go: () => goToEvent(e) })),
   ].sort((a, b) => a.year - b.year);
 }
@@ -519,7 +569,7 @@ const MIN_STEP_MS = 9000;
 
 function tourStart() {
   closeIntro();
-  tour.list = events.filter((e) => e.highlight);
+  tour.list = memories.filter((e) => e.highlight && Number.isFinite(e.year)).sort((a, b) => a.year - b.year);
   if (!tour.list.length) return;
   tour.active = true;
   $('tour').hidden = false;
@@ -741,8 +791,7 @@ function applyToken() {
   }
   if (best && best !== tokenOpened) {
     tokenOpened = best;
-    if (best.kind === 'card') showItem(best);
-    else openViewer(best);
+    openViewer(best);
   }
 }
 
@@ -761,7 +810,13 @@ $('btn-table').addEventListener('click', () => setTableMode(!state.tableMode));
 // Route keys to the frontmost panel before MapLibre or the timeline can use them.
 window.addEventListener('keydown', (ev) => {
   if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.isComposing) return;
-  if (handleCardsKey(ev)) return;
+  if (isAlbumOpen()) return;
+  if (viewerOverlayOpen()) { handleViewerKey(ev); return; }
+  if (ev.key === 'Escape' && layerChooser.open) {
+    layerChooser.open = false;
+    layerChooser.querySelector('summary').focus();
+    return;
+  }
   const target = ev.target instanceof Element ? ev.target : document.activeElement;
   if (!introDone) {
     if (ev.key === 'Tab') keepTabIn(ev, $('intro'));
@@ -809,20 +864,20 @@ subscribe((s, patch) => {
   if ('token' in patch) applyToken();
 });
 const contentReady = loadContent();
-const q = new URLSearchParams(location.search);
-if (q.has('y')) set({ year: Number(q.get('y')) });
-if (q.has('card')) {
-  Promise.all([contentReady, cardsReady]).then(() => {
-    const c = cardById(q.get('card'));
-    if (c) {
-      set({ year: c.year });
-      openCard(c.id, { q: q.has('q') ? Number(q.get('q')) : undefined });
-    }
-  });
-}
+contentReady.then(() => {
+  const links = [['souvenir', 'memory'], ['card', 'card'], ['event', 'event'], ['place', 'place']];
+  const route = links.find(([param]) => q.has(param));
+  if (!route) return;
+  const memory = findMemory(memories, q.get(route[0]), route[1]);
+  if (!memory) return;
+  if (Number.isFinite(memory.year)) set({ year: clampYear(memory.year) });
+  const question = q.get('q');
+  openViewer(memory, { question: /^\d+$/.test(question ?? '') ? Number(question) : undefined });
+  if (memory.place) map.jumpTo({ center: memory.place, ...eventView(memory), pitch: is3D ? EVENT_VIEW.pitch : 0 });
+});
 
+map.once('style.load', () => applyYear(state.year));
 map.on('load', () => {
-  mapReady = true;
   syncLens();
   apply3D();
   map.on('move', () => { if (state.token) applyToken(); });
@@ -840,58 +895,26 @@ map.on('load', () => {
   //   ?y=1911  ?epoch=1  ?event=centenaire-cuvier-1911  ?lens=640,330&le=0  ?token=700,200  ?flat
   const xy = (v) => { const [x, y] = v.split(',').map(Number); return { x, y }; };
   if (q.has('flat')) { is3D = false; apply3D(); }
-  if (q.has('epoch')) {
+  if (q.has('epoch') && EPOCHS[Number(q.get('epoch'))]) {
     const i = Number(q.get('epoch'));
     set({ year: EPOCHS[i].from });
     map.jumpTo(is3D ? EPOCHS[i].view : { ...EPOCHS[i].view, pitch: 0, bearing: 0 });
   }
-  if (q.has('event')) {
-    contentReady.then(() => {
-      const e = events.find((x) => x.id === q.get('event'));
-      if (!e) return;
-      set({ year: e.year });
-      openViewer(e);
-      if (e.place) {
-        map.jumpTo({ center: e.place, ...eventView(e), pitch: is3D ? EVENT_VIEW.pitch : 0,
-          padding: { right: viewerPadding(), left: 0, top: 0, bottom: 0 } });
-      }
-    });
-  }
-  if (q.has('le')) set({ lensEpoch: Number(q.get('le')) });
+  if (q.has('le') && EPOCHS.slice(0, LAST)[Number(q.get('le'))]) set({ lensEpoch: Number(q.get('le')) });
   if (q.has('lens')) set({ lens: xy(q.get('lens')) });
   if (q.has('token')) setTimeout(() => set({ token: xy(q.get('token')) }), 1500);
 });
 
-// ---------------------------------------------------------------- collectible cards
-// "Voir sur la carte": travel to the card's year and open its event or place.
-initCards({
-  show(target, card) {
-    if (card.place) {
-      closeViewer();
-      animateYearTo(card.year);
-      flyTo({ center: card.place, ...eventView(card) });
-      return;
-    }
-    if (!target) return;
-    if (target.kind === 'event') {
-      const e = eventById(target.id);
-      if (e) goToEvent(e);
-      return;
-    }
-    const p = places.find((x) => x.id === target.id);
-    if (!p) return;
-    animateYearTo(card.year);
-    openViewer(p);
-    flyTo({ center: p.place, ...eventView({ year: card.year }) });
-  },
-});
-setCardHook((item) => {
-  const c = cardFor(item);
-  return c ? () => openCard(c.id) : null;
+setMemoryMapHook((memory) => {
+  if (Number.isFinite(memory.year)) animateYearTo(memory.year);
+  flyTo({ center: memory.place, ...eventView(memory) });
 });
 
 // Handy in the browser console while developing: lumos.set({ year: 1911 })
 window.lumos = {
   map, get lensMap() { return lensMap; }, state, set, goToEpoch, tourStart, tour,
-  goToEvent: (id) => goToEvent(events.find((e) => e.id === id)),
+  goToEvent(id) {
+    const memory = findMemory(memories, id, 'event');
+    if (memory) goToEvent(memory);
+  },
 };

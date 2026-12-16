@@ -3,7 +3,7 @@ const MAX_UPLOAD = 5.8 * 1024 * 1024;
 const PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
 const VIDEO_TYPES = 'video/mp4,video/webm';
 
-export function createMediaEditor({ layout, isCard, api, run, changed, report, usedFiles }) {
+export function createMediaEditor({ layout, api, run, changed, report, usedFiles }) {
   const library = $('media-library');
   let picker;
   let catalog = [];
@@ -166,7 +166,7 @@ export function createMediaEditor({ layout, isCard, api, run, changed, report, u
           <label>Lien vers l’original <input data-field="url" type="url" maxlength="2000" /></label>
           <label class="check"><input data-field="approx" type="checkbox" /> Année approximative</label>
         </details>
-        ${!photoOnly && (!isCard() || annex) ? `<label class="check"><input data-field="hidden" type="checkbox" /> ${annex ? 'Masquer cette annexe' : 'Masquer cette photo'}</label>` : ''}
+        ${!photoOnly ? `<label class="check"><input data-field="hidden" type="checkbox" /> ${annex ? 'Masquer cette annexe' : 'Masquer cette photo'}</label>` : ''}
       </div>`;
     const preview = fields.querySelector('img');
     if (image.src) preview.src = image.src;

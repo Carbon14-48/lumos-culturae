@@ -1,7 +1,7 @@
 // Printable postcards: A4 landscape sheets of 4 cards (148.5 × 105 mm).
 // Each front sheet is followed by its back sheet, columns swapped so that the
 // backs line up when printed double-sided (flip on the short edge).
-// The back carries the card's first quiz question and a QR code to /?card=<id>&q=0.
+// The back carries the first quiz question, or the story, and a QR code.
 
 import '@fontsource/cormorant-garamond/700.css';
 import '@fontsource/cormorant-garamond/600-italic.css';
@@ -10,6 +10,7 @@ import '@fontsource/source-sans-3/600.css';
 import './print.css';
 import QRCode from 'qrcode';
 import { loadContent } from './content.js';
+import { mediaLayout } from './media-layout.js';
 
 const base = location.origin;
 if (['localhost', '127.0.0.1'].includes(location.hostname)) {
@@ -17,28 +18,31 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) {
   document.querySelector('.warn .base').textContent = base;
 }
 
-const { cards } = await loadContent();
+const { memories } = await loadContent();
+const cards = memories.filter((memory) => !memory.hidden && memory.aliases?.some((alias) => alias.startsWith('card:')))
+  .map((memory) => ({ ...memory, media: mediaLayout(memory).main }))
+  .filter((memory) => memory.media?.src);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const front = (c) => `<div class="card front">
   <img src="${esc(c.media.src)}" alt="" />
-  <span class="title">${esc(c.title)}</span><span class="year">${c.year}</span>
+  <span class="title">${esc(c.title)}</span><span class="year">${c.year == null ? '' : Math.floor(c.year)}</span>
 </div>`;
 
 async function back(c) {
-  const q = c.quiz?.[0];
-  const qr = await QRCode.toString(`${base}/?card=${encodeURIComponent(c.id)}${q ? '&q=0' : ''}`, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
+  const q = c.quizEnabled === false ? undefined : c.quiz?.[0];
+  const qr = await QRCode.toString(`${base}/?souvenir=${encodeURIComponent(c.id)}${q ? '&q=0' : ''}`, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
   return `<div class="card back">
     <div class="left">
-      <p class="kicker">${esc(c.title)} · ${c.year}</p>
+      <p class="kicker">${esc(c.title)}${c.year == null ? '' : ` · ${Math.floor(c.year)}`}</p>
       ${q ? `${q.intro ? `<p class="intro">${esc(q.intro)}</p>` : ''}
       <p class="q">${esc(q.question)}</p>
-      <ol>${q.choices.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>` : `<p class="intro">${esc(c.back)}</p>`}
+      <ol>${q.choices.map((choice) => `<li>${esc(choice)}</li>`).join('')}</ol>` : `<p class="intro">${esc(c.text)}</p>`}
     </div>
     <div class="right">
       <div class="stamp"><img src="${esc(c.media.src)}" alt="" /></div>
       <div class="qr">${qr}</div>
-      <p class="scan">${q ? 'Scannez pour répondre et collectionner la carte' : 'Scannez pour retrouver cette carte et la collectionner'}</p>
+      <p class="scan">${q ? 'Scannez pour participer au quiz' : 'Scannez pour ouvrir le souvenir'}</p>
       <p class="brand">Lumos Culturae · Montbéliard</p>
     </div>
   </div>`;

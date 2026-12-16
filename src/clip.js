@@ -1,46 +1,54 @@
-// Native controls with optional archive excerpt boundaries and repetitions.
-export function clipPlayer(video) {
-  let start = 0;
-  let end = Infinity;
-  let repeat = 1;
-  let remaining = 1;
+// Plays complete videos or bounded excerpts, including repetitions of a clip.
+export function clipPlayer(video, onStop) {
+  let playback;
+
+  function clear() {
+    playback = undefined;
+    video.pause();
+    video.onloadedmetadata = null;
+    if (video.hasAttribute('src')) {
+      video.removeAttribute('src');
+      video.load();
+    }
+    video.hidden = true;
+  }
+
+  function tryPlay(clip) {
+    video.play().catch(() => {
+      if (playback === clip) onStop();
+    });
+  }
 
   function finish() {
-    if (remaining <= 0) return;
-    if (--remaining > 0) {
-      video.currentTime = start;
-      video.play().catch(() => {});
-    } else video.pause();
+    if (!playback) return;
+    if (--playback.remaining > 0) {
+      video.currentTime = playback.start;
+      tryPlay(playback);
+    } else onStop();
   }
-  video.addEventListener('play', () => {
-    if (remaining > 0) return;
-    remaining = repeat;
-    video.currentTime = start;
-  });
+
   video.addEventListener('timeupdate', () => {
-    if (!video.paused && video.currentTime >= end) finish();
+    if (playback && !video.paused && video.currentTime >= playback.end) finish();
   });
-  video.addEventListener('ended', finish);
+  video.addEventListener('ended', () => { if (video.ended) finish(); });
+  video.addEventListener('error', () => { if (playback && video.error) onStop(); });
 
   return {
-    show(image) {
-      ({ start = 0, end = Infinity, repeat = 1 } = image.video);
-      remaining = repeat;
-      video.hidden = false;
+    play(image) {
+      const { src, start = 0, end = Infinity, repeat = 1 } = image.video;
+      const clip = { start, end, remaining: repeat };
+      playback = clip;
       if (image.src) video.poster = image.src;
       else video.removeAttribute('poster');
-      video.preload = 'metadata';
-      video.onloadedmetadata = () => { video.currentTime = start; };
-      video.src = image.video.src;
+      video.onloadedmetadata = () => {
+        if (playback === clip && start > 0) video.currentTime = start;
+      };
+      video.muted = false;
+      video.volume = 1;
+      video.src = src;
+      video.hidden = false;
+      tryPlay(clip);
     },
-    clear() {
-      video.pause();
-      video.onloadedmetadata = null;
-      if (video.hasAttribute('src')) {
-        video.removeAttribute('src');
-        video.load();
-      }
-      video.hidden = true;
-    },
+    clear,
   };
 }

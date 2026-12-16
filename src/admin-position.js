@@ -4,9 +4,7 @@ import { EPOCHS, CAMERA_BOUNDS } from './epochs.js';
 const $ = (id) => document.getElementById(id);
 const dialog = $('position-dialog');
 const town = [6.7985, 47.5082];
-const key = (item) => item ? `${item.kind}:${item.id}` : '';
 let map, pin, pending, complete;
-let candidateMarkers = [];
 
 function coordinates() {
   const lon = $('position-lon').valueAsNumber;
@@ -14,21 +12,12 @@ function coordinates() {
   return lon > 5 && lon < 8 && lat > 46 && lat < 49 ? [lon, lat] : null;
 }
 
-function candidate() {
-  return pending.candidates?.find((item) => key(item) === key(pending.target));
-}
-
 function refresh(center = false) {
-  const linked = candidate();
-  const point = pending.place ?? linked?.place;
-  const selected = $('position-selection');
-  selected.textContent = pending.invalid ? 'Vérifiez les deux coordonnées.' : [
-    pending.place ? `Repère propre · ${pending.place[1].toFixed(5)}, ${pending.place[0].toFixed(5)}` : '',
-    linked ? `Fiche associée · ${linked.title}` : '',
-  ].filter(Boolean).join(' · ') || 'Aucun repère sélectionné.';
-  $('apply-position').disabled = !!pending.invalid || (pending.required && !pending.place);
-  $('clear-position').disabled = pending.required || !pending.place;
-  $('unlink-position').hidden = !pending.target;
+  const point = pending.place;
+  $('position-selection').textContent = pending.invalid ? 'Vérifiez les deux coordonnées.'
+    : point ? point[1].toFixed(5) + ', ' + point[0].toFixed(5) : 'Aucun repère sélectionné.';
+  $('apply-position').disabled = !!pending.invalid;
+  $('clear-position').disabled = !point;
   if (pin && point) {
     pin.setLngLat(point).addTo(map);
     pin.setDraggable(!!pending.place);
@@ -70,41 +59,6 @@ function ensureMap() {
   pin.on('dragend', () => place(pin.getLngLat()));
 }
 
-function chooseCandidate(item) {
-  pending.target = { kind: item.kind, id: item.id };
-  setPosition(null);
-  renderCandidates();
-  refresh(true);
-}
-
-function renderCandidates() {
-  const search = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-  const query = search($('position-search').value.trim());
-  const entries = (pending.candidates ?? []).filter((item) => search(`${item.title} ${item.year ?? ''}`).includes(query));
-  const buttons = entries.map((item) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'ghost';
-    button.textContent = `${item.title}${item.year == null ? '' : ` · ${Math.floor(item.year)}`}${item.hidden ? ' · masqué' : ''}`;
-    button.setAttribute('aria-pressed', key(item) === key(pending.target));
-    button.onclick = () => chooseCandidate(item);
-    return button;
-  });
-  $('position-candidates').replaceChildren(...buttons);
-  candidateMarkers.forEach((marker) => marker.remove());
-  candidateMarkers = [];
-  if (!map) return;
-  for (const item of entries.filter((entry) => entry.place)) {
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = 'position-dot';
-    dot.setAttribute('aria-label', `Associer ${item.title}`);
-    dot.title = item.title;
-    dot.onclick = (event) => { event.stopPropagation(); chooseCandidate(item); };
-    candidateMarkers.push(new maplibregl.Marker({ element: dot }).setLngLat(item.place).addTo(map));
-  }
-}
-
 for (const id of ['position-lon', 'position-lat']) {
   $(id).addEventListener('input', () => {
     const place = coordinates();
@@ -114,13 +68,7 @@ for (const id of ['position-lon', 'position-lat']) {
   });
   $(id).addEventListener('change', () => refresh(true));
 }
-$('position-search').addEventListener('input', renderCandidates);
 $('clear-position').onclick = () => setPosition(null);
-$('unlink-position').onclick = () => {
-  pending.target = undefined;
-  renderCandidates();
-  refresh();
-};
 function finish(value) {
   const resolve = complete;
   complete = undefined;
@@ -128,22 +76,19 @@ function finish(value) {
   resolve?.(value);
 }
 $('cancel-position').onclick = () => finish();
-$('apply-position').onclick = () => finish({ place: pending.place, target: pending.target });
+$('apply-position').onclick = () => finish({ place: pending.place });
 dialog.addEventListener('cancel', (event) => {
   event.preventDefault();
   finish();
 });
 
-export function choosePosition({ place, required, target, candidates }) {
-  pending = { place: place ?? null, required, target, candidates };
-  $('position-links').hidden = !candidates;
-  $('position-search').value = '';
+export function choosePosition(place) {
+  pending = { place: place ?? null };
   $('position-lon').value = pending.place?.[0] ?? '';
   $('position-lat').value = pending.place?.[1] ?? '';
   dialog.showModal();
   try { ensureMap(); }
   catch { $('picker').hidden = true; }
-  renderCandidates();
   refresh(true);
   requestAnimationFrame(() => { if (dialog.open) map?.resize(); });
   return new Promise((resolve) => { complete = resolve; });

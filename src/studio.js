@@ -69,11 +69,11 @@ async function mic() {
 }
 
 // ---------------------------------------------------------------- data
-const { events, places } = await loadContent();
+const { memories } = await loadContent();
+const voiceIds = new Map(memories.map((item) => [item.id, item.voiceId ?? item.id]));
 const LISTS = {
-  tour: events.filter((e) => e.highlight),
-  events,
-  places,
+  tour: memories.filter((memory) => memory.highlight).sort((a, b) => a.year - b.year),
+  memories,
 };
 let takes = await loadTakes();
 
@@ -103,7 +103,7 @@ const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(
 function render() {
   const list = LISTS[tab];
   $('list').replaceChildren(...list.map((item, n) => card(item, n)));
-  list.forEach((item) => checkOnline(item.id).then((st) => {
+  list.forEach((item) => checkOnline(item.voiceId ?? item.id).then((st) => {
     const el = document.querySelector(`[data-id="${item.id}"] .online`);
     if (!el) return;
     el.hidden = !st;
@@ -145,7 +145,7 @@ function card(item, n) {
   el.querySelector('.date').textContent = item.date ?? '';
   el.querySelector('h2').textContent = item.title;
   el.querySelector('.script').textContent = script(item);
-  el.querySelector('.file').textContent = `Fichier : ${item.id}.${EXT}`;
+  el.querySelector('.file').textContent = `Fichier : ${voiceIds.get(item.id)}.${EXT}`;
   el.querySelector('.rec').onclick = () => toggleRecord(item, el);
   el.querySelector('.dl').onclick = () => download(item.id);
   el.querySelector('.del').onclick = async () => {
@@ -222,7 +222,7 @@ function download(id) {
   if (!t) return;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(t.blob);
-  a.download = `${id}.${t.ext}`;
+  a.download = `${voiceIds.get(id) ?? id}.${t.ext}`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }

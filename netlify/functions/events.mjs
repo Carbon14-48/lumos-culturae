@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { stores } from './lib/store.mjs';
 import { json, requireAdmin } from './lib/auth.mjs';
 import { CATALOG_FORMAT, COLLECTIONS, normalizeCatalog } from '../../src/catalog-format.js';
+import { catalogMemories } from '../../src/memories.js';
 
 export const config = { path: '/api/events' };
 
@@ -46,10 +47,13 @@ export default async function handler(req) {
     if (denied) return denied;
     const saved = await data.get(KEY, { type: 'json' }) ?? {};
     const { events, places, cards } = await loadCatalog(saved);
+    const memories = catalogMemories({ memories: saved.memories, events, places, cards });
     const shownEvents = adminView ? events : publishedItems(events);
     const shownPlaces = adminView ? places : publishedItems(places);
     return json({
       format: CATALOG_FORMAT, events: shownEvents, places: shownPlaces,
+      memories: adminView ? memories : publishedItems(memories).map((memory) =>
+        memory.quizEnabled === false ? { ...memory, quiz: [] } : memory),
       cards: adminView ? cards.filter((card) => targetExists(card, events, places)) : cards
         .filter((card) => !card.hidden && targetExists(card, shownEvents, shownPlaces))
         .map((card) => ({
@@ -57,7 +61,7 @@ export default async function handler(req) {
           quiz: card.quizEnabled === false ? [] : card.quiz,
         })),
       version: saved.version ?? 0, updated: saved.updated,
-      source: saved.events || saved.places || saved.cards ? 'admin' : 'file',
+      source: saved.memories || saved.events || saved.places || saved.cards ? 'admin' : 'file',
     });
   }
 
@@ -82,24 +86,33 @@ export default async function handler(req) {
       return json({ error: 'Actualisez l’administration avant d’enregistrer dans le nouveau format.' }, 409);
     }
     if (body.baseVersion !== current) return conflict();
-    const edited = COLLECTIONS.filter((key) => key in body);
-    if (!edited.length) {
-      return json({ error: 'Aucune liste à enregistrer.' }, 400);
-    }
-    if (edited.some((key) => !Array.isArray(body[key]))) return json({ error: 'Une liste de fiches est attendue.' }, 400);
-    try {
-      const catalog = await loadCatalog(saved);
-      const changes = Object.fromEntries(edited.map((key) => [key, body[key]]));
-      const proposed = { ...catalog, ...changes };
-      const validators = { events: validateEvents, places: (list) => validateItems(list, 'place'), cards: validateCards };
-      for (const key of edited) proposed[key] = validators[key](proposed[key]);
-      const missing = proposed.cards.find((card) => !targetExists(card, proposed.events, proposed.places));
-      if (missing) throw new Error(`La fiche associée à la carte « ${missing.title} » est introuvable.`);
-      // Upgrade existing overrides without freezing the lists still supplied by the files.
-      const storedSections = COLLECTIONS.filter((key) => key in saved || edited.includes(key));
-      next = { ...Object.fromEntries(storedSections.map((key) => [key, proposed[key]])), ...stamp };
-    } catch (error) {
-      return json({ error: error.message }, 400);
+    if ('memories' in body) {
+      try {
+        next = { ...saved, memories: validateMemories(body.memories), ...stamp };
+      } catch (error) {
+        return json({ error: error.message }, 400);
+      }
+    } else {
+      if (saved.memories) return json({ error: 'Actualisez l’administration pour modifier les souvenirs.' }, 409);
+      const edited = COLLECTIONS.filter((key) => key in body);
+      if (!edited.length) {
+        return json({ error: 'Aucune liste à enregistrer.' }, 400);
+      }
+      if (edited.some((key) => !Array.isArray(body[key]))) return json({ error: 'Une liste de fiches est attendue.' }, 400);
+      try {
+        const catalog = await loadCatalog(saved);
+        const changes = Object.fromEntries(edited.map((key) => [key, body[key]]));
+        const proposed = { ...catalog, ...changes };
+        const validators = { events: validateEvents, places: (list) => validateItems(list, 'place'), cards: validateCards };
+        for (const key of edited) proposed[key] = validators[key](proposed[key]);
+        const missing = proposed.cards.find((card) => !targetExists(card, proposed.events, proposed.places));
+        if (missing) throw new Error(`La fiche associée à la carte « ${missing.title} » est introuvable.`);
+        // Upgrade existing overrides without freezing the lists still supplied by the files.
+        const storedSections = COLLECTIONS.filter((key) => key in saved || edited.includes(key));
+        next = { ...Object.fromEntries(storedSections.map((key) => [key, proposed[key]])), ...stamp };
+      } catch (error) {
+        return json({ error: error.message }, 400);
+      }
     }
   } else {
     const version = new URL(req.url).searchParams.get('version');
@@ -175,8 +188,8 @@ function validateImage(img, where, photoOnly = false) {
   return JSON.parse(JSON.stringify(out));   // drop undefined fields
 }
 
-function validateList(list, label, validate) {
-  if (!Array.isArray(list) || list.length > 500) throw new Error(`${label} : liste de 500 entrées maximum attendue.`);
+function validateList(list, label, validate, limit = 500) {
+  if (!Array.isArray(list) || list.length > limit) throw new Error(`${label} : liste de ${limit} entrées maximum attendue.`);
   const ids = new Set();
   return list.map((e, i) => {
     const where = `${label} · entrée ${i + 1}`;
@@ -225,30 +238,44 @@ function validateMapPosition(item, title, year, required = false) {
 
 function validateItems(list, kind) {
   const event = kind === 'event';
-  return validateList(list, event ? 'Événements' : 'Lieux', (e, { id, title }) => {
+  const memory = kind === 'memory';
+  const annexLimit = memory ? 81 : 40;
+  return validateList(list, memory ? 'Souvenirs' : event ? 'Événements' : 'Lieux', (e, { id, title }) => {
     const year = yearOf(e.year, title, event);
     if (e.images != null && !Array.isArray(e.images)) throw new Error(`« ${title} » : liste de médias attendue.`);
     const images = e.images ?? [];
     const sources = Array.isArray(e.sources) ? e.sources : [];
-    if (images.filter((image) => image?.role === 'annex').length > 40 || sources.length > 20) {
-      throw new Error(`« ${title} » : 40 annexes et 20 sources maximum.`);
+    if (images.filter((image) => image?.role === 'annex').length > annexLimit || sources.length > 20) {
+      throw new Error(`« ${title} » : ${annexLimit} annexes et 20 sources maximum.`);
     }
     const out = {
       id,
       year,
       date: str(e.date, 120, `« ${title} », date`),
       title,
-      text: str(e.text, 6000, `« ${title} », texte`),
+      text: str(e.text, memory ? 12002 : 6000, `« ${title} », texte`),
       sources: sources.map((s, k) => ({
         label: str(s?.label, 300, `« ${title} », source ${k + 1}`) ?? 'Source',
         url: linkUrl(s?.url, `« ${title} », source ${k + 1}`),
       })),
-      ...validateMapPosition(e, title, year, !event),
-      highlight: event && e.highlight ? true : undefined,
+      ...validateMapPosition(e, title, year, kind === 'place'),
+      highlight: (event || memory) && year != null && e.highlight ? true : undefined,
       hidden: e.hidden === true ? true : undefined,
       images: images.map((img, k) => validateImage(img, `« ${title} », média ${k + 1}`)),
       audio: e.audio === false ? false : undefined,
     };
+    if (memory) {
+      out.timeline = year != null && e.timeline !== false;
+      out.voiceId = str(e.voiceId, 80, `« ${title} », identifiant de narration`);
+      if (out.voiceId && !/^[a-z0-9-]+$/.test(out.voiceId)) throw new Error(`« ${title} » : identifiant de narration invalide.`);
+      if (e.aliases != null && (!Array.isArray(e.aliases) || e.aliases.length > 3
+          || e.aliases.some((alias) => typeof alias !== 'string' || !/^(event|place|card):[a-z0-9-]{1,80}$/.test(alias)))) {
+        throw new Error(`« ${title} » : ancien lien invalide.`);
+      }
+      out.aliases = e.aliases;
+      if (e.quiz != null) out.quiz = validateQuiz(e.quiz, title);
+      if (e.quizEnabled === false) out.quizEnabled = false;
+    }
     if (out.images.some((image) => !image.role)) throw new Error(`« ${title} » : indiquez le rôle de chaque média.`);
     if (out.images.filter((image) => image.role === 'primary').length > 1) {
       throw new Error(`« ${title} » : une seule photo principale est possible.`);
@@ -256,10 +283,36 @@ function validateItems(list, kind) {
     if (!out.images.length) delete out.images;
     if (!out.sources.length) delete out.sources;
     return JSON.parse(JSON.stringify(out));
-  });
+  }, memory ? 1500 : 500);
 }
 
 export const validateEvents = (list) => validateItems(list, 'event');
+
+function validateMemories(list) {
+  const memories = validateItems(list, 'memory');
+  const aliases = memories.flatMap((memory) => memory.aliases ?? []);
+  if (new Set(aliases).size !== aliases.length) throw new Error('Un ancien lien est associé à plusieurs souvenirs.');
+  return memories;
+}
+
+function validateQuiz(quiz, title) {
+  if (!Array.isArray(quiz) || quiz.length > 20) throw new Error(`« ${title} » : 20 questions maximum.`);
+  return quiz.map((question, index) => {
+    const label = `« ${title} », question ${index + 1}`;
+    const text = str(question?.question, 500, label)?.trim();
+    if (!text) throw new Error(`${label} : saisissez une question.`);
+    if (!Array.isArray(question.choices) || question.choices.length < 2 || question.choices.length > 8) {
+      throw new Error(`${label} : ajoutez entre 2 et 8 réponses.`);
+    }
+    const choices = question.choices.map((choice) => str(choice, 500, label)?.trim());
+    if (choices.some((choice) => !choice)) throw new Error(`${label} : remplissez toutes les réponses.`);
+    const { answer } = question;
+    if (answer !== null && (!Number.isInteger(answer) || answer < 0 || answer >= choices.length)) {
+      throw new Error(`${label} : indiquez la bonne réponse ou acceptez toutes les réponses.`);
+    }
+    return { question: text, choices, answer, intro: str(question.intro, 600, label), explain: str(question.explain, 800, label) };
+  });
+}
 
 function validateCards(list) {
   const targets = new Set();
@@ -273,8 +326,6 @@ function validateCards(list) {
       if (targets.has(key)) throw new Error(`« ${title} » : cette fiche a déjà une carte à collectionner.`);
       targets.add(key);
     }
-    const quiz = card.quiz ?? [];
-    if (!Array.isArray(quiz) || quiz.length > 20) throw new Error(`« ${title} » : 20 questions maximum.`);
     const front = mediaUrl(card.media?.src, `« ${title} », photo principale`);
     const media = validateImage({ ...card.media, src: front }, `« ${title} », photo principale`);
     if (card.annexes != null && (!Array.isArray(card.annexes) || card.annexes.length > 40)) {
@@ -290,21 +341,7 @@ function validateCards(list) {
       quizEnabled: card.quizEnabled === false ? false : undefined,
       target: target ? { kind: target.kind, id: target.id } : undefined,
       ...validateMapPosition(card, title, year),
-      quiz: quiz.map((question, index) => {
-        const label = `« ${title} », question ${index + 1}`;
-        const text = str(question?.question, 500, label)?.trim();
-        if (!text) throw new Error(`${label} : saisissez une question.`);
-        if (!Array.isArray(question.choices) || question.choices.length < 2 || question.choices.length > 8) {
-          throw new Error(`${label} : ajoutez entre 2 et 8 réponses.`);
-        }
-        const choices = question.choices.map((choice) => str(choice, 500, label)?.trim());
-        if (choices.some((choice) => !choice)) throw new Error(`${label} : remplissez toutes les réponses.`);
-        const { answer } = question;
-        if (answer !== null && (!Number.isInteger(answer) || answer < 0 || answer >= choices.length)) {
-          throw new Error(`${label} : indiquez la bonne réponse ou acceptez toutes les réponses.`);
-        }
-        return { question: text, choices, answer, intro: str(question.intro, 600, label), explain: str(question.explain, 800, label) };
-      }),
+      quiz: validateQuiz(card.quiz ?? [], title),
     };
   });
 }

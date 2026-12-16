@@ -23,11 +23,13 @@ npm run dev        # http://localhost:5173
 | Jump to a historical period | click a coloured band under the slider | — |
 | Open an event | year pin on the map, dot on the slider (hover = preview), or the "▶" chip | token on the pin |
 | Guided tour | "▶ Visite"; previous and next buttons (← → when the tour controls have focus), Esc quits | — |
-| Browse photos in the viewer | ‹ › or ← → on the front; Esc closes the viewer | — |
+| Browse photos in a memory | **Photos annexes** on the front, then select an image | — |
 | Adjust Avant / Après | ← → when comparing, Home / End on the handle | — |
 | Magnifier | "Loupe" button or `L`, then move the mouse | move the magnifier object |
 | Epoch inside the magnifier | `E` | (choose a fixed one, or a 2nd marker) |
-| Place / postcards | click a red pin | put the token on the spot |
+| Open a memory | map marker, timeline dot or **Souvenirs** | put the token on the spot |
+| Switch the basemap | **Calque** when aerial photography is available | — |
+| View a photo or comparison full screen | **Plein écran** on the front | — |
 | 3D relief + buildings on/off | "3D" button or `3` | (off if the laptop is too slow) |
 | Table mode (fullscreen, no UI) | `T` | always on |
 | Rotate / tilt the camera | right-drag or Ctrl+drag | fixed view |
@@ -36,12 +38,12 @@ Test URLs: `?event=centenaire-cuvier-1911`, `?y=1926`, `?epoch=1&lens=640,330&le
 
 ## How it is built
 
-- `src/epochs.js`: the 4 epochs and where each map comes from. **Edit this first.**
+- `src/epochs.js`: the historical maps and available aerial photography. **Edit this first.**
 - `src/state.js`: one shared state (time, lens, token). Mouse and camera both write to it.
 - `src/tracker.js`: websocket client for the camera tracker (`ws://localhost:8765`), message format documented inside.
 - `src/main.js`: MapLibre GL map with terrain and 3D buildings, crossfade, postcard cards, narration.
   The lens is a second, synced MapLibre map on top, cut to a circle with CSS `clip-path`.
-- `src/viewer.js`: the photo viewer shared by events and places.
+- `src/viewer.js`: the shared memory viewer, with photos, films, narration and front/back views.
 - `public/data/events.json`: dated events (year, date, place, photos with archive reference, text).
   An event pin appears within 12 years of its date by default.
 - `public/data/postcards.geojson`: places with their postcards. Their pins are visible at every date by default.
@@ -76,7 +78,7 @@ Without a camera: `lumos.hands.feed('Open_Palm', 0.5, 0.5)` in the console simul
 ## Voices (team recordings)
 
 1. Open **`/studio.html`** (on the Netlify site or `npm run dev`). It lists the 15 guided-tour stops
-   (tabs: all events, places) with the text to read. Record, listen, re-record; takes are kept in
+   (tabs: guided tour and all memories) with the text to read. Record, listen, re-record; takes are kept in
    the browser. Then **⬇ Tout télécharger**: files are named `<id>.webm` (or `.m4a` on Safari).
 2. Convert and add them: `scripts/add-voices.sh ~/Downloads/*.webm` → `public/audio/<id>.mp3`
    (mono 64 kbit/s, volume normalised, silences trimmed). Commit and push.
@@ -103,116 +105,35 @@ texts, and never overwrites team recordings (those are not listed in `public/aud
 - Events marked `"highlight": true` in `events.json` make up the guided tour.
 - The camera tracker only connects on `localhost` or with `?table` in the URL.
 
-## Maps (16 layers, all IGN Géoplateforme, checked to cover Montbéliard)
+## Cartes et photographies aériennes
 
-| Year on slider | Layer |
-|---|---|
-| 1716 (XVIIIe s.) | Carte de Cassini |
-| 1840 (1820–1866) | Carte de l'état-major |
-| 1950 | Carte topographique SCAN 50 |
-| 1951 | Photographie aérienne Belfort-Montbéliard 1951 |
-| 1960 (1950–1965) | Photographies aériennes 1950–1965 |
-| 1972 (1965–1980) | Photographies aériennes 1965–1980 |
-| 1973 | Carte Belfort-Montbéliard 1973 |
-| 2001, 2006, 2010, 2013, 2017, 2020, 2023 | Photographies aériennes (only these years cover the Doubs) |
-| 2026 | Plan IGN |
+La frise affiche Cassini, l’état-major, le SCAN 50 de 1950, la carte de 1973 et le Plan IGN actuel. Chaque année affiche le fond cartographique correspondant. Le fondu se joue brièvement lors d’un changement de fond.
 
-Each map is fully visible for the first half of its period, then crossfades into the next one,
-so most single-year steps change the image. Neighbouring maps are preloaded.
-Relief: AWS Terrain Tiles. 3D buildings for today: OpenFreeMap.
+Le menu **Calque** propose le fond cartographique et la photographie aérienne aux années couvertes. Les fonds aériens conservés comprennent les campagnes historiques de 1951, 1950–1965 et 1965–1980, puis les prises de vue de 2001, 2013 et 2023.
 
 Still to add once georeferenced in QGIS (see the comment at the top of `src/epochs.js`):
 the Hittel plans (1716, AM Montbéliard II 9), the cadastre napoléonien (1812) and the Pawlowski plan (1859).
 
-## Events (44, all sourced) and places (10, 66 photos)
+## Souvenirs
 
-`public/data/events.json`. Mostly from the Archives municipales' "Nos petites histoires" issues
-and their industry timeline, plus the Collège de France (Cuvier) and Wikipedia (battle of the Lisaine).
-Every event lists its sources, shown as links in the viewer. `place: null` = no map pin (timeline only).
+La frise, les repères et l’album ouvrent la même fiche. Le recto affiche les médias et le verso contient le récit, les sources et la narration. **Photos annexes** ouvre la galerie lorsque des annexes sont disponibles. Chaque photo et le comparatif **Avant / Après** s’affichent en plein écran. Le bouton de lecture sur la miniature lance le film ou l’animation et applique les bornes de l’extrait quand elles sont renseignées.
 
-Places (`postcards.geojson`) have dated archive postcards (series 20Fi) and may have a current photo
-(Wikimedia Commons, CC BY-SA 4.0, author credited in the viewer). The viewer opens on the main photo.
-The photo buttons let visitors browse any annexes.
+L’album **Souvenirs** donne accès à toutes les fiches et à **Ma collection** sur cet appareil. Un souvenir qui propose un quiz rejoint la collection après une bonne réponse. Les nouveaux liens utilisent `?souvenir=<id>`. Les liens historiques `?event=<id>` et `?card=<id>`, y compris les QR codes déjà imprimés, ouvrent la fiche correspondante. `/print.html` imprime les cartes d’origine et leur QR code. Lorsque le quiz est activé, ce code ouvre la question imprimée.
 
-**Avant / Après** compares the main photo with the selected second photo.
-Drag the handle with a mouse or finger, or move it with the arrow keys.
+## Administration
 
-**Period images and film.** Events before photography get period pictures from Wikimedia Commons
-(`public/archives/commons-*.jpg`): Cuvier's portrait, prince Frédéric-Eugène, two views of the Lizaine
-battle, the 1895 Peugeot bicycle poster, the TVH tramway, André Boulloche. The Liberation (1944) opens
-on real newsreel footage of the French army in Montbéliard (Actualités olympiques n°212, NFB/ONF
-stock shot 42), streamed from the NFB archive: an image entry with
-`"video": { "src", "start", "end" }` plays that excerpt when started with the video controls. Its
-`src` is the poster frame. Events with a film get a projector badge on their bubble.
-**Animated postcards (AI).** Three team clips made with Kling from archive postcards
-(`public/videos/ia-*.mp4`, re-encoded with faststart, ~600 KB each; originals `kling_*.mp4` are
-gitignored): the 1911 Cuvier mammoth float, la Passerelle (Saint-Maimbœuf), a carriage at the station.
-Entries carry `"ai": true`: the badge reads "Animation IA" and the credit says it is not period footage.
-`"repeat": 2` plays the clip twice.
-Most events are too old to have been filmed (cinema starts in 1895); INA and British Pathé have
-nothing indexed for Montbéliard itself.
+`/admin.html` gère les souvenirs dans une seule liste. Chaque fiche peut avoir une année, une place sur la frise, un repère géographique, un récit, des sources, une photo principale, des annexes et un quiz facultatif. Une photo peut porter une vidéo et une deuxième image pour la comparaison.
 
-## The viewer is a postcard
+Les anciennes données de `events.json`, `postcards.geojson`, `cards.json` et celles enregistrées dans l’administration alimentent le catalogue unifié. Le premier enregistrement depuis l’éditeur publie ce catalogue via `/api/events`. Le serveur contrôle aussi la version pour éviter d’écraser une modification simultanée.
 
-Places and events with pictures open on the front. Use “Lire le verso” to read the story
-and “Revoir le recto” to return to the photos. Browse photos with the arrows and start films
-with their playback controls. A linked, uncollected card's quiz can appear on the front.
-Places and events without pictures open on their story.
-
-The team's texts (`cards.json` backs) are also the descriptions and narration of la Gare, les Halles,
-le Château, the 1910 flood and the Cuvier centenary.
-
-## Admin panel (`/admin.html`)
-
-The team can add, edit and delete events, places and collectible postcards.
-Each entry has a main photo and can include annexes. Any photo can have an attached video
-and its own second photo for Avant / Après.
-The Cartes tab also edits the year, back text, linked entry and optional quiz. Questions
-can have one correct answer or accept every answer.
-Use “Choisir sur la carte” to place or move a marker. A collectible card can have its own
-marker or share the marker of its linked entry. For each independent marker, the editor
-offers an all-years setting or a configurable window around the entry’s year.
-
-- **Setup on Netlify (once):** Site configuration → Environment variables → add `ADMIN_PASSWORD`
-  (choose a strong one), then redeploy. Without it the panel answers "mot de passe non configuré".
-- **How it works:** `netlify/functions/` (Netlify Functions) + Netlify Blobs storage.
-  `/api/events` returns the public catalog. Each edited list replaces its file in `public/data/`.
-  “Rétablir les contenus d’origine” restores the shipped catalog. Saves send the affected lists with
-  their version number so a concurrent edit can be rejected without overwriting it.
-- The catalog stores the main photo of a collectible in `media` and the other photos in `annexes`.
-  Events and places use `primary` and `annex` roles. Each photo can store its own `after`. The API reads older records
-  in this format and requires a current editor for saving.
-- **Médiathèque** lists repository media and uploaded files. Use the unused-files filter to find files
-  that are no longer associated with an entry. Uploaded files remain at `/api/media/<id>` after detachment.
-  The editor reduces photos to JPEG at 1600 px and accepts MP4 and WebM files up to 5.8 MB.
-- Changing an event's text sets `audio: false`: the site then reads the new text with the browser's
-  voice instead of the old recording. Regenerate voices with `scripts/generate-voices.py` if needed
-  (it reads `public/data/events.json`, so copy the edited list there first).
-- Everything is validated on the server (known fields only, http(s) links, plain text); the site
-  escapes texts before display.
-- **Locally:** `npm run dev` serves the same API, storing in `.admin-data/` (gitignored);
-  password `admin` unless `ADMIN_PASSWORD` is set.
-
-## Collectible postcards (quiz)
-
-`public/data/cards.json` supplies the original cards. Each card has an image on the front and a story
-on the back. A correct answer adds the card to **Ma collection**. Cards without a quiz offer
-“Ajouter à ma collection”. The album is stored in the browser's localStorage.
-If there are several questions, the site picks one at random.
-
-- Events and places with a card show **Carte à collectionner** in the viewer; "Voir sur la carte"
-  goes from the card to its year and place.
-- **Printed cards**: `/print.html` lays out A4 landscape sheets of 4 postcards (148.5 × 105 mm),
-  fronts then backs (columns swapped: print double-sided, flip on the short edge). The back has the
-  card's first question (or the story for a card without a quiz) and a QR code that opens the digital card.
-  Print from the deployed site, not localhost, so the QR codes point to the public URL.
+L’administration locale tourne avec `npm run dev` et stocke ses données dans `.admin-data/`. Sur Netlify, configurez `ADMIN_PASSWORD` dans les variables du site. La médiathèque liste les fichiers du dépôt et ceux importés. Les photos sont redimensionnées en JPEG à 1600 px, et les vidéos MP4 ou WebM sont acceptées jusqu’à 5,8 Mo. Après une modification du récit, la narration reprend le nouveau texte via la voix du navigateur jusqu’au remplacement de l’enregistrement.
 
 ## Performance notes
 
 - **Maps only cover Montbéliard** (`AREA` in `src/epochs.js`, ~8 × 7 km): every IGN layer and the relief
   carry `bounds`, so a tilted 3D view no longer downloads tiles to the horizon; outside is plain paper.
   The camera is kept nearby (`CAMERA_BOUNDS`, `minZoom` 12.5, `maxPitch` 70).
-- The next map stays preloaded under the current one, so a fade never waits for tiles.
+- The incoming layer loads beneath the current map and fades in when it is ready or when the short loading interval expires.
 - `netlify.toml` sets cache headers: hashed `/assets/` forever, photos/voices/videos for a day.
 
 - Only the two map layers actually on screen are loaded and drawn (the others are hidden under
