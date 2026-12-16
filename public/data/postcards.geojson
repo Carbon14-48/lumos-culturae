@@ -134,7 +134,15 @@
             "url": "https://archives.montbeliard.com"
           }
         ],
-        "placeVerified": true
+        "placeVerified": true,
+        "compare": {
+          "from": "/archives/20Fi595.jpg",
+          "before": "/compare/chateau-avant.jpg",
+          "after": "/compare/chateau-apres.jpg",
+          "afterYear": 2019,
+          "credit": "Chris06, CC BY-SA 4.0, Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:2019_Ch%C3%A2teau_de_Montb%C3%A9liard_(03).jpg"
+        }
       }
     },
     {
@@ -300,7 +308,15 @@
             "url": "https://www.racinescomtoises.net"
           }
         ],
-        "placeVerified": true
+        "placeVerified": true,
+        "compare": {
+          "from": "/archives/20Fi482.jpg",
+          "before": "/compare/halles-avant.jpg",
+          "after": "/compare/halles-apres.jpg",
+          "afterYear": 2026,
+          "credit": "Chabe01, CC BY-SA 4.0, Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Rue_Halles_-_Montb%C3%A9liard_(FR25)_-_2026-09-12_-_1.jpg"
+        }
       }
     },
     {
@@ -405,7 +421,15 @@
             "url": "https://archives.montbeliard.com"
           }
         ],
-        "placeVerified": true
+        "placeVerified": true,
+        "compare": {
+          "from": "/archives/20Fi475.jpg",
+          "before": "/compare/gare-avant.jpg",
+          "after": "/compare/gare-apres.jpg",
+          "afterYear": 2009,
+          "credit": "Norbert Aepli (Noebu), domaine public, Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:2009-05-03_Montbeliard_139.JPG"
+        }
       }
     },
     {
@@ -569,7 +593,15 @@
             "url": "https://archives.montbeliard.com"
           }
         ],
-        "placeVerified": true
+        "placeVerified": true,
+        "compare": {
+          "from": "/archives/20Fi455.jpg",
+          "before": "/compare/febvres-avant.jpg",
+          "after": "/compare/febvres-apres.jpg",
+          "afterYear": 2026,
+          "credit": "Chabe01, CC BY-SA 4.0, Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Rue_Febvres_-_Montb%C3%A9liard_(FR25)_-_2026-09-12_-_3.jpg"
+        }
       }
     },
     {

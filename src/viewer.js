@@ -27,8 +27,6 @@ let flipTimer = null;
 let flipWhenClipEnds = false;
 
 // Today's photo of a place (the Wikimedia ones live in /photos/).
-const modernOf = (item) => (item?.images ?? []).find((i) => i.src.startsWith('/photos/'));
-const isOld = (img) => img && !img.video && !img.src.startsWith('/photos/') && img.year != null;
 
 export const isOpen = () => !$('viewer').hidden;
 
@@ -228,9 +226,9 @@ function showImage() {
   const credit = img ? [img.credit, img.cote && `cote ${img.cote}`].filter(Boolean).join(', ') : '';
   $('v-credit').innerHTML = credit
     ? (img.url ? `<a href="${esc(img.url)}" target="_blank" rel="noopener">${esc(credit)}</a>` : esc(credit)) : '';
-  // Avant / Après is offered on places that have a photo of today.
-  $('v-compare-btn').hidden = current.kind !== 'place' || !modernOf(current)
-    || !imgs.some(isOld);
+  // Avant / Après is offered where a postcard and a photo of today taken from
+  // the same spot have been lined up (data: item.compare).
+  $('v-compare-btn').hidden = !current.compare;
   showCompare();
   scheduleSlide();
 }
@@ -242,20 +240,21 @@ function showCompare() {
   $('v-compare-btn').classList.toggle('on', comparing);
   box.hidden = !comparing;
   if (!comparing) return;
-  const imgs = current.images;
-  // Before: the photo being viewed if it's an old one, else the oldest.
-  const before = isOld(imgs[index]) ? imgs[index] : imgs.find(isOld);
-  const after = modernOf(current);
-  $('vc-before').src = before.src;
-  $('vc-after').src = after.src;
+  // The pair is pre-aligned (same viewpoint, same framing): both pictures
+  // fill the same box, so every building lines up under the handle.
+  const pair = current.compare;
+  const before = current.images.find((i) => i.src === pair.from) ?? {};
+  $('vc-before').src = pair.before;
+  $('vc-after').src = pair.after;
   $('vc-label-before').textContent = yearLabel(before);
-  $('v-caption').textContent = `${before.caption} — ${yearLabel(before)} / aujourd'hui`;
-  $('v-desc').textContent = 'Faites glisser la poignée pour passer d\u2019une époque à l\u2019autre.';
+  $('vc-label-after').textContent = String(pair.afterYear ?? "Aujourd'hui");
+  $('v-caption').textContent = `${before.caption ?? current.title} — ${yearLabel(before)} / ${pair.afterYear ?? "aujourd'hui"}, même point de vue`;
+  $('v-desc').textContent = 'Faites glisser la poignée : la carte postale et la photo actuelle ont été prises du même endroit.';
   const link = (img) => {
     const text = [img.credit, img.cote && `cote ${img.cote}`].filter(Boolean).join(', ');
     return img.url ? `<a href="${esc(img.url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
   };
-  $('v-credit').innerHTML = `Avant : ${link(before)} · Après : ${link(after)}`;
+  $('v-credit').innerHTML = `Avant : ${link(before)} · Après : ${link(pair)}`;
 }
 
 function setSplit(pct) {
@@ -269,8 +268,9 @@ function toggleCompare() {
   if (comparing) {
     playing = false;
     clearTimeout(slideTimer);
-    // If today's photo is showing, compare the oldest postcard instead.
-    if (!isOld(current.images[index])) index = current.images.findIndex(isOld);
+    clearTimeout(flipTimer);   // stay on the photo side while comparing
+    const i = current.images.findIndex((img) => img.src === current.compare.from);
+    if (i >= 0) index = i;
   }
   showImage();
   if (comparing) {
@@ -328,8 +328,7 @@ $('v-strip').addEventListener('click', (ev) => {
   if (i === undefined) return;
   playing = false;
   index = Number(i);
-  // In Avant / Après, picking a year compares that year with today.
-  if (comparing && !isOld(current.images[index])) comparing = false;
+  comparing = false;
   showImage();
 });
 $('v-prev').addEventListener('click', () => { comparing = false; go(-1); });

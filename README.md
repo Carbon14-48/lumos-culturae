@@ -133,9 +133,15 @@ Places (`postcards.geojson`) each have dated archive postcards (series 20Fi) and
 (Wikimedia Commons, CC BY-SA 4.0, author credited in the viewer). The viewer opens on the postcard
 closest to the year shown on the map; the year buttons go through the place's history.
 
-**Avant / Après**: on a place with a photo of today (9 of 10), the hourglass button lays the old
-postcard over today's photo; drag the handle (mouse, finger, or ← → when focused). Picking a year in
-the story row compares that year with today. Best pairs are taken from the same viewpoint, e.g. les Halles.
+**Avant / Après**: the hourglass button lays an old postcard over a photo of today **taken from the
+same spot**; drag the handle (mouse, finger, or ← → when focused). Four pairs, in `public/compare/`:
+la gare (1927 / 2009), rue des Febvres (1905 / 2026), rue des Halles (1916 / 2026), le château
+(1911 / 2019). Modern photos from Wikimedia Commons (credits in the viewer and in
+`postcards.geojson` → `compare`). Each postcard was scaled and moved (homography for the château)
+onto the modern photo using matching points (clock, windows, towers, the street's vanishing point),
+then both were cropped to the same frame, so buildings line up under the handle. To add a pair:
+find a modern photo from the postcard's viewpoint, align it the same way, add
+`compare: {from, before, after, afterYear, credit, url}` to the place.
 
 **Period images and film.** Events before photography get period pictures from Wikimedia Commons
 (`public/archives/commons-*.jpg`): Cuvier's portrait, prince Frédéric-Eugène, two views of the Lizaine

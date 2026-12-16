@@ -984,4 +984,5 @@ setCardHook((item) => {
 window.lumos = {
   map, get lensMap() { return lensMap; }, state, set, goToEpoch, tourStart, tour,
   goToEvent: (id) => goToEvent(events.find((e) => e.id === id)),
+  openPlace: (id) => contentReady.then(() => { const p = places.find((x) => x.id === id); if (p) showItem(p); }),
 };
