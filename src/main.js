@@ -23,7 +23,7 @@ decorate();
 const $ = (id) => document.getElementById(id);
 const LAST = EPOCHS.length - 1;
 const LENS_MIN_RADIUS = 90;  // px
-const LENS_MAX_RADIUS = 320;
+const LENS_MAX_RADIUS = 380;
 const TOKEN_SNAP = 60;       // px: how close the token must be to a pin
 const EVENT_WINDOW = 12;     // years: an event pin is visible within ± this of its year
 const EVENT_NEAR = 3;        // years: "nearby event" chip in the timebar
@@ -147,6 +147,7 @@ const syncLens = () => {
   });
 };
 map.on('move', syncLens);
+map.on('move', () => hideUnderLens());
 
 // ---------------------------------------------------------------- 3D on/off
 let is3D = true;
@@ -727,7 +728,22 @@ function drawDial() {
     }).join('');
 }
 
+// Photo bubbles under the lens are hidden, so the map seen through it stays clear.
+function hideUnderLens() {
+  const markers = map.getContainer().querySelectorAll('.maplibregl-marker');
+  if (!state.lens) { markers.forEach((m) => m.classList.remove('under-lens')); return; }
+  const box = map.getContainer().getBoundingClientRect();
+  const cx = box.left + state.lens.x, cy = box.top + state.lens.y;
+  const r = state.lensRadius + 20;
+  markers.forEach((m) => {
+    const b = m.getBoundingClientRect();
+    const under = Math.hypot(b.left + b.width / 2 - cx, b.top + b.height / 2 - cy) < r;
+    m.classList.toggle('under-lens', under);
+  });
+}
+
 function applyLens() {
+  hideUnderLens();
   if (!state.lens) {
     lensEl.classList.remove('on');
     lensRing.style.display = 'none';

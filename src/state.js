@@ -9,7 +9,7 @@ export const state = {
   year: 2026,         // current year on the timeline (continuous)
   lens: null,         // { x, y } in map-container pixels, or null when hidden
   lensEpoch: 0,       // which epoch is shown inside the lens (the last one = today)
-  lensRadius: 160,    // px
+  lensRadius: 210,    // px
   token: null,        // { x, y } of the postcard token, or null
   tableMode: false,   // fullscreen, no on-screen UI
 };
