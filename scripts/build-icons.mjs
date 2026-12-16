@@ -8,7 +8,7 @@ const NAMES = [
   'scroll-unfurled', 'hand', 'magnifying-glass', 'treasure-map', 'mountains', 'round-table',
   // tour, slideshow, viewer
   'previous-button', 'play-button', 'pause-button', 'next-button', 'cancel', 'open-book',
-  'hunting-horn', 'plain-square', 'compass', 'hourglass', 'film-projector', 'card-pick', 'post-stamp', 'vertical-flip', 'vortex',
+  'hunting-horn', 'plain-square', 'compass', 'hourglass', 'film-projector', 'card-pick', 'post-stamp', 'vertical-flip', 'sands-of-time',
   // gestures
   'pointing', 'fingers-crossed', 'fist', 'thumb-up', 'thumb-down', 'hand-ok',
   // studio

@@ -214,13 +214,13 @@ function makeMarker(item, className, label) {
       badge.innerHTML = icon('play-button');
       el.append(badge);
     }
-    // Places with an Avant / Après pair: a time-portal badge, bottom left.
+    // Places with an Avant / Après pair: a brass hourglass medallion, bottom left.
     if (item.compare) {
       el.classList.add('has-compare');
       el.title += ' — Avant / Après';
       const portal = document.createElement('b');
       portal.className = 'portal';
-      portal.innerHTML = icon('vortex');
+      portal.innerHTML = icon('sands-of-time');
       el.append(portal);
     }
     if (label) {
