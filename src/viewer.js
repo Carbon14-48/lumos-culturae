@@ -4,6 +4,10 @@ import { eraAt } from './eras.js';
 import { icon } from './icons.js';
 import { cardFor, buildQuiz, isCollected } from './cards.js';
 import { YEAR_MAX } from './epochs.js';
+import { keepTabIn } from './keyboard.js';
+import { comparisonPair } from './comparison.js';
+import { mediaLayout } from './media-layout.js';
+import { clipPlayer } from './clip.js';
 
 // Event texts can come from the admin panel: escape them before building HTML.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -12,13 +16,11 @@ const thumbOf = (src) => src.replace(/^\/(archives|photos)\//, '/thumbs/');
 
 const $ = (id) => document.getElementById(id);
 let current = null;
+let gallery = [];
+let primary;
 let index = 0;
 let comparing = false;
-
-// Preserve the shipped comparison and include recent photographs from the admin.
-const isModern = (img) => !img.video && (img.src.startsWith('/photos/') || img.year >= YEAR_MAX);
-const modernOf = (item) => (item.images ?? []).find(isModern);
-const isOld = (img) => img && !img.video && !isModern(img) && img.year != null;
+let returnFocus = null;
 
 export const isOpen = () => !$('viewer').hidden;
 
@@ -31,23 +33,19 @@ $('v-card').addEventListener('click', () => current && cardHook(current)?.());
 const yearLabel = (img) => (img.year == null ? ''
   : img.year === YEAR_MAX ? "Aujourd'hui" : `${img.approx ? 'vers ' : ''}${img.year}`);
 
-// opts.year: open on the photo closest to the year being viewed on the map.
-export function openViewer(item, opts = {}) {
+export function openViewer(item) {
+  const opening = !isOpen();
+  if (opening) returnFocus = document.activeElement === document.body ? null : document.activeElement;
   current = item;
   index = 0;
-  const imgs = item.images ?? [];
-  if (opts.year != null && imgs.some((i) => i.year != null)) {
-    let best = Infinity;
-    imgs.forEach((img, i) => {
-      const d = img.year == null ? Infinity : Math.abs(img.year - opts.year);
-      if (d < best) { best = d; index = i; }
-    });
-  }
+  const { main, annexes } = mediaLayout(item);
+  primary = main;
+  gallery = main ? [main, ...annexes] : annexes;
   // Places with photos from several years get a row of year buttons:
   // the place through time.
-  const years = new Set(imgs.map((i) => i.year));
+  const years = new Set(gallery.map((i) => i.year));
   $('v-strip').hidden = item.kind !== 'place' || years.size < 2;
-  $('v-strip').innerHTML = $('v-strip').hidden ? '' : imgs.map((img, i) =>
+  $('v-strip').innerHTML = $('v-strip').hidden ? '' : gallery.map((img, i) =>
     `<button data-i="${i}" aria-label="${esc(img.caption ?? (img.video ? 'Vidéo' : 'Photo'))}"${img.video ? ' class="vid"' : ''}>`
     + (img.src ? `<img src="${esc(thumbOf(img.src))}" alt="" loading="lazy">` : '<span class="v-strip-video" aria-hidden="true"></span>')
     + (img.video ? `<i>${icon('play-button')}</i>` : '')
@@ -59,9 +57,10 @@ export function openViewer(item, opts = {}) {
   $('v-note').innerHTML = note ? icon('compass') : '';
   if (note) $('v-note').append(note);
   const v = $('viewer');
+  v.setAttribute('aria-label', item.title);
   v.classList.toggle('is-event', item.kind === 'event');
   v.style.setProperty('--ev', item.kind === 'event' ? eraAt(item.year).color : '#a2361f');
-  $('v-figure').hidden = !item.images?.length;
+  $('v-figure').hidden = !gallery.length;
   const src = item.sources ?? [];
   $('v-sources').innerHTML = src.length
     ? 'Source' + (src.length > 1 ? 's' : '') + ' : ' + src.map((x) =>
@@ -77,6 +76,11 @@ export function openViewer(item, opts = {}) {
   comparing = false;
   setupFlip(item);
   showImage();
+  const focused = document.activeElement;
+  const activeModal = focused.closest('[aria-modal=true]:not([hidden])');
+  if (!activeModal && (opening || focused === document.body || !focused.getClientRects().length || focused.closest('[inert]'))) {
+    $('v-close').focus({ preventScroll: true });
+  }
 }
 
 // ---------------------------------------------------------------- postcard flip
@@ -86,8 +90,7 @@ function setupFlip(item) {
   v.classList.add('instant');
   requestAnimationFrame(() => requestAnimationFrame(() => v.classList.remove('instant')));
   v.classList.remove('collected');
-  $('v-postmark').querySelector('b').textContent = Math.floor(item.year ?? item.images?.[0]?.year ?? '') || '';
-  $('v-stamp').hidden = !item.images?.length;
+  $('v-postmark').querySelector('b').textContent = Math.floor(item.year ?? gallery[0]?.year ?? '') || '';
   $('v-turn-back').hidden = $('v-figure').hidden;
   const card = cardFor(item);
   const quiz = !!card?.quiz?.length && !isCollected(card.id);
@@ -108,74 +111,41 @@ function flip(toBack, focus = false) {
   if (focus) {
     const scroll = matchMedia('(min-width: 900px)').matches ? 'v-main' : 'v-flip';
     $(scroll).scrollTop = 0;
-    $(toBack ? 'v-title' : 'v-turn').focus({ preventScroll: true });
+    $(toBack ? 'v-title' : 'v-close').focus({ preventScroll: true });
   }
 }
 $('v-turn').addEventListener('click', () => flip(true, true));
 $('v-turn-back').addEventListener('click', () => flip(false, true));
 
 export function closeViewer() {
-  stopVideo();
+  if (!isOpen()) return;
+  const focused = document.activeElement;
+  const restoreFocus = $('viewer').contains(focused) || !focused.getClientRects().length;
+  player.clear();
   current = null;
   comparing = false;
   $('viewer').hidden = true;
   stopSpeaking();
+  if (restoreFocus) (returnFocus?.getClientRects().length ? returnFocus : $('time')).focus({ preventScroll: true });
+  returnFocus = null;
 }
 
 // Videos play from their own controls, including the configured excerpts.
 const video = $('v-video');
-let clipEnd = Infinity;
-let clipStart = 0;
-let plays = 1;
-let clipRepeat = 1;
-function stopVideo() {
-  video.pause();
-  video.onloadedmetadata = null;
-  if (video.hasAttribute('src')) {
-    video.removeAttribute('src');
-    video.load();
-  }
-  video.hidden = true;
-}
-function showVideo(img) {
-  const { src, start = 0, end = Infinity, repeat = 1 } = img.video;
-  clipEnd = end;
-  clipStart = start;
-  plays = clipRepeat = repeat;
-  video.hidden = false;
-  if (img.src) video.poster = img.src;
-  else video.removeAttribute('poster');
-  video.preload = 'metadata';
-  video.onloadedmetadata = () => { video.currentTime = start; };
-  video.src = src;
-}
-function clipDone() {
-  if (plays <= 0) return;   // already finished (a late timeupdate)
-  if (--plays > 0) { video.currentTime = clipStart; video.play().catch(() => {}); return; }
-  video.pause();
-}
-video.addEventListener('play', () => {
-  if (plays <= 0) {
-    plays = clipRepeat;
-    video.currentTime = clipStart;
-  }
-});
-video.addEventListener('timeupdate', () => { if (!video.paused && video.currentTime >= clipEnd) clipDone(); });
-video.addEventListener('ended', clipDone);
+const player = clipPlayer(video);
 
 function showImage() {
-  const imgs = current.images ?? [];
-  const img = imgs[index];
-  if (!img?.video) stopVideo();
+  const img = gallery[index];
+  if (!img?.video) player.clear();
   $('v-img').hidden = !img || !!img.video;
   $('v-bg').hidden = !img?.src;
   $('v-missing').hidden = !!img;
-  $('v-prev').hidden = $('v-next').hidden = imgs.length < 2;
-  $('v-count').textContent = imgs.length > 1 ? `${index + 1} / ${imgs.length}` : '';
+  $('v-prev').hidden = $('v-next').hidden = gallery.length < 2;
+  $('v-count').textContent = gallery.length > 1 ? `${img === primary ? 'Photo principale' : 'Annexe'} · ${index + 1} / ${gallery.length}` : '';
   $('viewer').classList.toggle('has-video', !!img?.video);
   if (img?.video) {
     if (img.src) $('v-bg').src = img.src;
-    showVideo(img);
+    player.show(img);
   } else if (img) {
     const el = $('v-img');
     el.src = $('v-bg').src = img.src;
@@ -186,33 +156,29 @@ function showImage() {
   $('v-stamp').hidden = !img?.src;
   if (img?.src) $('v-stamp').querySelector('img').src = thumbOf(img.src);
   $('v-year').innerHTML = !img ? '' : img.video ? `${icon('film-projector')} ${img.ai ? 'Animation IA' : 'Film'}${img.year != null ? ` · ${yearLabel(img)}` : ''}` : yearLabel(img);
-  [...$('v-strip').children].forEach((b, i) => b.classList.toggle('on', i === index));
-  $('v-strip').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  const strip = $('v-strip');
+  [...strip.children].forEach((button, i) => {
+    button.classList.toggle('on', i === index);
+    if (i === index) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  });
+  if (!strip.hidden) {
+    const active = strip.children[index];
+    const stripBox = strip.getBoundingClientRect();
+    const activeBox = active.getBoundingClientRect();
+    if (activeBox.left < stripBox.left) strip.scrollLeft += activeBox.left - stripBox.left;
+    if (activeBox.right > stripBox.right) strip.scrollLeft += activeBox.right - stripBox.right;
+  }
   const credit = img ? [img.credit, img.cote && `cote ${img.cote}`].filter(Boolean).join(', ') : '';
   $('v-credit').innerHTML = credit
     ? (img.url ? `<a href="${esc(img.url)}" target="_blank" rel="noopener">${esc(credit)}</a>` : esc(credit)) : '';
-  const pair = comparisonPair();
+  const pair = comparisonPair(img);
   $('v-compare-btn').hidden = !pair;
   comparing = comparing && !!pair;
   showCompare(pair);
 }
 
 // ---------------------------------------------------------------- avant / après
-function comparisonPair() {
-  const imgs = current.images ?? [];
-  if (current.comparison === false) return null;
-  if (current.comparison) {
-    if (current.comparison.enabled === false) return null;
-    const before = imgs.find((img) => img.src && img.src === current.comparison.before);
-    const after = imgs.find((img) => img.src && img.src === current.comparison.after);
-    return before && after ? { before, after } : null;
-  }
-  if (current.kind !== 'place') return null;
-  const before = isOld(imgs[index]) ? imgs[index] : imgs.find(isOld);
-  const after = modernOf(current);
-  return before && after ? { before, after } : null;
-}
-
 function showCompare(pair) {
   const box = $('v-compare');
   $('viewer').classList.toggle('comparing', comparing);
@@ -241,6 +207,7 @@ function setSplit(pct) {
   const p = Math.min(100, Math.max(0, pct));
   $('v-compare').style.setProperty('--pos', `${p}%`);
   $('vc-handle').setAttribute('aria-valuenow', Math.round(p));
+  $('vc-handle').setAttribute('aria-valuetext', `${Math.round(p)} % de la photo avant`);
 }
 
 function toggleCompare() {
@@ -258,17 +225,12 @@ const fromEvent = (ev) => {
 };
 box.addEventListener('pointerdown', (ev) => { box.setPointerCapture(ev.pointerId); fromEvent(ev); });
 box.addEventListener('pointermove', (ev) => { if (box.hasPointerCapture(ev.pointerId)) fromEvent(ev); });
-$('vc-handle').addEventListener('keydown', (ev) => {
-  const now = Number($('vc-handle').getAttribute('aria-valuenow') ?? 50);
-  if (ev.key === 'ArrowLeft') { setSplit(now - 5); ev.preventDefault(); ev.stopPropagation(); }
-  if (ev.key === 'ArrowRight') { setSplit(now + 5); ev.preventDefault(); ev.stopPropagation(); }
-});
 
 // The value is the percentage of the before image revealed by the handle.
 export const compareSplit = (pct) => comparing && setSplit(pct);
 
 function go(d) {
-  const n = current?.images?.length ?? 0;
+  const n = gallery.length;
   if (n < 2 || $('viewer').classList.contains('flipped')) return;
   comparing = false;
   index = (index + d + n) % n;
@@ -279,19 +241,39 @@ $('v-strip').addEventListener('click', (ev) => {
   const i = ev.target.closest('button')?.dataset.i;
   if (i === undefined) return;
   index = Number(i);
-  // In Avant / Après, picking a year compares that year with today.
-  if (comparing && (current.comparison || !isOld(current.images[index]))) comparing = false;
+  comparing = false;
   showImage();
 });
 $('v-prev').addEventListener('click', () => go(-1));
 $('v-next').addEventListener('click', () => go(1));
 $('v-close').addEventListener('click', closeViewer);
 $('v-backdrop').addEventListener('click', closeViewer);
-window.addEventListener('keydown', (ev) => {
-  if (!isOpen() || !ev.shiftKey) return;
-  if (ev.key === 'ArrowLeft') go(-1);
-  if (ev.key === 'ArrowRight') go(1);
-});
+export function handleViewerKey(event) {
+  const { key } = event;
+  const target = event.target instanceof Element ? event.target : document.activeElement;
+  if (key === 'Tab') {
+    keepTabIn(event, $('viewer'), $('tour'));
+    return;
+  }
+  if (target.closest('video, input, select, textarea, [contenteditable]')) return;
+  if (comparing && !$('viewer').classList.contains('flipped')) {
+    const now = Number($('vc-handle').getAttribute('aria-valuenow'));
+    const positions = { ArrowLeft: now - 5, ArrowRight: now + 5 };
+    if (target === $('vc-handle')) {
+      Object.assign(positions, { Home: 0, End: 100, ArrowDown: now - 5, ArrowUp: now + 5 });
+    }
+    if (Object.hasOwn(positions, key)) {
+      event.preventDefault();
+      event.stopPropagation();
+      setSplit(positions[key]);
+    }
+    return;
+  }
+  if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
+  event.preventDefault();
+  event.stopPropagation();
+  go(key === 'ArrowLeft' ? -1 : 1);
+}
 
 // ---------------------------------------------------------------- narration
 // The team's recordings live in public/audio/<id>.mp3 (made with /studio.html).

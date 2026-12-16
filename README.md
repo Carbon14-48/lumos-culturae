@@ -22,8 +22,9 @@ npm run dev        # http://localhost:5173
 | Travel in time (1716 → today, year by year) | slider, mouse wheel over the timeline (1 year per notch), or ← → to jump between maps and events | slide the block / hand along the edge |
 | Jump to a historical period | click a coloured band under the slider | — |
 | Open an event | year pin on the map, dot on the slider (hover = preview), or the "▶" chip | token on the pin |
-| Guided tour (14 key moments, narrated) | "▶ Visite" button; ← → skip, Esc quits | — |
-| Browse photos in the viewer | ‹ › or Shift+← → | — |
+| Guided tour | "▶ Visite"; previous and next buttons (← → when the tour controls have focus), Esc quits | — |
+| Browse photos in the viewer | ‹ › or ← → on the front; Esc closes the viewer | — |
+| Adjust Avant / Après | ← → when comparing, Home / End on the handle | — |
 | Magnifier | "Loupe" button or `L`, then move the mouse | move the magnifier object |
 | Epoch inside the magnifier | `E` | (choose a fixed one, or a 2nd marker) |
 | Place / postcards | click a red pin | put the token on the spot |
@@ -42,8 +43,8 @@ Test URLs: `?event=centenaire-cuvier-1911`, `?y=1926`, `?epoch=1&lens=640,330&le
   The lens is a second, synced MapLibre map on top, cut to a circle with CSS `clip-path`.
 - `src/viewer.js`: the photo viewer shared by events and places.
 - `public/data/events.json`: dated events (year, date, place, photos with archive reference, text).
-  An event pin appears ±12 years around its date.
-- `public/data/postcards.geojson`: places with their postcards, visible at every date.
+  An event pin appears within 12 years of its date by default.
+- `public/data/postcards.geojson`: places with their postcards. Their pins are visible at every date by default.
 - `public/archives/`: downloaded archive images (see Rights).
 
 ### Adding an event
@@ -129,13 +130,12 @@ the Hittel plans (1716, AM Montbéliard II 9), the cadastre napoléonien (1812) 
 and their industry timeline, plus the Collège de France (Cuvier) and Wikipedia (battle of the Lisaine).
 Every event lists its sources, shown as links in the viewer. `place: null` = no map pin (timeline only).
 
-Places (`postcards.geojson`) each have dated archive postcards (series 20Fi) and a photo of today
-(Wikimedia Commons, CC BY-SA 4.0, author credited in the viewer). The viewer opens on the postcard
-closest to the year shown on the map; the year buttons go through the place's history.
+Places (`postcards.geojson`) have dated archive postcards (series 20Fi) and may have a current photo
+(Wikimedia Commons, CC BY-SA 4.0, author credited in the viewer). The viewer opens on the main photo.
+The photo buttons let visitors browse any annexes.
 
-**Avant / Après**: on a place with a photo of today (9 of 10), the hourglass button lays the old
-postcard over today's photo; drag the handle (mouse, finger, or ← → when focused). Picking a year in
-the story row compares that year with today. Best pairs are taken from the same viewpoint, e.g. les Halles.
+**Avant / Après** compares the main photo with the selected second photo.
+Drag the handle with a mouse or finger, or move it with the arrow keys.
 
 **Period images and film.** Events before photography get period pictures from Wikimedia Commons
 (`public/archives/commons-*.jpg`): Cuvier's portrait, prince Frédéric-Eugène, two views of the Lizaine
@@ -165,10 +165,13 @@ le Château, the 1910 flood and the Cuvier centenary.
 ## Admin panel (`/admin.html`)
 
 The team can add, edit and delete events, places and collectible postcards.
-Events and places can have dated archive photos, videos, source references and a map position.
-To build an Avant / Après, add two photos to the entry and select them in the comparison section.
-The Cartes tab edits the front image, year, back text, linked entry and optional quiz. Questions
+Each entry has a main photo and can include annexes. Any photo can have an attached video
+and its own second photo for Avant / Après.
+The Cartes tab also edits the year, back text, linked entry and optional quiz. Questions
 can have one correct answer or accept every answer.
+Use “Choisir sur la carte” to place or move a marker. A collectible card can have its own
+marker or share the marker of its linked entry. For each independent marker, the editor
+offers an all-years setting or a configurable window around the entry’s year.
 
 - **Setup on Netlify (once):** Site configuration → Environment variables → add `ADMIN_PASSWORD`
   (choose a strong one), then redeploy. Without it the panel answers "mot de passe non configuré".
@@ -176,8 +179,12 @@ can have one correct answer or accept every answer.
   `/api/events` returns the public catalog. Each edited list replaces its file in `public/data/`.
   “Rétablir les contenus d’origine” restores the shipped catalog. Saves send the affected lists with
   their version number so a concurrent edit can be rejected without overwriting it.
-- **Media:** photos are shrunk in the browser (1600 px, JPEG) before upload; videos MP4/WebM up to 5.8 MB
-  (Netlify's request limit), with a poster frame taken automatically. Served from `/api/media/<id>`.
+- The catalog stores the main photo of a collectible in `media` and the other photos in `annexes`.
+  Events and places use `primary` and `annex` roles. Each photo can store its own `after`. The API reads older records
+  in this format and requires a current editor for saving.
+- **Médiathèque** lists repository media and uploaded files. Use the unused-files filter to find files
+  that are no longer associated with an entry. Uploaded files remain at `/api/media/<id>` after detachment.
+  The editor reduces photos to JPEG at 1600 px and accepts MP4 and WebM files up to 5.8 MB.
 - Changing an event's text sets `audio: false`: the site then reads the new text with the browser's
   voice instead of the old recording. Regenerate voices with `scripts/generate-voices.py` if needed
   (it reads `public/data/events.json`, so copy the edited list there first).

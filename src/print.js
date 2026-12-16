@@ -21,7 +21,7 @@ const { cards } = await loadContent();
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const front = (c) => `<div class="card front">
-  <img src="${esc(c.front)}" alt="" />
+  <img src="${esc(c.media.src)}" alt="" />
   <span class="title">${esc(c.title)}</span><span class="year">${c.year}</span>
 </div>`;
 
@@ -36,7 +36,7 @@ async function back(c) {
       <ol>${q.choices.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>` : `<p class="intro">${esc(c.back)}</p>`}
     </div>
     <div class="right">
-      <div class="stamp"><img src="${esc(c.front)}" alt="" /></div>
+      <div class="stamp"><img src="${esc(c.media.src)}" alt="" /></div>
       <div class="qr">${qr}</div>
       <p class="scan">${q ? 'Scannez pour répondre et collectionner la carte' : 'Scannez pour retrouver cette carte et la collectionner'}</p>
       <p class="brand">Lumos Culturae · Montbéliard</p>

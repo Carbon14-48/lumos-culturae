@@ -55,6 +55,13 @@
                 </select>
               </label>
             </div>
+            <label>Contenu
+              <select id="media-filter">
+                <option value="all">Tous les contenus</option>
+                <option value="video">Avec vidéo</option>
+                <option value="comparison">Avec avant/après</option>
+              </select>
+            </label>
             <button id="new-item" disabled>+ Nouvel événement</button>
           </div>
           <p id="list-count" class="hint" role="status"></p>
@@ -90,48 +97,29 @@
             </fieldset>
 
             <fieldset id="position-fields">
-              <legend>Position sur la carte</legend>
-              <div id="position-mode" class="choice">
-                <label><input type="radio" name="placeMode" value="map" /> Sur la carte</label>
-                <label><input type="radio" name="placeMode" value="none" /> Sans position (seulement sur la frise)</label>
+              <legend>Repère sur la carte</legend>
+              <div class="inline-actions">
+                <button type="button" class="ghost" id="open-position">Choisir sur la carte</button>
+                <span id="position-summary" class="hint" role="status"></span>
               </div>
-              <div id="place-box">
-                <p class="hint">Cliquez sur la carte, déplacez le repère ou saisissez les coordonnées.</p>
-                <div id="picker"></div>
-                <div class="row">
-                  <label>Longitude <input name="longitude" type="number" step="any" min="5" max="8" /></label>
-                  <label>Latitude <input name="latitude" type="number" step="any" min="46" max="49" /></label>
-                </div>
+              <div id="position-details" hidden>
                 <label class="check"><input name="approx" type="checkbox" /> Position approximative</label>
-                <label class="wide">Note sur la position <input name="placeNote" maxlength="300" /></label>
+                <label>Note sur la position <input name="placeNote" maxlength="300" /></label>
               </div>
-            </fieldset>
-
-            <fieldset id="media-fields">
-              <legend>Photos et vidéos</legend>
-              <p class="hint">Aucune, une ou plusieurs. Photos : JPEG, PNG ou WebP (réduites automatiquement).
-                Vidéos : MP4 ou WebM, 5,8 Mo maximum.</p>
-              <div id="media"></div>
-              <div class="media-add">
-                <label class="button">+ Ajouter une photo <input id="add-photo" class="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
-                <label class="button">+ Ajouter une vidéo <input id="add-video" class="file-input" type="file" accept="video/mp4,video/webm" /></label>
-                <button type="button" id="add-link" class="ghost">Photo par lien</button>
-                <button type="button" id="add-video-link" class="ghost">Vidéo par lien</button>
+              <div id="map-visibility" hidden>
+                <div class="row">
+                  <label>Visibilité selon l’année
+                    <select name="mapVisibility">
+                      <option value="always">À toutes les années</option>
+                      <option value="around">Autour de l’année de la fiche</option>
+                    </select>
+                  </label>
+                  <label id="year-radius">Années avant et après
+                    <input name="mapYearRadius" type="number" min="0" max="310" step="1" value="12" />
+                  </label>
+                </div>
+                <small id="visibility-summary"></small>
               </div>
-            </fieldset>
-
-            <fieldset id="comparison-fields">
-              <legend>Avant / Après</legend>
-              <label>Comparaison
-                <select id="comparison-mode">
-                  <option value="off">Désactivée</option>
-                  <option value="auto">Automatique avec une photo d’aujourd’hui</option>
-                  <option value="pair">Choisir deux photos</option>
-                </select>
-              </label>
-              <label id="comparison-active" class="check" hidden><input id="show-comparison" type="checkbox" /> Afficher ce comparatif sur le site</label>
-              <div id="comparison-photos" class="row" hidden></div>
-              <button type="button" id="swap-comparison" class="ghost" hidden>Inverser les deux photos</button>
             </fieldset>
 
             <fieldset id="source-fields">
@@ -148,17 +136,16 @@
               </div>
             </fieldset>
 
-            <fieldset id="card-fields" hidden>
-              <legend>Recto et lien vers la carte</legend>
-              <label>Événement ou lieu associé <select id="card-target" required></select></label>
-              <label>Photo du recto <select id="card-photo"></select></label>
-              <div class="card-photo-row">
-                <img id="front-preview" alt="Aperçu du recto" hidden />
-                <div>
-                  <label>Adresse de l’image <input id="card-front" maxlength="2000" required /></label>
-                  <label class="button">Importer une photo <input id="upload-front" class="file-input" type="file" accept="image/jpeg,image/png,image/webp" /></label>
-                </div>
-              </div>
+            <fieldset id="media-fields">
+              <legend>Photo principale</legend>
+              <div id="primary-media"></div>
+            </fieldset>
+
+            <fieldset id="annex-fields">
+              <legend>Annexes</legend>
+              <div id="annex-media"></div>
+              <button type="button" id="add-annex" class="ghost">+ Ajouter une annexe</button>
+              <p class="hint">Ouvrez « Avant / Après » sous une photo pour lui associer une deuxième image.</p>
             </fieldset>
 
             <fieldset id="quiz-fields" hidden>
@@ -183,6 +170,43 @@
         </section>
       </main>
     </div>
+    <dialog id="position-dialog" aria-labelledby="position-title">
+      <h2 id="position-title">Choisir un emplacement</h2>
+      <p class="hint">Cliquez sur la carte pour poser le repère, puis déplacez-le si besoin.</p>
+      <div id="position-layout">
+        <div id="picker"></div>
+        <section id="position-links" hidden aria-label="Fiche associée">
+          <label>Associer une fiche <input id="position-search" type="search" placeholder="Nom d’un lieu ou événement…" /></label>
+          <div id="position-candidates"></div>
+        </section>
+      </div>
+      <details>
+        <summary>Saisir les coordonnées</summary>
+        <div class="row">
+          <label>Longitude <input id="position-lon" type="number" step="any" min="5" max="8" /></label>
+          <label>Latitude <input id="position-lat" type="number" step="any" min="46" max="49" /></label>
+        </div>
+      </details>
+      <p id="position-selection" class="hint" role="status"></p>
+      <div class="inline-actions">
+        <button type="button" id="apply-position" class="primary">Utiliser cet emplacement</button>
+        <button type="button" id="clear-position" class="ghost">Retirer le repère</button>
+        <button type="button" id="unlink-position" class="ghost" hidden>Dissocier la fiche</button>
+        <button type="button" id="cancel-position" class="ghost">Annuler</button>
+      </div>
+    </dialog>
+    <dialog id="media-library" aria-labelledby="library-title">
+      <div class="question-head">
+        <h2 id="library-title">Médiathèque</h2>
+        <button type="button" id="close-library" class="ghost">Fermer</button>
+      </div>
+      <div class="row">
+        <label>Rechercher un fichier <input id="library-search" type="search" /></label>
+        <label class="check"><input id="library-unused" type="checkbox" checked /> Uniquement les fichiers non utilisés</label>
+      </div>
+      <p id="library-status" role="status"></p>
+      <div id="library-results"></div>
+    </dialog>
     <script type="module" src="/src/admin.js"></script>
   </body>
 </html>

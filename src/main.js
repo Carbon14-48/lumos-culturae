@@ -13,11 +13,14 @@ import {
 } from './epochs.js';
 import { state, set, subscribe } from './state.js';
 import { connectTracker } from './tracker.js';
-import { openViewer, closeViewer, isOpen, speak, stopSpeaking, setCardHook } from './viewer.js';
-import { initCards, openCard, cardFor, cardById, ready as cardsReady } from './cards.js';
+import { openViewer, closeViewer, handleViewerKey, isOpen, speak, stopSpeaking, setCardHook } from './viewer.js';
+import { initCards, openCard, cardFor, cardById, handleCardsKey, ready as cardsReady } from './cards.js';
 import { ERAS, eraAt } from './eras.js';
 import { icon, decorate } from './icons.js';
 import { loadContent as loadCatalog } from './content.js';
+import { keepTabIn } from './keyboard.js';
+import { mediaLayout } from './media-layout.js';
+import { markerOpacity } from './map-visibility.js';
 
 decorate();
 
@@ -25,7 +28,6 @@ const $ = (id) => document.getElementById(id);
 const LAST = EPOCHS.length - 1;
 const LENS_RADIUS = 140;     // px
 const TOKEN_SNAP = 60;       // px: how close the token must be to a pin
-const EVENT_WINDOW = 12;     // years: an event pin is visible within ± this of its year
 const EVENT_NEAR = 3;        // years: "nearby event" chip in the timebar
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -158,7 +160,8 @@ $('credits').innerHTML = ATTRIBUTION;
 
 // ---------------------------------------------------------------- content
 let events = [];   // { kind, id, year, date, title, place, images, ..., el, marker }
-let places = [];   // postcards / places, always visible
+let places = [];
+const markers = [];
 
 const pct = (y) => ((y - YEAR_MIN) / (YEAR_MAX - YEAR_MIN)) * 100;
 // Keep tick positions in line with the range thumb (16px wide).
@@ -170,23 +173,13 @@ const thumbOf = (src) => src.replace(/^\/(archives|photos)\//, '/thumbs/');
 const videoKind = (item) => (!item.images?.some((i) => i.video) ? null
   : item.images.some((i) => i.video && !i.ai) ? 'Vidéo' : 'Photo animée');
 
-// Photo closest to a given year (places show the city as it was that year).
-function nearestImage(images, year) {
-  let best = images[0], d = Infinity;
-  for (const img of images) {
-    const k = img.year == null ? 500 : Math.abs(img.year - year);
-    if (k < d) { d = k; best = img; }
-  }
-  return best;
-}
-
 // MapLibre sets the marker element's own opacity (terrain occlusion), so the
 // year fade goes on an inner button instead.
 // Items with photos become round "story" bubbles showing the photo itself.
 function makeMarker(item, className, label) {
   const wrap = document.createElement('div');
   const el = document.createElement('button');
-  const photo = item.images?.length > 0;
+  const photo = item.kind === 'card' ? item.media : mediaLayout(item).main;
   el.className = (photo ? `bubble ${item.kind}` : className)
     + (item.placeVerified === false ? ' unverified' : '')
     + (item.highlight ? ' hl' : '');
@@ -196,12 +189,12 @@ function makeMarker(item, className, label) {
     const img = document.createElement('img');
     img.alt = '';
     img.loading = 'lazy';
-    item.bubbleSrc = item.images[0].src && thumbOf(item.images[0].src);
-    img.hidden = !item.bubbleSrc;
+    const src = photo.src && thumbOf(photo.src);
+    img.hidden = !src;
     el.classList.toggle('no-poster', img.hidden);
-    if (item.bubbleSrc) img.src = item.bubbleSrc;
+    if (src) img.src = src;
     el.append(img);
-    item.bubbleImg = img;
+    if (item.kind === 'place') el.dataset.year = photo.year == null ? '' : photo.year >= YEAR_MAX ? 'Auj.' : photo.year;
     // Items with a film or an animated photo: gold play badge + pulsing halo.
     const vk = videoKind(item);
     if (vk) {
@@ -209,6 +202,11 @@ function makeMarker(item, className, label) {
       el.title = `${item.title} — ${vk}`;
       const badge = document.createElement('i');
       badge.innerHTML = icon('play-button');
+      el.append(badge);
+    }
+    if (item.kind === 'card') {
+      const badge = document.createElement('i');
+      badge.innerHTML = icon('post-stamp');
       el.append(badge);
     }
     if (label) {
@@ -221,6 +219,7 @@ function makeMarker(item, className, label) {
   wrap.appendChild(el);
   item.el = el;
   item.marker = new maplibregl.Marker({ element: wrap }).setLngLat(item.place).addTo(map);
+  markers.push(item);
 }
 
 async function loadContent() {
@@ -230,7 +229,7 @@ async function loadContent() {
 
   events.filter((e) => e.place).forEach((e) => makeMarker(e, 'ev-marker', String(Math.floor(e.year))));
   places.forEach((p) => makeMarker(p, 'pc-marker'));
-  updateBubbles(Math.floor(state.year));
+  content.cards.filter((card) => card.place).forEach((card) => makeMarker({ ...card, kind: 'card' }, 'pc-marker'));
 
   $('event-ticks').replaceChildren(...events.map((e) => {
     const button = document.createElement('button');
@@ -244,6 +243,7 @@ async function loadContent() {
     return button;
   }));
   applyEvents(state.year);
+  applyMarkerVisibility(state.year);
 }
 
 const eventById = (id) => events.find((x) => x.id === id);
@@ -258,9 +258,10 @@ $('event-ticks').addEventListener('mouseover', (ev) => {
   const e = eventById(ev.target.dataset.id);
   if (!e) return;
   preview.replaceChildren();
-  if (e.images?.[0]?.src) {
+  const photo = mediaLayout(e).main;
+  if (photo?.src) {
     const img = document.createElement('img');
-    img.src = thumbOf(e.images[0].src);
+    img.src = thumbOf(photo.src);
     img.alt = '';
     preview.append(img);
   }
@@ -283,20 +284,31 @@ $('event-ticks').addEventListener('mouseover', (ev) => {
 $('event-ticks').addEventListener('mouseout', () => { preview.hidden = true; });
 
 function showItem(item) {
-  openViewer(item, { year: state.year });
+  if (item.kind === 'card') {
+    tourPause();
+    closeViewer();
+    openCard(item.id);
+    return;
+  }
+  openViewer(item);
   if (item.kind === 'event' && Math.abs(state.year - item.year) > 1) animateYearTo(item.year);
 }
 
-// Event pins fade in around their year; the chip offers the nearest one.
+function applyMarkerVisibility(year) {
+  for (const item of markers) {
+    const opacity = markerOpacity(item, year);
+    item.el.style.opacity = opacity;
+    item.el.style.visibility = opacity ? 'visible' : 'hidden';
+    item.marker.getElement().style.pointerEvents = opacity ? 'auto' : 'none';
+    item.el.tabIndex = opacity ? 0 : -1;
+  }
+}
+
+// The timeline chip offers the nearest event, regardless of its marker setting.
 function applyEvents(year) {
   let near = null;
   for (const e of events) {
     const d = Math.abs(year - e.year);
-    if (e.el) {
-      const o = clamp01((EVENT_WINDOW - d) / 4);
-      e.el.style.opacity = o;
-      e.el.style.pointerEvents = o > 0.3 ? 'auto' : 'none';
-    }
     e.tick?.classList.toggle('near', d <= 1);
     if (d <= EVENT_NEAR && (!near || d < Math.abs(year - near.year))) near = e;
   }
@@ -323,7 +335,7 @@ function applyYear(year) {
   $('time').value = year;
   $('time').style.setProperty('--p', `${pct(year)}%`);
   if (events.length) applyEvents(year);
-  updateBubbles(y);
+  applyMarkerVisibility(year);
   applyEra(y);
   // Older years look like older paper.
   $('paper').style.setProperty('--age', (clamp01((YEAR_MAX - year) / 310) ** 0.7).toFixed(3));
@@ -354,22 +366,6 @@ function setLayer(id, visible, opacity) {
   if (c.vis !== vis) { map.setLayoutProperty(id, 'visibility', vis); c.vis = vis; }
   const o = Math.round(opacity * 1000) / 1000;
   if (visible && c.o !== o) { map.setPaintProperty(id, 'raster-opacity', o); c.o = o; }
-}
-
-// Place bubbles show the photo closest to the year on the timeline.
-function updateBubbles(year) {
-  for (const p of places) {
-    if (!p.bubbleImg) continue;
-    const img = nearestImage(p.images, year);
-    const src = img.src && thumbOf(img.src);
-    if (p.bubbleSrc !== src) {
-      p.bubbleSrc = src;
-      p.bubbleImg.hidden = !src;
-      p.el.classList.toggle('no-poster', !src);
-      if (src) p.bubbleImg.src = src;
-      p.el.dataset.year = img.year == null ? '' : img.year >= YEAR_MAX ? 'Auj.' : img.year;
-    }
-  }
 }
 
 // ---------------------------------------------------------------- eras
@@ -671,6 +667,7 @@ if (showIntro) {
 }
 $('btn-explore').addEventListener('click', () => {
   closeIntro();
+  $('time').focus({ preventScroll: true });
   flyTo(EPOCHS[0].view);
   showEraCard(eraAt(state.year));
 });
@@ -736,13 +733,17 @@ function applyToken() {
   tokenDot.style.display = 'block';
   tokenDot.style.transform = `translate(${state.token.x}px, ${state.token.y}px)`;
   let best = null, bestD = TOKEN_SNAP;
-  const visible = [...places, ...events.filter((e) => e.el && Number(e.el.style.opacity) > 0.3)];
+  const visible = markers.filter((item) => markerOpacity(item, state.year) > 0);
   for (const item of visible) {
     const pt = map.project(item.place);
     const d = Math.hypot(pt.x - state.token.x, pt.y - state.token.y);
     if (d < bestD) { best = item; bestD = d; }
   }
-  if (best && best !== tokenOpened) { tokenOpened = best; openViewer(best, { year: state.year }); }
+  if (best && best !== tokenOpened) {
+    tokenOpened = best;
+    if (best.kind === 'card') showItem(best);
+    else openViewer(best);
+  }
 }
 
 // ---------------------------------------------------------------- table mode
@@ -757,27 +758,47 @@ function setTableMode(on) {
 $('btn-table').addEventListener('click', () => setTableMode(!state.tableMode));
 
 // ---------------------------------------------------------------- keyboard
-// ← → step through the timeline; Shift+← → browse photos in the viewer.
+// Route keys to the frontmost panel before MapLibre or the timeline can use them.
 window.addEventListener('keydown', (ev) => {
-  if (ev.target.tagName === 'INPUT' && ev.key.startsWith('Arrow')) return;
-  if (ev.shiftKey && isOpen()) return;
-  if (!introDone && (ev.key === 'Enter' || ev.key === ' ')) { $('btn-explore').click(); return; }
-  if (tour.active && ev.key.startsWith('Arrow')) {
-    if (ev.key === 'ArrowRight') tourGo(tour.i + 1);
-    if (ev.key === 'ArrowLeft') tourGo(tour.i - 1);
+  if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.isComposing) return;
+  if (handleCardsKey(ev)) return;
+  const target = ev.target instanceof Element ? ev.target : document.activeElement;
+  if (!introDone) {
+    if (ev.key === 'Tab') keepTabIn(ev, $('intro'));
+    if ((ev.key === 'Enter' || ev.key === ' ') && !target.closest('button, a[href]')) {
+      ev.preventDefault();
+      $('btn-explore').click();
+    }
+    return;
+  }
+  const direction = ev.key === 'ArrowLeft' ? -1 : ev.key === 'ArrowRight' ? 1 : 0;
+  if (ev.key === 'Escape' && (isOpen() || tour.active)) {
+    if (ev.repeat) return;
+    ev.preventDefault();
+    tourEnd();
+    closeViewer();
+    return;
+  }
+  if (isOpen() && !(direction && target.closest('#tour'))) {
+    handleViewerKey(ev);
+    return;
+  }
+  if (target.closest('input, select, textarea, video, [contenteditable]')) return;
+  if (direction) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (tour.active) tourGo(tour.i + direction);
+    else step(direction);
     return;
   }
   switch (ev.key) {
-    case 'ArrowLeft': step(-1); break;
-    case 'ArrowRight': step(1); break;
     case 'l': case 'L': toggleLens(); break;
     case 'h': case 'H': toggleHands(); break;
     case 'e': case 'E': cycleLensEpoch(); break;
     case 't': case 'T': setTableMode(!state.tableMode); break;
     case '3': is3D = !is3D; apply3D(); break;
-    case 'Escape': tourEnd(); closeViewer(); break;
   }
-});
+}, true);
 
 // ---------------------------------------------------------------- wiring
 // The content and postcard links work while the map tiles are loading.
@@ -845,6 +866,13 @@ map.on('load', () => {
 // "Voir sur la carte": travel to the card's year and open its event or place.
 initCards({
   show(target, card) {
+    if (card.place) {
+      closeViewer();
+      animateYearTo(card.year);
+      flyTo({ center: card.place, ...eventView(card) });
+      return;
+    }
+    if (!target) return;
     if (target.kind === 'event') {
       const e = eventById(target.id);
       if (e) goToEvent(e);
@@ -853,7 +881,7 @@ initCards({
     const p = places.find((x) => x.id === target.id);
     if (!p) return;
     animateYearTo(card.year);
-    openViewer(p, { year: card.year });
+    openViewer(p);
     flyTo({ center: p.place, ...eventView({ year: card.year }) });
   },
 });

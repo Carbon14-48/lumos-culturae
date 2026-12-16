@@ -73,7 +73,8 @@
           "caption": "Georges Cuvier",
           "desc": "Portrait gravé du naturaliste né à Montbéliard (« Baron Cuvier »).",
           "credit": "Wellcome Collection, CC BY 4.0",
-          "url": "https://commons.wikimedia.org/wiki/File:Portrait_of_Georges_Cuvier_Wellcome_L0018482.jpg"
+          "url": "https://commons.wikimedia.org/wiki/File:Portrait_of_Georges_Cuvier_Wellcome_L0018482.jpg",
+          "role": "primary"
         }
       ]
     },
@@ -132,7 +133,8 @@
           "approx": true,
           "desc": "Le prince de Montbéliard, peint vers 1791-1794, peu avant son départ.",
           "credit": "Domaine public, via Wikimedia Commons",
-          "url": "https://commons.wikimedia.org/wiki/File:Friedrich_Eugen_of_W%C3%BCrttemberg.jpg"
+          "url": "https://commons.wikimedia.org/wiki/File:Friedrich_Eugen_of_W%C3%BCrttemberg.jpg",
+          "role": "primary"
         }
       ]
     },
@@ -268,7 +270,8 @@
           "caption": "La Luzine, usine Marti",
           "cote": "20Fi233",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi233/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi233/ILUMP31734",
+          "role": "primary"
         }
       ]
     },
@@ -300,7 +303,8 @@
           "caption": "Avenue de la Prairie et usine Roux",
           "cote": "20Fi1497",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi1497/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi1497/ILUMP31734",
+          "role": "primary"
         }
       ]
     },
@@ -371,7 +375,8 @@
           "year": 1895,
           "desc": "Le 15e bataillon de marche de chasseurs combat à mi-corps dans la Lizaine, le 16 janvier 1871. Illustration de Louis Bombled (1895).",
           "credit": "Domaine public, via Wikimedia Commons",
-          "url": "https://commons.wikimedia.org/wiki/File:Bataille_d%27H%C3%A9ricourt_(16_janvier_1871),_le_15e_bataillon_de_marche_de_chasseurs_combattant_dans_la_Lizaine.jpg"
+          "url": "https://commons.wikimedia.org/wiki/File:Bataille_d%27H%C3%A9ricourt_(16_janvier_1871),_le_15e_bataillon_de_marche_de_chasseurs_combattant_dans_la_Lizaine.jpg",
+          "role": "primary"
         },
         {
           "src": "/archives/commons-lizaine-werder.jpg",
@@ -379,7 +384,8 @@
           "year": 1871,
           "desc": "Vue allemande de la bataille : la Landwehr prussienne près d'Héricourt, 16 janvier 1871 (gravure d'après R. Knötel).",
           "credit": "Domaine public, via Wikimedia Commons",
-          "url": "https://commons.wikimedia.org/wiki/File:Bataille_de_la_Lizaine_(1870-1871)_-_02.jpg"
+          "url": "https://commons.wikimedia.org/wiki/File:Bataille_de_la_Lizaine_(1870-1871)_-_02.jpg",
+          "role": "annex"
         }
       ]
     },
@@ -417,7 +423,8 @@
           "year": 1895,
           "desc": "« Succès sans précédent : Paris-Nantes, les 5 premiers sur bicyclettes Peugeot » — usine de Valentigney. Affiche d'Albert Guillaume.",
           "credit": "Domaine public (BnF), via Wikimedia Commons",
-          "url": "https://commons.wikimedia.org/wiki/File:Peugeot_succ%C3%A8s_sans_pr%C3%A9c%C3%A9dent_Paris_Nantes_1025_kilom%C3%A8tres_sur_route,_les_5_premiers_sur_bicyclette_Peugeot..._-_affiche_-_Albert_Guillaume_-_btv1b90110605.jpg"
+          "url": "https://commons.wikimedia.org/wiki/File:Peugeot_succ%C3%A8s_sans_pr%C3%A9c%C3%A9dent_Paris_Nantes_1025_kilom%C3%A8tres_sur_route,_les_5_premiers_sur_bicyclette_Peugeot..._-_affiche_-_Albert_Guillaume_-_btv1b90110605.jpg",
+          "role": "primary"
         }
       ]
     },
@@ -440,7 +447,8 @@
           "caption": "L'Hôpital",
           "cote": "20Fi1379",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi1379/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi1379/ILUMP31734",
+          "role": "primary"
         }
       ]
     },
@@ -485,7 +493,8 @@
           "approx": true,
           "desc": "La petite locomotive à vapeur et ses voitures longent la route.",
           "credit": "Domaine public, via Wikimedia Commons",
-          "url": "https://commons.wikimedia.org/wiki/File:Tramway_de_la_Vall%C3%A9e_d%E2%80%99H%C3%A9rimoncourt._Ligne_Audincourt-H%C3%A9rimoncourt.jpg"
+          "url": "https://commons.wikimedia.org/wiki/File:Tramway_de_la_Vall%C3%A9e_d%E2%80%99H%C3%A9rimoncourt._Ligne_Audincourt-H%C3%A9rimoncourt.jpg",
+          "role": "primary"
         },
         {
           "src": "/archives/commons-tvh-arret.jpg",
@@ -494,7 +503,8 @@
           "approx": true,
           "desc": "Carte postale ancienne : les rails au milieu de la rue.",
           "credit": "Domaine public, via Wikimedia Commons",
-          "url": "https://commons.wikimedia.org/wiki/File:Tramway_de_la_Vall%C3%A9e_d%E2%80%99H%C3%A9rimoncourt._H%C3%A9rimoncourt._Arret_du_Tramway.jpg"
+          "url": "https://commons.wikimedia.org/wiki/File:Tramway_de_la_Vall%C3%A9e_d%E2%80%99H%C3%A9rimoncourt._H%C3%A9rimoncourt._Arret_du_Tramway.jpg",
+          "role": "annex"
         }
       ]
     },
@@ -525,7 +535,8 @@
           "approx": true,
           "cote": "20Fi599",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi599/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi599/ILUMP31734",
+          "role": "primary"
         },
         {
           "src": "/archives/20Fi626.jpg",
@@ -535,7 +546,8 @@
           "approx": false,
           "cote": "20Fi626",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi626/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi626/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi637.jpg",
@@ -545,7 +557,8 @@
           "approx": true,
           "cote": "20Fi637",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi637/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi637/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi629.jpg",
@@ -554,7 +567,8 @@
           "approx": false,
           "cote": "20Fi629",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi629/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi629/ILUMP31734",
+          "role": "annex"
         }
       ]
     },
@@ -585,7 +599,8 @@
           "approx": false,
           "cote": "20Fi700",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi700/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi700/ILUMP31734",
+          "role": "primary"
         }
       ]
     },
@@ -601,6 +616,13 @@
       "placeVerified": false,
       "placeNote": "Le cortège a traversé toute la ville : position indicative.",
       "text": "En 1911, le collège Cuvier fête ses 100 ans ! Un siècle de savoir, de découvertes, de professeurs passionnés… et probablement de quelques élèves qui auraient préféré rester au lit. Il est baptisé en hommage à Georges Cuvier, célèbre naturaliste né à Montbéliard.\n\nPour l'occasion, les festivités prennent une tournure préhistorique : un squelette de mammouth défile dans les rues de Montbéliard ! Une célébration qui ne manque décidément pas de… poids !",
+      "highlight": true,
+      "sources": [
+        {
+          "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+          "url": "https://archives.montbeliard.com"
+        }
+      ],
       "images": [
         {
           "src": "/archives/ia-mammouth-1911.jpg",
@@ -613,7 +635,8 @@
           "year": 1911,
           "approx": true,
           "desc": "Le char du mammouth, clin d'œil au paléontologue Cuvier, remonte la rue de la Sous-Préfecture pavoisée.",
-          "credit": "Animation générée par IA (Kling) à partir d'une carte postale ancienne — ce n'est pas un film d'époque (carte 20Fi644, Archives municipales)"
+          "credit": "Animation générée par IA (Kling) à partir d'une carte postale ancienne — ce n'est pas un film d'époque (carte 20Fi644, Archives municipales)",
+          "role": "primary"
         },
         {
           "src": "/archives/20Fi646.jpg",
@@ -622,7 +645,8 @@
           "approx": false,
           "cote": "20Fi646",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi646/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi646/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi643.jpg",
@@ -632,7 +656,8 @@
           "approx": false,
           "cote": "20Fi643",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi643/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi643/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi644.jpg",
@@ -642,7 +667,8 @@
           "approx": false,
           "cote": "20Fi644",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi644/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi644/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi645.jpg",
@@ -652,7 +678,8 @@
           "approx": false,
           "cote": "20Fi645",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi645/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi645/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi648.jpg",
@@ -662,7 +689,8 @@
           "approx": false,
           "cote": "20Fi648",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi648/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi648/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi649.jpg",
@@ -672,7 +700,8 @@
           "approx": false,
           "cote": "20Fi649",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi649/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi649/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi647.jpg",
@@ -682,7 +711,8 @@
           "approx": false,
           "cote": "20Fi647",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi647/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi647/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi650.jpg",
@@ -692,7 +722,8 @@
           "approx": false,
           "cote": "20Fi650",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi650/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi650/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi651.jpg",
@@ -702,7 +733,8 @@
           "approx": false,
           "cote": "20Fi651",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi651/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi651/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi654.jpg",
@@ -712,7 +744,8 @@
           "approx": false,
           "cote": "20Fi654",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi654/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi654/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi661.jpg",
@@ -722,7 +755,8 @@
           "approx": false,
           "cote": "20Fi661",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi661/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi661/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi655.jpg",
@@ -732,7 +766,8 @@
           "approx": false,
           "cote": "20Fi655",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi655/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi655/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi656.jpg",
@@ -741,7 +776,8 @@
           "approx": false,
           "cote": "20Fi656",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi656/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi656/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi657.jpg",
@@ -750,7 +786,8 @@
           "approx": false,
           "cote": "20Fi657",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi657/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi657/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi659.jpg",
@@ -759,7 +796,8 @@
           "approx": false,
           "cote": "20Fi659",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi659/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi659/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi660.jpg",
@@ -768,7 +806,8 @@
           "approx": false,
           "cote": "20Fi660",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi660/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi660/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi662.jpg",
@@ -778,14 +817,8 @@
           "approx": false,
           "cote": "20Fi662",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi662/ILUMP31734"
-        }
-      ],
-      "highlight": true,
-      "sources": [
-        {
-          "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
-          "url": "https://archives.montbeliard.com"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi662/ILUMP31734",
+          "role": "annex"
         }
       ]
     },
@@ -826,6 +859,7 @@
       ],
       "placeVerified": false,
       "placeNote": "Position indicative, d'après les cartes postales.",
+      "highlight": true,
       "images": [
         {
           "src": "/archives/20Fi520.jpg",
@@ -834,7 +868,8 @@
           "approx": false,
           "cote": "20Fi520",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi520/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi520/ILUMP31734",
+          "role": "primary"
         },
         {
           "src": "/archives/20Fi522.jpg",
@@ -844,7 +879,8 @@
           "approx": false,
           "cote": "20Fi522",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi522/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi522/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi697.jpg",
@@ -854,7 +890,8 @@
           "approx": false,
           "cote": "20Fi697",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi697/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi697/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi698.jpg",
@@ -864,7 +901,8 @@
           "approx": false,
           "cote": "20Fi698",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi698/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi698/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi699.jpg",
@@ -873,10 +911,10 @@
           "approx": false,
           "cote": "20Fi699",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi699/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi699/ILUMP31734",
+          "role": "annex"
         }
-      ],
-      "highlight": true
+      ]
     },
     {
       "id": "jules-andre-peugeot",
@@ -919,7 +957,8 @@
           "approx": false,
           "cote": "20Fi683",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi683/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi683/ILUMP31734",
+          "role": "primary"
         },
         {
           "src": "/archives/20Fi684.jpg",
@@ -929,7 +968,8 @@
           "approx": false,
           "cote": "20Fi684",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi684/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi684/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi685.jpg",
@@ -939,7 +979,8 @@
           "approx": false,
           "cote": "20Fi685",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi685/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi685/ILUMP31734",
+          "role": "annex"
         }
       ]
     },
@@ -970,7 +1011,8 @@
           "approx": false,
           "cote": "20Fi636",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi636/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi636/ILUMP31734",
+          "role": "primary"
         }
       ]
     },
@@ -986,6 +1028,13 @@
       "placeVerified": false,
       "placeNote": "Placé au centre-ville : lieu à confirmer.",
       "text": "Le 18 juillet 1926, la fête du Franc fait défiler des chars dans la ville, comme celui de la maison Balaguère. Le lieu exact de la prise de vue reste à préciser.",
+      "highlight": true,
+      "sources": [
+        {
+          "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
+          "url": "https://archives.montbeliard.com"
+        }
+      ],
       "images": [
         {
           "src": "/archives/20Fi615.jpg",
@@ -994,14 +1043,8 @@
           "approx": false,
           "cote": "20Fi615",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi615/ILUMP31734"
-        }
-      ],
-      "highlight": true,
-      "sources": [
-        {
-          "label": "Archives municipales de Montbéliard, cartes postales (série 20Fi)",
-          "url": "https://archives.montbeliard.com"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi615/ILUMP31734",
+          "role": "primary"
         }
       ]
     },
@@ -1040,6 +1083,8 @@
         47.509
       ],
       "highlight": true,
+      "placeVerified": false,
+      "placeNote": "Placé place Denfert-Rochereau, l'un des lieux des photographies.",
       "images": [
         {
           "src": "/archives/onf-liberation-1944.jpg",
@@ -1052,7 +1097,8 @@
           "year": 1944,
           "desc": "Actualités filmées de novembre 1944 : soldats dans les rues de Montbéliard, foule aux balcons, le général Béthouart en jeep.",
           "credit": "Les Actualités olympiques n°212 — archives de l'Office national du film du Canada (ONF)",
-          "url": "https://archives.nfb.ca/stockshot/42/"
+          "url": "https://archives.nfb.ca/stockshot/42/",
+          "role": "primary"
         },
         {
           "src": "/archives/20Fi619.jpg",
@@ -1062,7 +1108,8 @@
           "approx": true,
           "cote": "20Fi619",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi619/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi619/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi620.jpg",
@@ -1072,7 +1119,8 @@
           "approx": true,
           "cote": "20Fi620",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi620/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi620/ILUMP31734",
+          "role": "annex"
         },
         {
           "src": "/archives/20Fi624.jpg",
@@ -1082,11 +1130,10 @@
           "approx": true,
           "cote": "20Fi624",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi624/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi624/ILUMP31734",
+          "role": "annex"
         }
-      ],
-      "placeVerified": false,
-      "placeNote": "Placé place Denfert-Rochereau, l'un des lieux des photographies."
+      ]
     },
     {
       "id": "schliffe",
@@ -1130,7 +1177,8 @@
           "caption": "La Chiffogne",
           "cote": "20Fi993",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi993/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi993/ILUMP31734",
+          "role": "primary"
         }
       ]
     },
@@ -1192,7 +1240,8 @@
           "approx": true,
           "desc": "Étudiant à Polytechnique dans les années 1930, avant la Résistance et la déportation.",
           "credit": "Domaine public, via Wikimedia Commons",
-          "url": "https://commons.wikimedia.org/wiki/File:Andr%C3%A9_Boulloche_polytechnicien.jpg"
+          "url": "https://commons.wikimedia.org/wiki/File:Andr%C3%A9_Boulloche_polytechnicien.jpg",
+          "role": "primary"
         }
       ]
     },
@@ -1214,16 +1263,17 @@
       ],
       "placeVerified": false,
       "placeNote": "Position approximative, à vérifier.",
+      "highlight": true,
       "images": [
         {
           "src": "/archives/20Fi998.jpg",
           "caption": "Le pont de la Petite Hollande",
           "cote": "20Fi998",
           "credit": "Archives municipales de Montbéliard",
-          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi998/ILUMP31734"
+          "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi998/ILUMP31734",
+          "role": "primary"
         }
-      ],
-      "highlight": true
+      ]
     },
     {
       "id": "fin-vogt-goguel",

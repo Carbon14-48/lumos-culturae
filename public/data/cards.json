@@ -1,11 +1,10 @@
 {
-  "_comment": "Cartes à collectionner. Recto : image (front). Verso : back (texte) débloqué par le quiz. quiz : une ou plusieurs questions (une est tirée au hasard). answer = index de la bonne réponse, ou null quand toutes les réponses sont bonnes (question ouverte). target : l'événement ou le lieu ouvert par « Voir sur la carte ». Textes et quiz : l'équipe.",
+  "_comment": "Cartes ? collectionner. media contient la photo principale, annexes les autres. Chaque photo peut avoir une vid?o et une photo apr?s. Textes et quiz : l??quipe.",
   "cards": [
     {
       "id": "chateau",
       "title": "Le château",
       "year": 1902,
-      "front": "/archives/20Fi600.jpg",
       "target": {
         "kind": "place",
         "id": "chateau"
@@ -23,13 +22,30 @@
           "explain": "Les tours Henriette et Frédéric, du nom de souverains de Montbéliard, sont les stars du paysage."
         }
       ],
-      "back": "Perché sur son rocher, le château veille sur Montbéliard depuis près de 1 000 ans ! Résidence des comtes de Montbéliard puis des ducs de Wurtemberg, il a connu intrigues, guerres et changements de souverains. Ses deux célèbres tours, Henriette et Frédéric, sont devenues les stars du paysage montbéliardais.\n\nAprès la Révolution, le château devient même un hôpital militaire puis une prison ! Pas besoin de couronne pour avoir une sacrée vue sur le royaume."
+      "back": "Perché sur son rocher, le château veille sur Montbéliard depuis près de 1 000 ans ! Résidence des comtes de Montbéliard puis des ducs de Wurtemberg, il a connu intrigues, guerres et changements de souverains. Ses deux célèbres tours, Henriette et Frédéric, sont devenues les stars du paysage montbéliardais.\n\nAprès la Révolution, le château devient même un hôpital militaire puis une prison ! Pas besoin de couronne pour avoir une sacrée vue sur le royaume.",
+      "media": {
+        "src": "/archives/20Fi600.jpg",
+        "caption": "Château , Côté de la Porte St-Pierre",
+        "desc": "Château , Côté de la Porte St-Pierre (rue de Belfort).",
+        "year": 1902,
+        "approx": true,
+        "cote": "20Fi600",
+        "credit": "Archives municipales de Montbéliard",
+        "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi600/ILUMP31734",
+        "after": {
+          "src": "/photos/now-chateau.jpg",
+          "caption": "Le château des ducs de Wurtemberg aujourd'hui",
+          "desc": "Le château abrite aujourd'hui le musée du château des ducs de Wurtemberg.",
+          "year": 2026,
+          "credit": "Chabe01, CC BY-SA 4.0, Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Ducs_Wurtemberg_-_Montb%C3%A9liard_(FR25)_-_2026-09-12_-_9.jpg"
+        }
+      }
     },
     {
       "id": "gare",
       "title": "La Gare",
       "year": 1909,
-      "front": "/archives/20Fi470.jpg",
       "target": {
         "kind": "place",
         "id": "gare"
@@ -54,13 +70,35 @@
           "answer": 0
         }
       ],
-      "back": "C'est en 1858 que le chemin de fer fait son arrivée à Montbéliard, reliant notamment la ville à Besançon et Belfort. Une petite révolution pour l'époque ! La première gare, construite en briques et en pans de bois, sera démolie en 1889 pour laisser place à un nouveau bâtiment.\n\nL'arrivée du train accompagne le développement industriel de la région et transforme peu à peu le quartier de la gare.\n\nDepuis, les locomotives à vapeur ont laissé place aux trains modernes… mais une chose n'a pas changé : il y a toujours quelqu'un qui court pour ne pas rater son train !"
+      "back": "C'est en 1858 que le chemin de fer fait son arrivée à Montbéliard, reliant notamment la ville à Besançon et Belfort. Une petite révolution pour l'époque ! La première gare, construite en briques et en pans de bois, sera démolie en 1889 pour laisser place à un nouveau bâtiment.\n\nL'arrivée du train accompagne le développement industriel de la région et transforme peu à peu le quartier de la gare.\n\nDepuis, les locomotives à vapeur ont laissé place aux trains modernes… mais une chose n'a pas changé : il y a toujours quelqu'un qui court pour ne pas rater son train !",
+      "media": {
+        "src": "/archives/20Fi470.jpg",
+        "caption": "La gare de Montbéliard",
+        "desc": "La gare, place de la gare (actuelle place du Général de Gaulle), avenue des Alliés, café de la gare, le café de Mulhouse, le bureau de l'octroi, des calèches garée, carte postale animée.",
+        "year": 1909,
+        "approx": true,
+        "cote": "20Fi470",
+        "credit": "Archives municipales de Montbéliard",
+        "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi470/ILUMP31734",
+        "video": {
+          "src": "/videos/ia-gare.mp4",
+          "repeat": 2
+        },
+        "ai": true,
+        "after": {
+          "src": "/photos/now-gare.jpg",
+          "caption": "La gare aujourd'hui",
+          "desc": "Le bâtiment voyageurs de la gare de Montbéliard.",
+          "year": 2026,
+          "credit": "Chabe01, CC BY-SA 4.0, Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Gare_Montb%C3%A9liard_-_Montb%C3%A9liard_(FR25)_-_2026-09-12_-_3.jpg"
+        }
+      }
     },
     {
       "id": "crue-1910",
       "title": "L'inondation de 1910",
       "year": 1910,
-      "front": "/archives/20Fi700.jpg",
       "target": {
         "kind": "event",
         "id": "crue-1910"
@@ -78,13 +116,22 @@
           "explain": "Pas de mauvaise réponse ici : en 1910, beaucoup d'habitants ont tout juste eu le temps de monter leurs affaires à l'étage."
         }
       ],
-      "back": "En 1910, Montbéliard voit ses rues se transformer en véritables canaux ! Le Doubs et l'Allan sortent de leur lit et envahissent les quais et les quartiers bas. Les habitants découvrent les joies de la navigation… sans avoir réservé de bateau !\n\nUne crue historique dont la ville se souviendra longtemps."
+      "back": "En 1910, Montbéliard voit ses rues se transformer en véritables canaux ! Le Doubs et l'Allan sortent de leur lit et envahissent les quais et les quartiers bas. Les habitants découvrent les joies de la navigation… sans avoir réservé de bateau !\n\nUne crue historique dont la ville se souviendra longtemps.",
+      "media": {
+        "src": "/archives/20Fi700.jpg",
+        "caption": "Inondation du 20 janvier 1910 - Avenue des Fossés",
+        "desc": "Inondation du 20 janvier 1910 - Avenue des Fossés - Café Choulet.",
+        "year": 1910,
+        "approx": false,
+        "cote": "20Fi700",
+        "credit": "Archives municipales de Montbéliard",
+        "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi700/ILUMP31734"
+      }
     },
     {
       "id": "centenaire-cuvier-1911",
       "title": "Le centenaire du collège Cuvier",
       "year": 1911,
-      "front": "/archives/20Fi644.jpg",
       "target": {
         "kind": "event",
         "id": "centenaire-cuvier-1911"
@@ -102,13 +149,35 @@
           "explain": "Un mammouth a bien été présenté lors des festivités. Pas vraiment le genre d'invité qu'on croise à la sortie des cours !"
         }
       ],
-      "back": "En 1911, le collège Cuvier fête ses 100 ans ! Un siècle de savoir, de découvertes, de professeurs passionnés… et probablement de quelques élèves qui auraient préféré rester au lit. Il est baptisé en hommage à Georges Cuvier, célèbre naturaliste né à Montbéliard.\n\nPour l'occasion, les festivités prennent une tournure préhistorique : un squelette de mammouth défile dans les rues de Montbéliard ! Une célébration qui ne manque décidément pas de… poids !"
+      "back": "En 1911, le collège Cuvier fête ses 100 ans ! Un siècle de savoir, de découvertes, de professeurs passionnés… et probablement de quelques élèves qui auraient préféré rester au lit. Il est baptisé en hommage à Georges Cuvier, célèbre naturaliste né à Montbéliard.\n\nPour l'occasion, les festivités prennent une tournure préhistorique : un squelette de mammouth défile dans les rues de Montbéliard ! Une célébration qui ne manque décidément pas de… poids !",
+      "media": {
+        "src": "/archives/20Fi644.jpg",
+        "caption": "Le Mammouth - Centenaire collège Cuvier 1911",
+        "desc": "Le Mammouth - Centenaire collège Cuvier 1911 - Rue de la Sous-Préfecture - Drapeaux aux fenêtres - Carte postale animée.",
+        "year": 1911,
+        "approx": false,
+        "cote": "20Fi644",
+        "credit": "Archives municipales de Montbéliard",
+        "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi644/ILUMP31734",
+        "video": {
+          "src": "/videos/ia-mammouth-1911.mp4",
+          "repeat": 2
+        },
+        "ai": true
+      }
     },
     {
       "id": "passerelle",
       "title": "La passerelle de l'Allan",
       "year": 1912,
-      "front": "/archives/ia-passerelle.jpg",
+      "media": {
+        "src": "/archives/ia-passerelle.jpg",
+        "video": {
+          "src": "/videos/ia-passerelle.mp4",
+          "repeat": 2
+        },
+        "ai": true
+      },
       "target": {
         "kind": "place",
         "id": "maimboeuf"
@@ -132,7 +201,6 @@
       "id": "halles",
       "title": "Les Halles",
       "year": 1907,
-      "front": "/archives/20Fi574.jpg",
       "target": {
         "kind": "place",
         "id": "halles"
@@ -150,13 +218,30 @@
           "explain": "On y stockait aussi le sel et le blé, on y rendait la justice et on y gouvernait même la principauté."
         }
       ],
-      "back": "Dès 1301, les Halles font déjà leur marché ! À l'époque, on y vend des marchandises, mais on y stocke aussi du sel et du blé, on y rend la justice et on y gouverne même la principauté.\n\nLe bâtiment a été reconstruit plusieurs fois avant de prendre sa forme en pierre aux XVIe et XVIIe siècles. Petit détail amusant : une fontaine avait même été prévue à l'intérieur, mais elle n'a jamais été terminée ! Comme quoi, même au XVIe siècle, les travaux pouvaient prendre du retard !"
+      "back": "Dès 1301, les Halles font déjà leur marché ! À l'époque, on y vend des marchandises, mais on y stocke aussi du sel et du blé, on y rend la justice et on y gouverne même la principauté.\n\nLe bâtiment a été reconstruit plusieurs fois avant de prendre sa forme en pierre aux XVIe et XVIIe siècles. Petit détail amusant : une fontaine avait même été prévue à l'intérieur, mais elle n'a jamais été terminée ! Comme quoi, même au XVIe siècle, les travaux pouvaient prendre du retard !",
+      "media": {
+        "src": "/archives/20Fi574.jpg",
+        "caption": "Le bâtiment des Halles construit de 1536 à 1624",
+        "desc": "Le bâtiment des Halles construit de 1536 à 1624, place Denfert, place Dorian.",
+        "year": 1907,
+        "approx": true,
+        "cote": "20Fi574",
+        "credit": "Archives municipales de Montbéliard",
+        "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi574/ILUMP31734",
+        "after": {
+          "src": "/photos/now-halles.jpg",
+          "caption": "Les Halles aujourd'hui",
+          "desc": "Le bâtiment des Halles, place Denfert-Rochereau.",
+          "year": 2026,
+          "credit": "Chabe01, CC BY-SA 4.0, Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Halles_-_Montb%C3%A9liard_(FR25)_-_2026-09-12_-_1.jpg"
+        }
+      }
     },
     {
       "id": "fete-du-franc-1926",
       "title": "La fête du Franc",
       "year": 1926,
-      "front": "/archives/20Fi615.jpg",
       "target": {
         "kind": "event",
         "id": "fete-du-franc-1926"
@@ -174,7 +259,16 @@
           "answer": 0
         }
       ],
-      "back": "Le 18 juillet 1926, Montbéliard célèbre la fête du Franc : des chars décorés défilent dans les rues, comme celui de la maison Balaguère.\n\nUne ville qui connaît bien l'argent : les princes de Montbéliard avaient le droit de frapper leur propre monnaie, et plusieurs monnaies différentes pouvaient circuler en ville. De quoi bien réfléchir avant de rendre la monnaie !"
+      "back": "Le 18 juillet 1926, Montbéliard célèbre la fête du Franc : des chars décorés défilent dans les rues, comme celui de la maison Balaguère.\n\nUne ville qui connaît bien l'argent : les princes de Montbéliard avaient le droit de frapper leur propre monnaie, et plusieurs monnaies différentes pouvaient circuler en ville. De quoi bien réfléchir avant de rendre la monnaie !",
+      "media": {
+        "src": "/archives/20Fi615.jpg",
+        "caption": "Fête du Franc 18 juillet 1926 Char maison Balaguère",
+        "year": 1926,
+        "approx": false,
+        "cote": "20Fi615",
+        "credit": "Archives municipales de Montbéliard",
+        "url": "https://archives.montbeliard.com/4DCGI/Web_DFPict/034/20Fi615/ILUMP31734"
+      }
     }
   ]
 }

@@ -10,15 +10,14 @@ function localApi() {
     [/^\/api\/admin\/check$/, 'admin-check.mjs'],
     [/^\/api\/media(?:\/([\w.-]+))?$/, 'media.mjs'],
   ];
-  const middleware = async (req, res, next) => {
+  const middleware = (loadFunction) => async (req, res, next) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
     const route = routes.find(([re]) => re.test(url.pathname));
     if (!route) return next();
     process.env.LUMOS_LOCAL_STORE ??= '.admin-data';
     process.env.ADMIN_PASSWORD ??= 'admin';
     try {
-      // Absolute URL: Vite runs this config from a temporary folder.
-      const { default: handler } = await import(new URL(`./netlify/functions/${route[1]}`, import.meta.url).href);
+      const { default: handler } = await loadFunction(route[1]);
       const chunks = [];
       for await (const c of req) chunks.push(c);
       const request = new Request(url, {
@@ -38,8 +37,13 @@ function localApi() {
   };
   return {
     name: 'lumos-local-api',
-    configureServer(server) { server.middlewares.use(middleware); },
-    configurePreviewServer(server) { server.middlewares.use(middleware); },
+    configureServer(server) {
+      // Keep local functions and their imports in Vite's invalidation graph.
+      server.middlewares.use(middleware((file) => server.ssrLoadModule(`/netlify/functions/${file}`)));
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(middleware((file) => import(new URL(`./netlify/functions/${file}`, import.meta.url).href)));
+    },
   };
 }
 

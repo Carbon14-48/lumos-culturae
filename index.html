@@ -83,20 +83,20 @@
 
     <!-- Viewer for events and postcards -->
     <div id="v-backdrop" class="ui" aria-hidden="true"></div>
-    <aside id="viewer" hidden>
+    <aside id="viewer" role="dialog" hidden>
       <button id="v-close" aria-label="Fermer">×</button>
       <!-- On large screens the viewer is a postcard: photos on the front,
-           the story on the back; it turns over (after the quiz, if any). -->
+           the story on the back. -->
       <div id="v-flip">
       <figure id="v-figure">
         <div id="v-stage">
           <img id="v-bg" alt="" aria-hidden="true" />
           <img id="v-img" alt="" />
-          <video id="v-video" controls playsinline muted preload="none" hidden></video>
+          <video id="v-video" controls playsinline muted preload="none" tabindex="0" hidden></video>
           <div id="v-missing">Image à ajouter</div>
           <button id="v-prev" aria-label="Image précédente">‹</button>
           <button id="v-next" aria-label="Image suivante">›</button>
-          <span id="v-count"></span>
+          <span id="v-count" role="status"></span>
           <span id="v-year"></span>
           <!-- Avant / Après: old postcard over today's photo, split by a draggable handle -->
           <div id="v-compare" hidden>
@@ -118,7 +118,7 @@
         </figcaption>
         <button id="v-turn" data-icon="vertical-flip">Lire le verso</button>
         <div id="v-quiz" hidden>
-          <p class="v-quiz-head">Répondez pour retourner la carte</p>
+          <p class="v-quiz-head">Quiz de la carte</p>
           <div class="v-quiz-slot"></div>
         </div>
       </figure>

@@ -7,7 +7,7 @@
 
 import { getStore } from '@netlify/blobs';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile, rm } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 let pendingWrite = Promise.resolve();
@@ -26,6 +26,15 @@ function fileStore(dir) {
 
   return {
     getWithMetadata,
+    async list() {
+      try {
+        const files = await readdir(dir, { withFileTypes: true });
+        return { blobs: files.filter((file) => file.isFile()).map((file) => ({ key: file.name })) };
+      } catch (error) {
+        if (error.code === 'ENOENT') return { blobs: [] };
+        throw error;
+      }
+    },
     async get(key, opts = {}) {
       try {
         const buf = await readFile(path(key));

@@ -50,6 +50,17 @@ export default async function handler(req, context) {
   const denied = requireAdmin(req);
   if (denied) return denied;
 
+  if (req.method === 'GET' && !key) {
+    const { blobs } = await media.list();
+    return json({
+      files: blobs.filter(({ key }) => /\.(jpg|png|webp|mp4|webm)$/i.test(key)).map(({ key }) => ({
+        src: `/api/media/${key}`,
+        name: key.includes('--') ? key.slice(key.indexOf('--') + 2) : key,
+        kind: /\.(mp4|webm)$/i.test(key) ? 'video' : 'photo',
+      })),
+    });
+  }
+
   if (req.method === 'POST' && !key) {
     const type = (req.headers.get('content-type') ?? '').split(';')[0].trim();
     const ext = TYPES[type];
@@ -59,7 +70,8 @@ export default async function handler(req, context) {
     if (body.byteLength > MAX_BYTES) {
       return json({ error: `Fichier trop lourd (${(body.byteLength / 1048576).toFixed(1)} Mo, 5,8 Mo maximum).` }, 413);
     }
-    const name = `${randomUUID()}.${ext}`;
+    const stem = (req.headers.get('x-media-name') ?? '').slice(0, 60).replace(/[^a-z0-9-]+/gi, '-');
+    const name = `${randomUUID()}${stem ? `--${stem}` : ''}.${ext}`;
     await media.set(name, body, { metadata: { contentType: type, uploaded: new Date().toISOString() } });
     return json({ src: `/api/media/${name}` }, 201);
   }

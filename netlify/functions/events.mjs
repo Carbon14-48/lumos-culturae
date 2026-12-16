@@ -5,6 +5,7 @@
 import { readFile } from 'node:fs/promises';
 import { stores } from './lib/store.mjs';
 import { json, requireAdmin } from './lib/auth.mjs';
+import { CATALOG_FORMAT, COLLECTIONS, normalizeCatalog } from '../../src/catalog-format.js';
 
 export const config = { path: '/api/events' };
 
@@ -15,29 +16,26 @@ async function shipped(file) {
   return JSON.parse(contents);
 }
 
-function visibleContent(saved) {
-  return Promise.all([
+async function loadCatalog(saved) {
+  const [events, places, cards, originals] = await Promise.all([
     saved.events ?? shipped('events.json').then((data) => data.events),
     saved.places ?? shipped('postcards.geojson').then((data) => data.features.map((feature) => ({
       ...feature.properties, place: feature.geometry.coordinates,
     }))),
-    saved.cards ?? shipped('cards.json').then((data) => data.cards),
+    saved.cards,
+    shipped('cards.json').then((data) => data.cards),
   ]);
+  return normalizeCatalog({ events, places, cards: cards ?? originals }, originals, { recoverMissingTargets: true });
 }
 
 function targetExists(card, events, places) {
-  return (card.target.kind === 'event' ? events : places).some((item) => item.id === card.target.id);
+  return !card.target || (card.target.kind === 'event' ? events : places).some((item) => item.id === card.target.id);
 }
 
 function publishedItems(items) {
-  return items.filter((item) => !item.hidden).map((item) => {
-    const images = item.images?.filter((image) => !image.hidden);
-    const pair = item.comparison;
-    const comparison = pair && (pair.enabled === false
-      || ![pair.before, pair.after].every((src) => src && images?.some((image) => image.src === src)))
-      ? false : pair;
-    return { ...item, images, comparison };
-  });
+  return items.filter((item) => !item.hidden).map((item) => ({
+    ...item, images: item.images?.filter((image) => !image.hidden),
+  }));
 }
 
 export default async function handler(req) {
@@ -47,14 +45,17 @@ export default async function handler(req) {
     const denied = adminView && requireAdmin(req);
     if (denied) return denied;
     const saved = await data.get(KEY, { type: 'json' }) ?? {};
-    const [events, places, cards] = await visibleContent(saved);
+    const { events, places, cards } = await loadCatalog(saved);
     const shownEvents = adminView ? events : publishedItems(events);
     const shownPlaces = adminView ? places : publishedItems(places);
     return json({
-      events: shownEvents, places: shownPlaces,
+      format: CATALOG_FORMAT, events: shownEvents, places: shownPlaces,
       cards: adminView ? cards.filter((card) => targetExists(card, events, places)) : cards
         .filter((card) => !card.hidden && targetExists(card, shownEvents, shownPlaces))
-        .map((card) => card.quizEnabled === false ? { ...card, quiz: [] } : card),
+        .map((card) => ({
+          ...card, annexes: card.annexes?.filter((image) => !image.hidden),
+          quiz: card.quizEnabled === false ? [] : card.quiz,
+        })),
       version: saved.version ?? 0, updated: saved.updated,
       source: saved.events || saved.places || saved.cards ? 'admin' : 'file',
     });
@@ -71,26 +72,32 @@ export default async function handler(req) {
     error: 'Le contenu a changé entre-temps. Rechargez les données avant de recommencer.',
     version: current,
   }, 409);
-  const stamp = { version: current + 1, updated: new Date().toISOString() };
+  const stamp = { format: CATALOG_FORMAT, version: current + 1, updated: new Date().toISOString() };
   let next = stamp;
   if (req.method === 'PUT') {
     let body;
     try { body = await req.json(); } catch { return json({ error: 'JSON invalide.' }, 400); }
     if (!body || typeof body !== 'object') return json({ error: 'Contenu invalide.' }, 400);
+    if (body.format !== CATALOG_FORMAT) {
+      return json({ error: 'Actualisez l’administration avant d’enregistrer dans le nouveau format.' }, 409);
+    }
     if (body.baseVersion !== current) return conflict();
-    if (!['events', 'places', 'cards'].some((key) => key in body)) {
+    const edited = COLLECTIONS.filter((key) => key in body);
+    if (!edited.length) {
       return json({ error: 'Aucune liste à enregistrer.' }, 400);
     }
-    next = { ...saved, ...stamp };
+    if (edited.some((key) => !Array.isArray(body[key]))) return json({ error: 'Une liste de fiches est attendue.' }, 400);
     try {
-      if ('events' in body) next.events = validateEvents(body.events);
-      if ('places' in body) next.places = validateItems(body.places, 'place');
-      if ('cards' in body) {
-        next.cards = validateCards(body.cards);
-        const [events, places] = await visibleContent(next);
-        const missing = next.cards.find((card) => !targetExists(card, events, places));
-        if (missing) throw new Error(`La carte « ${missing.title} » doit être liée à un lieu ou à un événement existant.`);
-      }
+      const catalog = await loadCatalog(saved);
+      const changes = Object.fromEntries(edited.map((key) => [key, body[key]]));
+      const proposed = { ...catalog, ...changes };
+      const validators = { events: validateEvents, places: (list) => validateItems(list, 'place'), cards: validateCards };
+      for (const key of edited) proposed[key] = validators[key](proposed[key]);
+      const missing = proposed.cards.find((card) => !targetExists(card, proposed.events, proposed.places));
+      if (missing) throw new Error(`La fiche associée à la carte « ${missing.title} » est introuvable.`);
+      // Upgrade existing overrides without freezing the lists still supplied by the files.
+      const storedSections = COLLECTIONS.filter((key) => key in saved || edited.includes(key));
+      next = { ...Object.fromEntries(storedSections.map((key) => [key, proposed[key]])), ...stamp };
     } catch (error) {
       return json({ error: error.message }, 400);
     }
@@ -131,8 +138,9 @@ const linkUrl = (u, field) => {
   return s;
 };
 
-function validateImage(img, where) {
+function validateImage(img, where, photoOnly = false) {
   if (!img || typeof img !== 'object') throw new Error(`${where} : média invalide.`);
+  if (photoOnly && (img.video || img.after)) throw new Error(`${where} : une photo seule est attendue.`);
   const out = {
     src: img.video && !img.src ? undefined : mediaUrl(img.src, `${where}, image`),
     caption: str(img.caption, 300, `${where}, légende`),
@@ -144,6 +152,7 @@ function validateImage(img, where) {
     cote: str(img.cote, 60, `${where}, cote`),
     ai: img.video && img.ai ? true : undefined,
     hidden: img.hidden === true ? true : undefined,
+    role: !photoOnly && ['primary', 'annex'].includes(img.role) ? img.role : undefined,
   };
   if (img.video) {
     out.video = {
@@ -156,6 +165,12 @@ function validateImage(img, where) {
     if (start < 0 || end <= start || !Number.isInteger(repeat) || repeat < 1) {
       throw new Error(`${where} : vérifiez la durée de l’extrait et le nombre de lectures.`);
     }
+  }
+  if (img.after) {
+    if (!out.src) throw new Error(`${where} : associez d’abord une photo avant.`);
+    out.after = validateImage(img.after, `${where}, photo après`, true);
+    if (out.after.src === out.src) throw new Error(`${where} : choisissez deux photos différentes pour le comparatif.`);
+    if (img.comparisonEnabled === false) out.comparisonEnabled = false;
   }
   return JSON.parse(JSON.stringify(out));   // drop undefined fields
 }
@@ -184,24 +199,43 @@ function yearOf(value, title, required) {
   return year;
 }
 
+function validateMapPosition(item, title, year, required = false) {
+  if (item.place == null) {
+    if (required) throw new Error(`« ${title} » : position obligatoire pour un lieu.`);
+    return { place: null };
+  }
+  if (!Array.isArray(item.place) || item.place.length !== 2) throw new Error(`« ${title} » : coordonnées invalides.`);
+  const [lon, lat] = item.place.map(Number);
+  if (!(lon > 5 && lon < 8 && lat > 46 && lat < 49)) throw new Error(`« ${title} » : position hors de la région.`);
+  const mode = item.mapVisibility;
+  if (mode != null && !['always', 'around'].includes(mode)) throw new Error(`« ${title} » : visibilité du repère invalide.`);
+  const radius = mode === 'around' ? num(item.mapYearRadius, `« ${title} », années autour du repère`) : undefined;
+  if (mode === 'around' && year == null) throw new Error(`« ${title} » : une année est requise pour limiter l’affichage du repère.`);
+  if (radius != null && (!Number.isInteger(radius) || radius < 0 || radius > 310)) {
+    throw new Error(`« ${title} » : fenêtre d’affichage de 0 à 310 ans attendue.`);
+  }
+  return {
+    place: [lon, lat].map((value) => Number(value.toFixed(5))),
+    placeVerified: item.placeVerified === false ? false : undefined,
+    placeNote: str(item.placeNote, 300, `« ${title} », note de position`),
+    mapVisibility: mode ?? undefined,
+    mapYearRadius: radius,
+  };
+}
+
 function validateItems(list, kind) {
   const event = kind === 'event';
   return validateList(list, event ? 'Événements' : 'Lieux', (e, { id, title }) => {
-    let place = null;
-    if (Array.isArray(e.place)) {
-      const [lon, lat] = e.place.map(Number);
-      if (!(lon > 5 && lon < 8 && lat > 46 && lat < 49)) throw new Error(`« ${title} » : position hors de la région.`);
-      place = [Math.round(lon * 1e5) / 1e5, Math.round(lat * 1e5) / 1e5];
-    }
-    if (!event && !place) throw new Error(`« ${title} » : position obligatoire pour un lieu.`);
-    const images = Array.isArray(e.images) ? e.images : [];
+    const year = yearOf(e.year, title, event);
+    if (e.images != null && !Array.isArray(e.images)) throw new Error(`« ${title} » : liste de médias attendue.`);
+    const images = e.images ?? [];
     const sources = Array.isArray(e.sources) ? e.sources : [];
-    if (images.length > 40 || sources.length > 20) {
-      throw new Error(`« ${title} » : 40 médias et 20 sources maximum.`);
+    if (images.filter((image) => image?.role === 'annex').length > 40 || sources.length > 20) {
+      throw new Error(`« ${title} » : 40 annexes et 20 sources maximum.`);
     }
     const out = {
       id,
-      year: yearOf(e.year, title, event),
+      year,
       date: str(e.date, 120, `« ${title} », date`),
       title,
       text: str(e.text, 6000, `« ${title} », texte`),
@@ -209,23 +243,15 @@ function validateItems(list, kind) {
         label: str(s?.label, 300, `« ${title} », source ${k + 1}`) ?? 'Source',
         url: linkUrl(s?.url, `« ${title} », source ${k + 1}`),
       })),
-      place,
-      placeVerified: place && e.placeVerified === false ? false : undefined,
-      placeNote: place ? str(e.placeNote, 300, `« ${title} », note de position`) : undefined,
+      ...validateMapPosition(e, title, year, !event),
       highlight: event && e.highlight ? true : undefined,
       hidden: e.hidden === true ? true : undefined,
       images: images.map((img, k) => validateImage(img, `« ${title} », média ${k + 1}`)),
       audio: e.audio === false ? false : undefined,
     };
-    if (e.comparison === false) out.comparison = false;
-    else if (e.comparison != null) {
-      const { before, after, enabled } = e.comparison;
-      const photos = new Set(out.images.map((image) => image.src).filter(Boolean));
-      if ((before && (!photos.has(before) || before === after))
-        || (after && !photos.has(after)) || (enabled !== false && (!before || !after))) {
-        throw new Error(`« ${title} » : sélectionnez deux photos distinctes pour le comparatif.`);
-      }
-      out.comparison = { before, after, enabled: enabled === false ? false : undefined };
+    if (out.images.some((image) => !image.role)) throw new Error(`« ${title} » : indiquez le rôle de chaque média.`);
+    if (out.images.filter((image) => image.role === 'primary').length > 1) {
+      throw new Error(`« ${title} » : une seule photo principale est possible.`);
     }
     if (!out.images.length) delete out.images;
     if (!out.sources.length) delete out.sources;
@@ -239,21 +265,31 @@ function validateCards(list) {
   const targets = new Set();
   return validateList(list, 'Cartes à collectionner', (card, { id, title }) => {
     const target = card.target;
-    if (!['event', 'place'].includes(target?.kind) || typeof target.id !== 'string' || !/^[a-z0-9-]+$/.test(target.id)) {
-      throw new Error(`« ${title} » : choisissez un lieu ou un événement.`);
+    if (target != null) {
+      if (!['event', 'place'].includes(target.kind) || typeof target.id !== 'string' || !/^[a-z0-9-]+$/.test(target.id)) {
+        throw new Error(`« ${title} » : fiche associée invalide.`);
+      }
+      const key = `${target.kind}:${target.id}`;
+      if (targets.has(key)) throw new Error(`« ${title} » : cette fiche a déjà une carte à collectionner.`);
+      targets.add(key);
     }
-    const key = `${target.kind}:${target.id}`;
-    if (targets.has(key)) throw new Error(`« ${title} » : cette fiche a déjà une carte à collectionner.`);
-    targets.add(key);
     const quiz = card.quiz ?? [];
     if (!Array.isArray(quiz) || quiz.length > 20) throw new Error(`« ${title} » : 20 questions maximum.`);
+    const front = mediaUrl(card.media?.src, `« ${title} », photo principale`);
+    const media = validateImage({ ...card.media, src: front }, `« ${title} », photo principale`);
+    if (card.annexes != null && (!Array.isArray(card.annexes) || card.annexes.length > 40)) {
+      throw new Error(`« ${title} » : 40 annexes maximum.`);
+    }
+    const annexes = card.annexes?.map((image, index) => validateImage(image, `« ${title} », annexe ${index + 1}`));
+    const year = yearOf(card.year, title, true);
     return {
-      id, title, year: yearOf(card.year, title, true),
-      front: mediaUrl(card.front, `« ${title} », recto`),
+      id, title, year,
+      media, annexes,
       back: str(card.back, 6000, `« ${title} », verso`) ?? '',
       hidden: card.hidden === true ? true : undefined,
       quizEnabled: card.quizEnabled === false ? false : undefined,
-      target: { kind: target.kind, id: target.id },
+      target: target ? { kind: target.kind, id: target.id } : undefined,
+      ...validateMapPosition(card, title, year),
       quiz: quiz.map((question, index) => {
         const label = `« ${title} », question ${index + 1}`;
         const text = str(question?.question, 500, label)?.trim();

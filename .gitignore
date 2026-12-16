@@ -1,6 +1,7 @@
 node_modules/
 dist/
 public/mediapipe/wasm/
+public/data/media-library.json
 montbeliard-site.zip
 __pycache__/
 kling_*.mp4
